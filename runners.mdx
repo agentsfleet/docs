@@ -3,14 +3,14 @@ title: Manage runners
 description: Register Linux runner hosts, set their policies, and read their state.
 type: explanation
 audience: operator
-verified: 2026-11-25
+verified: 2026-11-29
 product_version: 0.90.0
 executable: false
 ---
 
 ## What it is
 
-A runner is a Linux host that takes work from agentsfleet. It starts the model and runs local tools in a sandbox. The daemon assigns work and keeps the final result.
+A runner is a Linux host that takes work from agentsfleet. It starts the model and runs local tools in a sandbox, a Firecracker microVM with its own kernel. The daemon assigns work and keeps the final result.
 
 ## Why it exists
 
@@ -64,7 +64,7 @@ This example sets one worker on a Linux host. It blocks sandbox egress and disab
 
 ```json
 {
-  "sandbox_tier": "landlock_full",
+  "sandbox_tier": "firecracker",
   "network_policy": "deny_all_egress",
   "registry_allowlist": [],
   "worker_count": 1,
@@ -73,15 +73,17 @@ This example sets one worker on a Linux host. It blocks sandbox egress and disab
 }
 ```
 
-Set the sandbox tier, network policy, worker count, and durable task setting in the assigned policy. Use `agentsfleet platform runners update <RUNNER_ID> --policy <POLICY_FILE>` to replace it.
+Set the sandbox tier, network policy, worker count, and durable task setting in the assigned policy. `firecracker` is the only sandbox tier. Use `agentsfleet platform runners update <RUNNER_ID> --policy <POLICY_FILE>` to replace it.
 
-Each heartbeat reports what the host can enforce. If the host cannot meet its assigned policy, the daemon marks it degraded and withholds new work. The next heartbeat checks the new policy.
+Each heartbeat reports what the host can enforce. If the host cannot meet its assigned policy, the daemon marks it degraded and withholds new work.
+
+A runner that has never reported reads `no capability report`. One that reports another engine reads `the runner's engine is not its tier's`. The next heartbeat checks the new policy.
 
 Change labels with `agentsfleet platform runners update <RUNNER_ID> --labels <LABELS>`. Labels help choose a runner for a fleet. They grant no permissions.
 
 ### Tools inside a sandbox
 
-A Linux sandbox uses bubblewrap and Landlock. Local tools work inside the fleet's workspace. The host's network policy controls where sandbox processes can connect.
+Each run's sandbox is a Firecracker microVM with its own kernel. Local tools work inside the fleet's workspace. The host's network policy controls where sandbox processes can connect.
 
 The `git` tool can read and change its local checkout. Remote commands such as `git push`, `git fetch`, and `git clone` are refused.
 
@@ -89,7 +91,7 @@ The `git` tool can read and change its local checkout. Remote commands such as `
 
 Get `<RUNNER_ID>` from `agentsfleet platform runners list`. Inspect its state before changing or stopping it.
 
-Both commands show the host's processors, memory and free disk, as its last heartbeat reported them. Use them to choose the worker count.
+Both commands show the runner's engine, `firecracker` once it reports one. They also show the host's processors, memory and free disk, as its last heartbeat reported them. Use them to choose the worker count.
 
 ```bash
 agentsfleet platform runners show <RUNNER_ID>
@@ -123,7 +125,7 @@ The API exposes the same lists at `GET /v1/admin/runners/{runner_id}/runs` and `
 
 ## Limits
 
-A host must support the isolation its policy requires. Use `agentsfleet-runner probe` before starting the service.
+A host needs a usable `/dev/kvm` to run microVMs, and the runner refuses to start without it. Use `agentsfleet-runner probe` before starting the service. [Install a runner](/runners/install) lists every host requirement.
 
 Upgrade the runner and daemon together so they use the same protocol. A tenant runner handles only its account's work and cannot use the platform model credential.
 
