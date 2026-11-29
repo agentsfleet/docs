@@ -239,6 +239,8 @@
               "GET /v1/runners/me/runs/{run_id}/fleets",
               "GET /v1/runners/me/runs/{run_id}/fleets/{fleet_id}/turns",
               "POST /v1/runners/me/runs/{run_id}/steers",
+              "POST /v1/runners/me/runs/{run_id}/searches",
+              "POST /v1/runners/me/runs/{run_id}/extracts",
               "POST /v1/runners/me/runs/{run_id}/access",
               "GET /v1/runners/me/runs/{run_id}/triggers",
               "POST /v1/runners/me/runs/{run_id}/triggers",
