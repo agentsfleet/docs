@@ -3,7 +3,7 @@ title: Install a runner
 description: Put the runner binary and its signed toolbox on a Linux host, check the host, and start the runner as a service.
 type: how-to
 audience: operator
-verified: 2026-11-29
+verified: 2026-11-30
 product_version: 0.90.0
 executable: false
 ---
@@ -25,11 +25,27 @@ You need a host with these:
 - Linux on `x86_64`, also called amd64. Each release ships an amd64 runner only.
 - systemd 254 or later, which can hand the runner a control group (cgroup) subtree of its own.
 - A processor with hardware virtualization, and a usable `/dev/kvm`. Load the `kvm` module, then `kvm_intel` or `kvm_amd` for your processor.
-- The `tun` module, which gives each microVM its network device.
-- A kernel with cgroup version 2, the `cpu`, `io`, `memory` and `pids` controllers, and the Enhanced Read-Only File System (EROFS).
+- The `tun` module, which gives each microVM its network device at `/dev/net/tun`.
+- A kernel with cgroup version 2. The runner needs its `cpu` and `memory` controllers delegated to it, and no `io` or `pids` controller.
+- The Enhanced Read-Only File System (EROFS), as a module or built into the kernel.
 - `nf_tables` in the kernel and `net.ipv4.ip_forward=1`, which hold each microVM to its network policy.
+- The packages `nftables`, `iproute2`, `ca-certificates`, `curl` and `jq`.
 
-Load `kvm`, your processor's module and `tun` at every boot, for example from a file in `/etc/modules-load.d/`.
+The microVM is the isolation boundary, so the host needs no Landlock, seccomp or securityfs. It needs no `git` either.
+
+Load `kvm`, your processor's module and `tun` at every boot, for example from a file in `/etc/modules-load.d/`. The shipped service unit loads `erofs` at each start. Run `modprobe erofs` yourself before you run `probe` by hand.
+
+On Debian or Ubuntu, install the packages with this command.
+
+```bash
+apt-get install -y --no-install-recommends nftables iproute2 ca-certificates curl jq
+```
+
+```text
+<varies>
+```
+
+A development runner reaches its control plane over a WireGuard peer. It also needs `wireguard-tools` and `openssl`.
 
 You also need a runner token. [Runners](/runners#enrolling-a-host) shows how to create one.
 Run every step below as root.
@@ -153,7 +169,17 @@ The certificate must match the listener's hostname or address.
     (no output)
     ```
 
-    These are the default paths. Another `firecracker`, `jailer`, `vmlinux` or `guest.cpio` location goes in the `[firecracker]` table of the runner's file.
+    These are the default paths. To keep any of the four files elsewhere, name its path in the `[firecracker]` table of the runner's file. [Runner-local settings](#runner-local-settings) shows how to select that file.
+
+    ```toml
+    [firecracker]
+    firecracker = "/usr/local/bin/firecracker"
+    jailer = "/usr/local/bin/jailer"
+    kernel = "/usr/local/lib/agentsfleet/vmlinux"
+    initrd = "/usr/local/lib/agentsfleet/guest.cpio"
+    ```
+
+    The `initrd` setting names the `guest.cpio` file. Keep all four paths outside `/home` and `/root`, which the shipped unit hides from the runner.
 
 11. Write the three required variables to `/etc/default/agentsfleet-runner` with root-only read permissions.
 
@@ -242,9 +268,9 @@ agentsfleet-runner probe
   },
   "checks": [
     {
-      "name": "landlock",
+      "name": "cgroup_controllers",
       "ok": true,
-      "detail": "Landlock is enabled, so file system access can be confined."
+      "detail": "The cpu and memory controllers are delegated to this runner."
     },
     <varies>
   ]
@@ -253,7 +279,7 @@ agentsfleet-runner probe
 
 The `kvm` check reports whether `/dev/kvm`, the Kernel-based Virtual Machine (KVM) device, opens. A failed `kvm`, `cgroup_controllers`, `nftables` or `toolbox_filesystem` check stops the runner at start.
 
-Use `agentsfleet platform runners show <RUNNER_ID>` to check the host. A healthy, idle host reports `online` after its first heartbeat, and its `Engine` line reads `firecracker`.
+Use `agentsfleet platform runners show <RUNNER_ID>` to check the host. A healthy, idle host reports `online` after its first heartbeat. Its `Engine` line reads `firecracker`, and its `Health` line reads `Ready`.
 
 ## Common problems
 
@@ -262,6 +288,7 @@ Use `agentsfleet platform runners show <RUNNER_ID>` to check the host. A healthy
 - **The service stops at start and names the toolbox.** The `toolbox/incoming` directory must hold one release's image, manifest, and signature, from the same release as the binary. A manifest for another runner version or another architecture is refused.
 - **`probe` exits 1.** Read the first check with `"ok": false`. Its `detail` names what the host lacks, such as the KVM device, EROFS, `nftables`, or a cgroup controller.
 - **The service stops at start and names `kvm`.** `/dev/kvm` is missing or the runner cannot open it. Load `kvm` and `kvm_intel` or `kvm_amd`, and use a host that offers hardware virtualization.
+- **The service stops at start and names `cpu` or `memory`.** The runner's cgroup does not hold that controller. Start the runner from the shipped unit, which delegates both, on a host with cgroup version 2.
 - **The service stops at start and names `nftables`.** The kernel would not build an egress table, or IPv4 forwarding is off. Turn on `net.ipv4.ip_forward`, check that the kernel has `nf_tables`, and restart the service.
 
 ## Remove or undo
@@ -293,7 +320,14 @@ rm -f /var/lib/agentsfleet-runner/toolbox/incoming/toolbox-*
 (no output)
 ```
 
-Then unpack the previous release's runner archive and stage its matching toolbox and guest files. Install its binary as in step 5 and stage its toolbox as in step 7. Install its guest files as in steps 8 to 10, then start the service.
+Then unpack the previous release's runner archive. Install its binary as in step 5 and stage its toolbox as in step 7. The runner and the server must run the same release, so roll the server back too.
+
+The remaining steps depend on the release you return to. The release in the [Nov 29, 2026 changelog entry](/changelog) is the first that runs microVMs.
+
+- **That release or a later one:** install its guest files as in steps 8 to 10, then start the service.
+- **An older release:** it used `bubblewrap` and no guest files, so skip steps 8 to 10. Install `bubblewrap` 0.8.0 or later again with `apt-get install -y bubblewrap`. Then install that release's own unit file as in step 12 and start the service.
+
+That older release also needs a kernel with Landlock enabled and seccomp.
 
 To remove the runner for good, run `agentsfleet platform runners revoke <RUNNER_ID>`.
 Deleting `/var/lib/agentsfleet-runner` removes its toolbox, repository mirrors and sandbox files.
@@ -337,6 +371,12 @@ daemon_max_attempts = 5
 daemon_initial_backoff_ms = 250
 daemon_max_backoff_ms = 30_000
 max_concurrent_file_operations = 2
+
+[firecracker]
+firecracker = "/usr/local/bin/firecracker"
+jailer = "/usr/local/bin/jailer"
+kernel = "/usr/local/lib/agentsfleet/vmlinux"
+initrd = "/usr/local/lib/agentsfleet/guest.cpio"
 ```
 
 | Table | Setting | Accepted values | Effect |
@@ -351,6 +391,10 @@ max_concurrent_file_operations = 2
 | `supervisor` | `daemon_initial_backoff_ms` | 1–`daemon_max_backoff_ms` | Sets the first jittered daemon retry pause. |
 | `supervisor` | `daemon_max_backoff_ms` | 1–30,000 | Caps the exponential component before jitter. |
 | `supervisor` | `max_concurrent_file_operations` | 1–16 | Caps admitted file captures and restores across this runner. |
+| `firecracker` | `firecracker` | A file path | Locates the monitor that runs each microVM. |
+| `firecracker` | `jailer` | A file path | Locates the jailer that starts each monitor in a jail of its own. |
+| `firecracker` | `kernel` | A file path | Locates the guest kernel, `vmlinux`. |
+| `firecracker` | `initrd` | A file path | Locates the guest's initial file system, `guest.cpio`. |
 
 Attempt counts include the first send.
 Provider HTTP retries and eligible stream reopenings have separate limits, allowing at most nine generation-request sends per turn with these defaults.
