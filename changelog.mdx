@@ -7,6 +7,28 @@ description: "Product changes and upgrade notes."
   agentsfleet is in **stealth-mode testing** and pre-production. APIs and agent behavior may change between releases without long deprecation windows. Email [agentsfleet@agentmail.to](mailto:agentsfleet@agentmail.to) if you want a hand calibrating an agent or to join as a design partner.
 </Tip>
 
+<Update label="Nov 29, 2026" tags={["What's new", "CLI", "Upgrading"]}>
+  ## Sandboxes are microVMs, and saves copy only changed files
+
+  Each fleet sandbox is now a Firecracker microVM with its own kernel. A save pauses a fleet only to copy the files that changed.
+
+  ## Upgrading
+
+  - **Runner protocol** — Runners speak `agentsfleet.runner.v8`. Upgrade each runner with the server; an older runner is refused when it connects.
+  - **Runner hosts** — A host needs a usable `/dev/kvm`, the `tun` module, the `cpu` and `memory` cgroup controllers, EROFS support and `nftables` egress with `net.ipv4.ip_forward=1`. A host that lacks the KVM device, a controller, EROFS or `nftables` egress is refused at start, naming it. Landlock, seccomp, securityfs and `git` are no longer needed; see [install a runner](/runners/install).
+  - **Runner policy** — Set `sandbox_tier` to `firecracker`. `landlock_full` is no longer accepted, and `extra_binds` is gone from the policy.
+  - **bubblewrap** — The managed runner deploy purges the `bubblewrap` package before it replaces the binary. It stops the runner before it replaces the guest files.
+
+  ## What's new
+
+  - **Saves** — A save over its size ceiling is skipped, and the fleet's activity records one `save_refused_for_size` notice, then `save_resumed`. The default ceilings are 16 GiB for a turn or a task's base save, and 1 GiB for a task's later saves.
+  - **Durable tasks** — A task waiting on its pull request's checks wakes when a `workflow_run` or `check_run` finishes on that head, whatever its result.
+
+  ## CLI
+
+  - **Runner engine** — `agentsfleet platform runners list` and `show` print each runner's engine, `firecracker` once it reports one. `show` also prints the isolation tier and health. The JSON output reports `isolation` as `hardware_vm`.
+</Update>
+
 <Update label="Nov 28, 2026" tags={["What's new", "Security", "Upgrading"]}>
   ## Web search and page reads
 

@@ -3,16 +3,18 @@ title: Install a runner
 description: Put the runner binary and its signed toolbox on a Linux host, check the host, and start the runner as a service.
 type: how-to
 audience: operator
-verified: 2026-11-25
+verified: 2026-11-30
 product_version: 0.90.0
 executable: false
 ---
 
 ## What this does
 
-You install `agentsfleet-runner` on a Linux host and start it as a service. The runner then receives work from `agentsfleetd` over one connection and runs each run in a sandbox.
+You install `agentsfleet-runner` on a Linux host and start it as a service. The runner then receives work from `agentsfleetd` over one connection and runs each run in a Firecracker microVM, a sandbox with its own kernel.
 
-A runner needs two things from the same release. One is the runner binary, a single static file. The other is the toolbox, a read-only disk image that becomes the root of every sandbox.
+A runner needs three things from the same release. The first is the runner binary, a single static file. The second is the toolbox, a read-only disk image that becomes the root of every sandbox.
+
+The third is the guest set: the `firecracker` monitor, its `jailer`, the `vmlinux` guest kernel and the `guest.cpio` initial file system.
 
 At start, the runner checks the toolbox's release manifest against a signing key built into the binary. It also checks that the release is for this host's architecture and this runner's version. Only then does it copy the image under `toolbox/images` in its storage home and mount it read-only.
 
@@ -22,9 +24,28 @@ You need a host with these:
 
 - Linux on `x86_64`, also called amd64. Each release ships an amd64 runner only.
 - systemd 254 or later, which can hand the runner a control group (cgroup) subtree of its own.
-- A kernel with Landlock enabled, seccomp, cgroup version 2, and the Enhanced Read-Only File System (EROFS).
-- bubblewrap 0.8.0 or later, installed at `/usr/bin/bwrap`.
-- For limited network access, `nf_tables` in the kernel and `net.ipv4.ip_forward=1`.
+- A processor with hardware virtualization, and a usable `/dev/kvm`. Load the `kvm` module, then `kvm_intel` or `kvm_amd` for your processor.
+- The `tun` module, which gives each microVM its network device at `/dev/net/tun`.
+- A kernel with cgroup version 2. The runner needs its `cpu` and `memory` controllers delegated to it, and no `io` or `pids` controller.
+- The Enhanced Read-Only File System (EROFS), as a module or built into the kernel.
+- `nf_tables` in the kernel and `net.ipv4.ip_forward=1`, which hold each microVM to its network policy.
+- The packages `nftables`, `iproute2`, `ca-certificates`, `curl` and `jq`.
+
+The microVM is the isolation boundary, so the host needs no Landlock, seccomp or securityfs. It needs no `git` either.
+
+Load `kvm`, your processor's module and `tun` at every boot, for example from a file in `/etc/modules-load.d/`. The shipped service unit loads `erofs` at each start. Run `modprobe erofs` yourself before you run `probe` by hand.
+
+On Debian or Ubuntu, install the packages with this command.
+
+```bash
+apt-get install -y --no-install-recommends nftables iproute2 ca-certificates curl jq
+```
+
+```text
+<varies>
+```
+
+A development runner reaches its control plane over a WireGuard peer. It also needs `wireguard-tools` and `openssl`.
 
 You also need a runner token. [Runners](/runners#enrolling-a-host) shows how to create one.
 Run every step below as root.
@@ -41,7 +62,7 @@ The certificate must match the listener's hostname or address.
 
 1. Download `agentsfleet-runner-linux-amd64.tar.gz` from the [release](https://github.com/agentsfleet/agentsfleet/releases) you want to run.
 
-   Download the matching toolbox image, manifest, and manifest signature from that same release. They are separate release assets.
+   Download the matching toolbox image, manifest, and manifest signature from that same release. Also download its guest files: `firecracker`, `jailer`, `vmlinux` and `guest.cpio`. They are separate release assets.
 
 2. Make a private scratch directory for the release files, and keep its path in `BUNDLE_DIR`. Run the remaining steps in this same shell.
 
@@ -55,7 +76,7 @@ The certificate must match the listener's hostname or address.
 
    `mktemp -d` makes a new directory that only root can open. Do not reuse a fixed path under `/tmp`. Another user who creates it first could swap the binary before you install it.
 
-3. Unpack the runner archive into it and copy the three toolbox files there.
+3. Unpack the runner archive into it and copy the three toolbox files and the four guest files there.
 
    ```bash
    tar -xzf agentsfleet-runner-linux-amd64.tar.gz -C "$BUNDLE_DIR"
@@ -73,9 +94,13 @@ The certificate must match the listener's hostname or address.
 
    ```text
    agentsfleet-runner-linux-amd64
+   firecracker
+   guest.cpio
+   jailer
    toolbox-<varies>.erofs
    toolbox-<varies>.json
    toolbox-<varies>.json.sig
+   vmlinux
    ```
 
    The part between `toolbox-` and the extension is the image's SHA-256 digest. The steps below call it `<SHA256>`.
@@ -114,47 +139,89 @@ The certificate must match the listener's hostname or address.
 
    Leave the bill of materials and the scan out. Every `toolbox-` file ending in `.json` counts as a manifest, and the runner refuses more than one.
 
-8. Write the three required variables to `/etc/default/agentsfleet-runner` with root-only read permissions.
-
-   Replace `<API_URL>` with your control-plane address and `<RUNNER_TOKEN>` with the token issued by the registration command.
-   Your operator supplies `<STREAM_ORIGIN>`, such as `https://runner.example.net:4443`, without a path, query, fragment or embedded credentials.
-
-   ```ini
-   AGENTSFLEET_API_URL=<API_URL>
-   AGENTSFLEET_RUNNER_STREAM_URL=<STREAM_ORIGIN>
-   AGENTSFLEET_RUNNER_TOKEN=<RUNNER_TOKEN>
-   ```
-
-   For a private issuer, add the public bundle's local path as `<CA_CERT_FILE>`:
-
-   ```ini
-   AGENTSFLEET_RUNNER_STREAM_TLS_CA_CERT_FILE=<CA_CERT_FILE>
-   ```
-
-   Keep the token file and the environment file readable only by the service operator.
-
-9. Install `deploy/baremetal/agentsfleet-runner.service` from the matching release's source tree. Replace `<UNIT_FILE>` with the downloaded file's local path.
+8. Install the monitor and its jailer where the runner starts them.
 
    ```bash
-   install -m 644 <UNIT_FILE> /etc/systemd/system/agentsfleet-runner.service
+   install -m 755 -o 0 -g 0 "$BUNDLE_DIR/firecracker" "$BUNDLE_DIR/jailer" /usr/local/bin/
    ```
 
    ```text
    (no output)
    ```
 
-   The shipped unit sets resource limits, filesystem protections, and its restart policy. It selects `/etc/agentsfleet/agentsfleet-runner.toml`.
+9. Make the directory the runner boots each microVM from.
 
-   Create that profile before starting the unit. An empty file uses the defaults below.
-
-   If you set a custom `RUNNER_STORAGE_HOME`, add its absolute path to a service drop-in. This gives the runner write access under the shipped filesystem protections.
-
-   ```ini
-   [Service]
-   ReadWritePaths=<RUNNER_STORAGE_HOME>
+   ```bash
+   install -d -m 755 -o 0 -g 0 /usr/local/lib/agentsfleet
    ```
 
-10. Load the service and start it.
+   ```text
+   (no output)
+   ```
+
+10. Install the guest kernel and initial file system there.
+
+    ```bash
+    install -m 644 -o 0 -g 0 "$BUNDLE_DIR/vmlinux" "$BUNDLE_DIR/guest.cpio" /usr/local/lib/agentsfleet/
+    ```
+
+    ```text
+    (no output)
+    ```
+
+    These are the default paths. To keep any of the four files elsewhere, name its path in the `[firecracker]` table of the runner's file. [Runner-local settings](#runner-local-settings) shows how to select that file.
+
+    ```toml
+    [firecracker]
+    firecracker = "/usr/local/bin/firecracker"
+    jailer = "/usr/local/bin/jailer"
+    kernel = "/usr/local/lib/agentsfleet/vmlinux"
+    initrd = "/usr/local/lib/agentsfleet/guest.cpio"
+    ```
+
+    The `initrd` setting names the `guest.cpio` file. Keep all four paths outside `/home` and `/root`, which the shipped unit hides from the runner.
+
+11. Write the three required variables to `/etc/default/agentsfleet-runner` with root-only read permissions.
+
+    Replace `<API_URL>` with your control-plane address and `<RUNNER_TOKEN>` with the token issued by the registration command.
+    Your operator supplies `<STREAM_ORIGIN>`, such as `https://runner.example.net:4443`, without a path, query, fragment or embedded credentials.
+
+    ```ini
+    AGENTSFLEET_API_URL=<API_URL>
+    AGENTSFLEET_RUNNER_STREAM_URL=<STREAM_ORIGIN>
+    AGENTSFLEET_RUNNER_TOKEN=<RUNNER_TOKEN>
+    ```
+
+    For a private issuer, add the public bundle's local path as `<CA_CERT_FILE>`:
+
+    ```ini
+    AGENTSFLEET_RUNNER_STREAM_TLS_CA_CERT_FILE=<CA_CERT_FILE>
+    ```
+
+    Keep the token file and the environment file readable only by the service operator.
+
+12. Install `deploy/baremetal/agentsfleet-runner.service` from the matching release's source tree. Replace `<UNIT_FILE>` with the downloaded file's local path.
+
+    ```bash
+    install -m 644 <UNIT_FILE> /etc/systemd/system/agentsfleet-runner.service
+    ```
+
+    ```text
+    (no output)
+    ```
+
+    The shipped unit sets resource limits, filesystem protections, and its restart policy. It selects `/etc/agentsfleet/agentsfleet-runner.toml`.
+
+    Create that profile before starting the unit. An empty file uses the defaults below.
+
+    If you set a custom `RUNNER_STORAGE_HOME`, add its absolute path to a service drop-in. This gives the runner write access under the shipped filesystem protections.
+
+    ```ini
+    [Service]
+    ReadWritePaths=<RUNNER_STORAGE_HOME>
+    ```
+
+13. Load the service and start it.
 
     ```bash
     systemctl daemon-reload
@@ -184,7 +251,7 @@ agentsfleet-runner --version
 agentsfleet-runner <varies>
 ```
 
-Ask the host what its kernel can enforce. The command prints the report a heartbeat carries and one check per fact. It exits 0 only when the host can build a sandbox.
+Ask the host what its kernel can enforce. The command prints the report a heartbeat carries and one check per fact. It exits 0 only when the host can start a microVM.
 
 ```bash
 agentsfleet-runner probe
@@ -193,34 +260,36 @@ agentsfleet-runner probe
 ```text
 {
   "capability_report": {
-    "landlock": true,
-    "seccomp": true,
-    "cgroup_controllers": <varies>,
-    "bubblewrap": true,
-    "egress_enforcement": <varies>
+    "durable_tasks_v1": true,
+    <varies>
+    "engine": "firecracker",
+    "isolation": "hardware_vm",
+    "kvm": "usable"
   },
   "checks": [
     {
-      "name": "landlock",
+      "name": "cgroup_controllers",
       "ok": true,
-      "detail": "Landlock is enabled, so file system access can be confined."
+      "detail": "The cpu and memory controllers are delegated to this runner."
     },
     <varies>
   ]
 }
 ```
 
-The `kvm` check reports whether `/dev/kvm`, the Kernel-based Virtual Machine (KVM) device, opens. A failed `kvm` check does not stop the runner, because the bubblewrap sandbox needs no KVM device.
+The `kvm` check reports whether `/dev/kvm`, the Kernel-based Virtual Machine (KVM) device, opens. A failed `kvm`, `cgroup_controllers`, `nftables` or `toolbox_filesystem` check stops the runner at start.
 
-Use `agentsfleet platform runners show <RUNNER_ID>` to check the host. A healthy, idle host reports `online` after its first heartbeat.
+Use `agentsfleet platform runners show <RUNNER_ID>` to check the host. A healthy, idle host reports `online` after its first heartbeat. Its `Engine` line reads `firecracker`, and its `Health` line reads `Ready`.
 
 ## Common problems
 
 - **The service names `AGENTSFLEET_RUNNER_STREAM_URL`.** Set the operator-provided HTTPS origin, with no path or embedded credentials.
 - **The runner cannot connect.** Check its private network route, listener port and certificate issuer. A certificate mismatch requires a corrected certificate or origin.
 - **The service stops at start and names the toolbox.** The `toolbox/incoming` directory must hold one release's image, manifest, and signature, from the same release as the binary. A manifest for another runner version or another architecture is refused.
-- **`probe` exits 1.** Read the first check with `"ok": false`. Its `detail` names what the host lacks, such as Landlock, bubblewrap, EROFS, or a cgroup controller.
-- **The runner reads degraded with `egress enforcement unavailable`.** It is assigned limited network access, but the host failed the egress test. Turn on `net.ipv4.ip_forward`, check that the kernel has `nf_tables`, and restart the service.
+- **`probe` exits 1.** Read the first check with `"ok": false`. Its `detail` names what the host lacks, such as the KVM device, EROFS, `nftables`, or a cgroup controller.
+- **The service stops at start and names `kvm`.** `/dev/kvm` is missing or the runner cannot open it. Load `kvm` and `kvm_intel` or `kvm_amd`, and use a host that offers hardware virtualization.
+- **The service stops at start and names `cpu` or `memory`.** The runner's cgroup does not hold that controller. Start the runner from the shipped unit, which delegates both, on a host with cgroup version 2.
+- **The service stops at start and names `nftables`.** The kernel would not build an egress table, or IPv4 forwarding is off. Turn on `net.ipv4.ip_forward`, check that the kernel has `nf_tables`, and restart the service.
 
 ## Remove or undo
 
@@ -251,7 +320,14 @@ rm -f /var/lib/agentsfleet-runner/toolbox/incoming/toolbox-*
 (no output)
 ```
 
-Then unpack the previous release's runner archive and stage its matching toolbox. Install its binary as in step 5, stage its toolbox as in step 7, and start the service.
+Then unpack the previous release's runner archive. Install its binary as in step 5 and stage its toolbox as in step 7. The runner and the server must run the same release, so roll the server back too.
+
+The remaining steps depend on the release you return to. The release in the [Nov 29, 2026 changelog entry](/changelog) is the first that runs microVMs.
+
+- **That release or a later one:** install its guest files as in steps 8 to 10, then start the service.
+- **An older release:** it used `bubblewrap` and no guest files, so skip steps 8 to 10. Install `bubblewrap` 0.8.0 or later again with `apt-get install -y bubblewrap`. Then install that release's own unit file as in step 12 and start the service.
+
+That older release also needs a kernel with Landlock enabled and seccomp.
 
 To remove the runner for good, run `agentsfleet platform runners revoke <RUNNER_ID>`.
 Deleting `/var/lib/agentsfleet-runner` removes its toolbox, repository mirrors and sandbox files.
@@ -295,6 +371,12 @@ daemon_max_attempts = 5
 daemon_initial_backoff_ms = 250
 daemon_max_backoff_ms = 30_000
 max_concurrent_file_operations = 2
+
+[firecracker]
+firecracker = "/usr/local/bin/firecracker"
+jailer = "/usr/local/bin/jailer"
+kernel = "/usr/local/lib/agentsfleet/vmlinux"
+initrd = "/usr/local/lib/agentsfleet/guest.cpio"
 ```
 
 | Table | Setting | Accepted values | Effect |
@@ -309,6 +391,10 @@ max_concurrent_file_operations = 2
 | `supervisor` | `daemon_initial_backoff_ms` | 1–`daemon_max_backoff_ms` | Sets the first jittered daemon retry pause. |
 | `supervisor` | `daemon_max_backoff_ms` | 1–30,000 | Caps the exponential component before jitter. |
 | `supervisor` | `max_concurrent_file_operations` | 1–16 | Caps admitted file captures and restores across this runner. |
+| `firecracker` | `firecracker` | A file path | Locates the monitor that runs each microVM. |
+| `firecracker` | `jailer` | A file path | Locates the jailer that starts each monitor in a jail of its own. |
+| `firecracker` | `kernel` | A file path | Locates the guest kernel, `vmlinux`. |
+| `firecracker` | `initrd` | A file path | Locates the guest's initial file system, `guest.cpio`. |
 
 Attempt counts include the first send.
 Provider HTTP retries and eligible stream reopenings have separate limits, allowing at most nine generation-request sends per turn with these defaults.
