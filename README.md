@@ -18,7 +18,7 @@ In the dashboard, [review tool access](https://docs.agentsfleet.net/fleets/appro
 Meet Guffy, the agentsfleet paper bird.
 
 [![Docs](https://img.shields.io/badge/agentsfleet-Docs-B8F0CE?style=for-the-badge)](https://docs.agentsfleet.net)
-[![Get in touch with the team](https://img.shields.io/badge/agentsfleet-Get_in_touch_with_the_team-B8F0CE?style=for-the-badge)](mailto:agentsfleet@agentmail.to)
+[![Get in touch with the team](https://img.shields.io/badge/agentsfleet-Get_in_touch_with_the_team-B8F0CE?style=for-the-badge)](https://accounts.agentsfleet.net/waitlist)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 </div>

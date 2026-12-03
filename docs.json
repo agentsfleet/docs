@@ -455,7 +455,7 @@
     "primary": {
       "type": "button",
       "label": "Get in touch with the team",
-      "href": "mailto:agentsfleet@agentmail.to"
+      "href": "https://accounts.agentsfleet.net/waitlist"
     }
   },
   "contextual": {
