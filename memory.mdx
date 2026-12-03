@@ -1,66 +1,75 @@
 ---
 title: Memory
-description: Learn what a fleet can remember between events.
+description: Save instructions for later runs, inspect a fleet's notes, and choose which notes other fleets can read.
 type: explanation
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## What it is
 
-Memory stores short facts for one fleet. A later run can recall those facts by key or text.
-
-The fleet creates, owns, updates, and removes its memory entries. Workspace members can inspect entries through the dashboard or API. Members with fleet write access can forget entries.
+A fleet can save a preference, decision, or standing instruction under a named key. Ask the fleet to remember it in chat. Later runs can recall it.
 
 ## Why it exists
 
-Memory keeps useful conclusions between turns. Ask the fleet to save the important facts and standing guidance.
+Your fleet can use saved notes even when an earlier message falls outside its conversation context. Updating a note under the same key replaces its previous content.
 
 ## How it behaves
 
-| Category | Use | Retention |
-|---|---|---|
-| `core` | Facts that future runs should keep. | Until removal or limit eviction |
-| `daily` | Short follow-ups and reminders. | 72 hours |
-| `conversation` | Temporary findings from one investigation. | Recent-window selection |
-| Custom | A named category for your fleet. | Recent-window selection |
+### Save and find a note
 
-`memory_store` writes or replaces a stable key. `memory_recall` searches keys and content by substring.
+Ask the fleet to pin a standing instruction. **Remembers** on the fleet's page shows its own pinned notes.
 
-`memory_list` filters entries. `memory_forget` deletes one key.
+Open **Fleet actions** and choose **Saved memories** to read notes and see when they changed.
 
-Open **Fleet actions → Saved memories** to see the content, category, and update time. Removing an entry needs fleet write access.
+| Category | What happens on later runs |
+|---|---|
+| `core` | Pinned notes load first. |
+| `daily` | The next memory update removes notes older than 72 hours. |
+| `note` (default), `conversation`, and other categories | Recent notes load first after pinned notes. Older notes remain searchable. |
 
-The API route is `DELETE /v1/workspaces/{workspace_id}/fleets/{fleet_id}/memories/{key}`. It returns `204` after deletion and `UZ-MEM-004` when the key is absent.
+The fleet uses `memory_store` to save a note and `memory_list` to find its keys. Use `memory_recall` to find matching keys or content.
 
-`<FLEET_ID>` comes from `agentsfleet fleet list`.
+To inspect notes from a terminal, use the fleet identifier from `agentsfleet fleet list`.
 
 ```bash
 agentsfleet fleet memory list --fleet <FLEET_ID>
 ```
 
 ```text
-KEY          CATEGORY    UPDATED     PREVIEW
-<varies>     <varies>    <varies>    <varies>
+KEY       CATEGORY  SHARED BY  PREVIEW   AGO
+<varies>  <varies>  <varies>   <varies>  <varies>
 ```
 
-`PREVIEW` shows the opening of the entry's content, so a key's meaning is
-readable without a second command.
+The list shows the newest notes first. Add `--json` to read the full content and `next_cursor`.
 
-The list starts with the newest entry. If more entries remain, the client prints the command for the next page. Scripts can read `next_cursor` from `--json`.
+An API client with `fleet:read` can call `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/memories`. Use `query` to search keys and content without matching case. Pass `next_cursor` as `starting_after` to read the next page.
 
-The dashboard's memory panel follows the cursor to the end on its own, so it shows every entry.
+### Share with another fleet
+
+Each fleet keeps its own notes by default. To share a note, open **Fleet actions** on the fleet that owns it and enable **Share memories**.
+
+Ask that fleet to share the note. Its `memory_store` tool uses `visibility: shared` for this.
+
+On the receiving fleet, enable **Read shared memories**. Open **Saved memories** and look under **Shared by other fleets**.
+
+Changing either setting requires `fleet:write`. API clients can set `publish` or `read` with `PATCH /v1/workspaces/{workspace_id}/fleets/{fleet_id}/memory-access`. Both settings start off.
+
+### Remove a note
+
+Open **Saved memories** on the fleet that wrote the note. Choose **Forget** for that entry and confirm. You need `fleet:write` to delete it.
+
+The equivalent API call is `DELETE /v1/workspaces/{workspace_id}/fleets/{fleet_id}/memories/{key}`. It returns `204` on deletion or `404` with `UZ-MEM-004` if the key is absent.
+
+The fleet tool `memory_forget` hides a note for the rest of the current run. Its stored copy remains available to later runs.
 
 ## Limits
 
-One fleet can keep 1,000 entries. At the limit, `agentsfleet` removes the oldest non-core entry first.
-If every entry is `core`, it removes the oldest core entry.
+A run starts with a 256 KiB window for its own notes. Pinned notes take priority. Notes that fall outside the window remain available through search.
 
-One entry can contain 16 KiB. One memory update can contain 256 KiB across all changed entries.
-
-`daily` entries older than 72 hours are removed during the fleet's next memory update. Explicitly forgotten entries cannot be recovered.
+Deleting a stored note is permanent.
 
 ## Related pages
 

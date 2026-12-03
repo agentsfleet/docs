@@ -3,18 +3,18 @@ title: Manage runners
 description: Register Linux runner hosts, set their policies, and read their state.
 type: explanation
 audience: operator
-verified: 2026-11-30
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## What it is
 
-A runner is a Linux host that takes work from agentsfleet. It starts the model and runs local tools in a sandbox, a Firecracker microVM with its own kernel. The daemon assigns work and keeps the final result.
+A runner is a process on a Linux host. It calls the model provider and runs tools in an isolated Firecracker microVM. The daemon assigns the work and keeps the result.
 
 ## Why it exists
 
-Runners keep fleet tools separate from the service that stores accounts, permissions, and messages. You can add hosts for capacity and limit what each host can do.
+Hosted fleets use the platform's runners. Register your own host when you need to supply capacity or set a policy for your own fleet workloads.
 
 ## How it behaves
 
@@ -30,9 +30,9 @@ agentsfleet platform runners register --host-id <HOST_ID> --policy <POLICY_FILE>
 <varies>
 ```
 
-`<HOST_ID>` names the machine. `<POLICY_FILE>` is the local policy file, and `<TOKEN_FILE>` is the new path for the runner token. The server shows the token only at creation or rotation.
+`<HOST_ID>` names the machine. `<POLICY_FILE>` is the local policy file, and `<TOKEN_FILE>` is the new path for the runner token. The client saves the token only when you register the runner or rotate its token. Choose a new file in a private directory.
 
-[Install the runner](/runners/install) on that host. An account with `runner:tenant` can use `agentsfleet runners register` for its own work. A tenant-controlled runner handles work from its account using that account's model key.
+[Install the runner](/runners/install) on that host. For an account-owned runner, use `agentsfleet runners register` with the same options and the `runner:tenant` scope. It runs only that account's work using its own model key.
 
 ### The runner connection
 
@@ -118,7 +118,11 @@ Liveness shows what the host is doing. `registered` has yet to send a heartbeat.
 
 Use `agentsfleet platform runners cordon`, `drain`, or `revoke` with the runner identifier. Let the runner report active work before imposing a cordon or drain. Those actions can block renewals and completion reports.
 
-If the host disappears, its unfinished work becomes eligible after the lease expires. See [Recovery after a runner fails](/runners/recovery).
+Use `agentsfleet platform runners uncordon <RUNNER_ID>` to lift an operator cordon. Use `undrain <RUNNER_ID>` under the same command group to lift a drain.
+
+If the service stopped with exit code 77, restart it on the host after lifting the restriction. A revoked runner requires new enrollment.
+
+If the host disappears, recovery depends on the lease, saved checkpoint, and available replacement. See [Recovery after a runner fails](/runners/recovery).
 
 ### Lease history
 

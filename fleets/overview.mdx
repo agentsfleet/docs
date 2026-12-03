@@ -3,20 +3,20 @@ title: Fleet overview
 description: Understand what a fleet owns and how its lifecycle works.
 type: explanation
 audience: user
-verified: 2026-11-28
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## What it is
 
-A fleet handles one recurring outcome. It belongs to one workspace and responds to declared triggers.
+A fleet is one agent in your workspace. Give it a job in chat. A message, schedule, or event from a connected app can start a run.
 
-A fleet's chat records its work. Its settings and saved rows hold the model, triggers, approved grants, memory, and network access.
+The fleet keeps its conversation, model choice, triggers, access permissions, and saved notes between runs.
 
 ## Why it exists
 
-A fleet keeps repeated event work in one place. The workspace controls access while the fleet owns its events, runs, and memory.
+Use the same fleet when a job depends on earlier results or saved instructions. You can change what wakes it or revoke access as the job changes.
 
 ## How it behaves
 
@@ -25,36 +25,28 @@ A fleet keeps repeated event work in one place. The workspace controls access wh
 | `active` | The fleet accepts new events. | Archive or delete |
 | `archived` | The fleet never accepts work again. Its history stays readable. | Delete, or set up a new fleet |
 
-You can delete a fleet in any status. A service guard archives a fleet when an anomaly rule trips. Archiving cannot be undone, so set the fleet up again in a new chat.
+Archiving stops live and future work permanently. Deleting removes the chat and memory as well. A replacement fleet gets its own identifier and webhook URLs.
 
-Sending the first message creates a fleet in the active workspace. Authorized members can manage it.
+### Find your fleet and its work
 
-The fleet page opens directly in its conversation. Use the left navigation to switch fleets or return to **Your fleets**.
-Choose the model beside the Send arrow; changing it preserves your unsent message.
+Your first message creates the fleet. Select its name under **Your Fleets** in the sidebar to return to the conversation.
+Change the model beside the send button without losing your draft.
 
-Select the summary icon to open **Fleet summary**.
-**Durable tasks** shows unfinished work, with its objective, saved success criteria and progress.
+Find **Summary** beside the conversation on a wide screen or within the conversation on a phone.
+Open a task under **Tasks** to read its goal, completion criteria, and progress.
 
-**Outputs** and **Changes** appear when the fleet records them. **Sources** lists saved repository context and links from successful [web searches and page reads](/fleets/tools#search-and-read-web-pages).
+**Outputs** and **Changes** show what the fleet produced or changed. **Sources** lists repositories, attached files, and links from successful [web searches and page reads](/fleets/tools#search-and-read-web-pages).
 
-On a phone, the same summary action opens a drawer.
-Closing the summary preserves your message.
-Messages stay in the fleet conversation; each work item has no separate chat.
-
-The back arrow on the fleet conversation returns to **Your fleets**.
-
-To retire a fleet, archive or delete it. See [Run and control a fleet](/fleets/running#remove-or-undo).
-
-Each Chat entry shows its sender, the time, and what happened. Your own messages read `Operator`. The fleet's replies read the fleet's name.
+Messages about the work stay in the fleet's conversation. Your messages appear as **You**. Replies show the fleet's name.
 
 Sending a message moves Chat to the latest turn. A spinner shows that the
 fleet is working until its reply starts.
 
-Open **Thought** to read the fleet's reasoning after its answer starts.
+When the model shares reasoning, expand **Thought** to read it.
 
 Open **Ran commands** to inspect grouped tool activity, then open an individual **Ran command**.
 Its panel shows recorded input, output, duration, and **Success** or **Failed**.
-Running, interrupted, and unknown outcomes retain their own labels; a missing outcome never receives a success tick.
+Running, interrupted, and unknown outcomes have their own labels.
 
 Choose **Show all** to read the retained full output in a scrolling panel.
 Use **Find in output** to search every retained line, or **Copy output** to copy it all.
@@ -62,25 +54,31 @@ Any notice that output was cut short still applies.
 
 Long messages offer **Show more** and **Show less**. Replies already open during streaming stay open when they finish.
 
-New activity leaves your place in older messages alone. Use **Jump to latest** above the message field to return to the newest turn. On narrow screens, the fleet tabs scroll sideways and the status figures wrap.
+New activity leaves your place in older messages alone. Use **Jump to latest** above the message field to return to the newest turn.
 
-An event from a connected app shows what it carried. Its full payload is one click away. An event with no reply says whether it is still working, is waiting for approval, or failed.
+Open an event from a connected app to inspect its recorded request. If it has no reply yet, check its status for progress, an approval request, or a failure.
 
 If live updates stop, Chat reconnects and fetches recent saved activity.
 Some live reply fragments may be missing. See
 [connection recovery](/fleets/running#live-chat-connection) for retry timing and manual recovery.
 
-A message that was not delivered leaves the thread, and its text returns to the message field.
+### Retry an interrupted message
 
-A refused message shows **Message not sent** above the field. One with no answer shows **Couldn't confirm this message was sent**.
+A refused message returns its text to the message field.
 
-Choose **Resend** to send the message again. The fleet runs it at most once, even if the first send did arrive.
+**Message not sent** means the request failed. **Sending was interrupted** means the browser could not confirm delivery.
 
-Each unsent message keeps its own **Resend** and **Dismiss** until you choose one. The list survives a page reload and shows in other tabs. It stays with you: someone who signs in next on the same browser never sees it.
+Choose **Try again** on that message. A retry after a lost response does not add a second turn.
 
-An expired session shows **Sign in** beside **Resend**, so you can sign in and then resend. Resending the same message is safe; changing the text makes it a new message. A message can be at most 1,048,576 characters and cannot contain a null character.
+Each unsent message has a **Dismiss** action. The list survives a reload and stays with your account.
+If the notice says an attachment is unavailable in this tab, return to the tab where you attached it.
 
-The **Wakes on** list shows triggers and schedules. Read webhook URLs and filters with `agentsfleet fleet triggers list <FLEET_ID>`.
+If the session expired, choose **Sign in** first. Editing the text or choosing **Send as new** creates a new message.
+A message can contain up to 1,048,576 characters and cannot contain a null character.
+
+### Check when the fleet will run
+
+The **Wakes on** list in **Summary** shows triggers and schedules. Read webhook URLs and trigger details with `agentsfleet fleet triggers list <FLEET_ID>`.
 
 Each schedule's `description` states its timing and time zone, such as `At 9:00 AM (Asia/Kolkata)`. Its `run_state` and nullable `next_run_at` describe whether it will run:
 
@@ -91,44 +89,43 @@ Each schedule's `description` states its timing and time zone, such as `At 9:00 
 | `activation_pending` | The schedule is saved but not yet registered with the scheduler. |
 | `next_run_unavailable` | The schedule will not run on its own. Registration failed, it is being deleted, its one-time run passed, or its expression has no future match. |
 
-The server works out the state and next run when you request the fleet. Run history stays in **Chat** and **Activity**.
-
-Send new instructions in the same chat. Ask the fleet to pin standing guidance to memory when it should carry over to later work.
-
-Archiving a fleet cancels its live work. It keeps the fleet's records and blocks all later work.
-
-Deleting a fleet cancels its live work and removes all fleet records. A replacement fleet receives a new identifier and new webhook URLs.
+Open the fleet's conversation to see when a schedule fired and what it produced.
 
 ### What a follow-up message keeps
 
-A message from Chat, from `agentsfleet fleet steer`, or from a Slack mention reaches the model with the fleet's recent conversation. The model reads up to 8 earlier turns of the fleet's chat thread, oldest first. A turn is one message and the fleet's answer to it.
+A dashboard message, a follow-up from the terminal, or a Slack mention can use the fleet's earlier finished turns and their tool calls.
+A turn is one incoming message or event and the fleet's response. History appears oldest first.
 
-Each message or answer keeps its first 16 KiB, and the oldest turns drop until the rest fit in 64 KiB. A message still waiting, running, or refused before it ran is left out. If the thread cannot be read, the message runs without earlier turns.
+Large conversations may lose older turns or tool output from the model's input to fit the run's size limit.
+The model can also summarize history to fit its context window. The saved chat remains available to you.
+
+Waiting, running, and refused turns stay out of the model's history. If the fleet cannot read the history, it handles the new message on its own.
 
 A failed turn reads as `[the run failed: <LABEL>]`, where `<LABEL>` names the failure. A turn that ended without a reply reads as `[no reply]`.
 
 On a model that uses the Messages or Responses API, `agentsfleet` asks the provider to cache the start of the prompt. That start holds the tools, the instructions, and the earlier turns, so a follow-up can read it from the cache. A model on the Chat Completions API gets no cache request.
 
-When a run finishes without failing, its runner keeps the fleet's sandbox for 10 minutes. The fleet's next run in that window goes to the same runner and continues in that sandbox. It finds the files, installed packages, caches, and repository changes the last run left.
+After a successful chat run, the runner can keep its sandbox for up to 10 minutes by default.
+If the same fleet reuses it, the next run can read the previous run's files, installed packages, and repository changes.
 
 Do not rely on a running process. A background process ends when its command ends, and every `exec_command` session ends when the run ends. A fleet that declares no sandbox tool has no sandbox to keep.
 
 The next run starts in a fresh sandbox when any of these is true:
 
-- More than 10 minutes passed since the last run finished.
+- The runner's idle window expired.
 - The last run failed.
 - The fleet's repositories or network access changed.
 - The runner restarted, went offline, needed the room for other fleets, or could not resume the sandbox.
 
-A fresh sandbox checks out the fleet's repositories again and holds none of the last run's other files. Keep what must last longer in the fleet's [memory](/memory).
+A fresh chat sandbox starts from the fleet's repositories. Save file changes you need to keep in a repository.
+
+Use [fleet memory](/memory) for decisions and standing instructions. A [durable task](/runners/recovery) can restore its own saved work.
 
 ## Limits
 
 The fleet receives only approved credentials.
 [Network restrictions](/fleets/tools#how-it-behaves) depend on the tool and the runner's network policy.
 An exhausted account balance can block new work.
-
-The summary uses the latest saved event. A fleet with no history shows an empty outcome.
 
 ## Related pages
 

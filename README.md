@@ -8,9 +8,9 @@
 
 **Documentation for agentsfleet.**
 
-`agentsfleet` runs fleets that respond to webhooks, schedules, and messages.
-You review each fleet's tools, access, and spending limits before saving it.
-Use these docs to create fleets, inspect runs in the activity stream, and manage your workspace.
+A fleet is an agent that can run on a message, a schedule, or a webhook.
+Use these guides to create a fleet, approve the tools it can use, and read its replies.
+Open **Usage** in the account menu to see spending by fleet.
 
 [![Docs](https://img.shields.io/badge/agentsfleet-Docs-B8F0CE?style=for-the-badge)](https://docs.agentsfleet.net)
 [![Get early access](https://img.shields.io/badge/agentsfleet-Get_early_access-B8F0CE?style=for-the-badge)](https://accounts.agentsfleet.net/waitlist)

@@ -3,36 +3,34 @@ title: Welcome to agentsfleet
 description: Create a fleet, give it a task, and review the result.
 type: explanation
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## What it is
 
-`agentsfleet` runs fleets that respond to messages, webhooks, and schedules.
-Each fleet follows instructions you review before saving.
+In agentsfleet, a **fleet** is one agent with an ongoing job. Your first message creates the fleet and starts its work.
 
 ## Why it exists
 
-Give repeated work a fleet you can message, inspect, and stop.
+Give your fleet instructions once and return to the same conversation to read its results or change what it does next.
 
 ## How it behaves
 
-Describe a task and send it as the first message to create a fleet. [Your first fleet](/quickstart) walks through an example.
-
-When you need more:
+[Create your first fleet](/quickstart) in the dashboard. A follow-up message, a schedule, or an event from a connected app can start another run.
 
 - [Connect an app](/fleets/connectors) for access to another service.
 - [Add a webhook](/fleets/webhooks) to start work when an event arrives.
 - [Use memory](/memory) to keep useful information between runs.
-- [Manage your workspace](/workspaces/managing) to organize fleets and access.
+- [Manage your workspaces](/workspaces/managing) to group fleets and their connections.
+- [Use the workspace API](/api-reference/introduction) to send work from another application.
 
 ## Limits
 
-Review access requests in the fleet's chat. Runs use the workspace owner's balance.
+Review requests for tool access in the fleet's conversation. Runs share the balance of the account that owns the workspace.
 
-`agentsfleet` is in early access. Public behavior may change before version 2.0.0.
+The hosted service is in early access. [Request access](https://accounts.agentsfleet.net/waitlist) if you do not have an invitation.
 
 ## Related pages
 

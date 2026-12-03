@@ -3,51 +3,47 @@ title: Fleet tools
 description: Understand the tools that a fleet can call.
 type: explanation
 audience: user
-verified: 2026-11-28
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## What it is
 
-A tool gives a fleet one named action. The runtime determines which tools a run can call.
+A tool gives a fleet one action it can take. The tools available on a run depend on its permissions, model, and runner.
 
 | Group | Tools |
 |---|---|
 | Network and notifications | `http_request`, `web_fetch`, `web_search`, `notify` |
+| Browser | `browser_open`, `browser`, `screenshot` |
 | Memory | `memory_store`, `memory_recall`, `memory_list`, `memory_forget` |
 | Access and questions | `request_access`, `ask_user` |
 | Triggers and schedules | `trigger_add`, `trigger_list`, `trigger_remove`, `schedule`, `cron_add`, `cron_list`, `cron_remove`, `cron_update`, `cron_run`, `cron_runs` |
-| Work and messages | `task_start`, `task_input`, `propose_change`, `update_plan`, `message`, `fleet_activity`, `fleet_steer` |
-| Delegation | `delegate`, `spawn`, `wait_agent`, `send_input`, `list_agents`, `interrupt_agent` |
+| Work and messages | `task_start`, `task_input`, `update_plan`, `message`, `fleet_activity`, `fleet_steer` |
+| Delegation | `spawn_agent`, `wait_agent`, `send_input`, `followup_task`, `list_agents`, `interrupt_agent`, `close_agent` |
 | Files and local work | `file_read`, `file_write`, `file_edit`, `apply_patch`, `shell`, `exec_command`, `write_stdin`, `git`, `image` |
 
 `exec_command` starts a process the fleet can drive across calls. `write_stdin` sends input to that process. `apply_patch` changes files in the sandbox workspace.
 
 ## Why it exists
 
-The allowlist limits what the fleet can do. The fleet's instructions do not grant access by themselves.
+Tools let you give a fleet work with defined permissions. A message telling the fleet to use a service still requires the tools and access for that service.
 
 ## How it behaves
 
 The runtime enforces the run's tool and network policy. A call outside that policy returns a tool error.
 
-A tool such as `http_request`, `git`, or `notify` can need an approved credential. The fleet uses `request_access` to ask, and a person decides the access card in chat.
+A fleet can use `request_access` to ask for a host, a workspace secret, or a connected app. Review the access card in its conversation.
+
+The `git` tool works in the checked-out repository. Use an approved repository connection for operations that need access to the remote service.
 
 The runner operator's policy controls what sandbox processes can reach. The fleet's HTTP switches govern its HTTP tools.
 
 ### Command endings
 
-`shell` and `git` accept `timeout_ms`, with a ten-second default and a ten-minute maximum.
-A confirmed process timeout returns `timed_out`.
+`shell` and `git` accept `timeout_ms`. The default is ten seconds. A confirmed process timeout returns `timed_out`.
 
-<Note>This feature is coming soon.</Note>
-
-The runner also bounds its wait for the command's ending, allowing five extra seconds for cleanup and output delivery.
-If no ending arrives, the tool returns `interrupted` with available output and closes its sandbox connection.
-Later calls on that connection fail promptly.
-
-The command's outcome remains unknown; inspect its effects before asking the fleet to repeat it.
+If the runner loses the command's ending, the tool reports `interrupted` and returns the output it received. Check what the command changed before asking the fleet to repeat it.
 
 ### HTTP egress settings
 
@@ -76,9 +72,17 @@ Web search stays off when you approve a host.
 Open **Sources** in the fleet summary to revisit pages a successful call returned. Source links omit query strings and fragments.
 After a redirect, Sources can also show the destination host when the runner verified it.
 
+### Browse a public page
+
+On a browser-enabled hosted runner, turn on **Allow all** for the fleet. Ask it to open a public page and follow a link.
+
+`browser_open` opens the page. `browser` can read, scroll, click, or type on it. If the selected model accepts images, `screenshot` lets the fleet inspect the rendered page.
+
+Open **Sources** in the fleet summary to revisit a page the fleet reached. If the run has no browser, use `web_fetch` to read a public page.
+
 ### Schedule tools
 
-A fleet can plan its own follow-up runs. `agentsfleet` keeps every schedule and fires it; the runner keeps no timer.
+Ask your fleet to schedule a follow-up or a recurring run. You can inspect the schedule on the fleet's page.
 
 | Tool | What it does |
 |---|---|
@@ -88,11 +92,9 @@ A fleet can plan its own follow-up runs. `agentsfleet` keeps every schedule and 
 | `cron_update` | Changes, pauses, or resumes a schedule the fleet created. |
 | `cron_remove` | Deletes a schedule the fleet created. |
 | `cron_run` | Runs a schedule now. The new run waits behind the current one. A run that a schedule started cannot run a schedule now. |
-| `cron_runs` | Lists a schedule's runs, newest first, 50 at a time. A `schedule` follow-up's run stays listed after the follow-up is removed. |
+| `cron_runs` | Lists a schedule's runs, newest first. A `schedule` follow-up's run stays listed after the follow-up is removed. |
 
 A schedule the fleet creates appears beside your own on the fleet's schedules list, with source `fleet`. You can change or delete it there like any other schedule.
-
-<Note>This feature is coming soon.</Note>
 
 Schedule changes, registration results and fire messages also appear in [fleet chat](/fleets/running#read-schedule-activity).
 Once a fired run starts, choose **Run details** beside its activity to inspect its recorded result.
@@ -109,31 +111,31 @@ Apart from those replaced secrets, the line appears as plain text, as the fleet 
 
 ### Child agents
 
-A child agent is a second agent inside the same run, working on one task. It shares the run's sandbox, files, and memory. It starts from its task alone and does not see the conversation.
-
-A child holds the tools named in the call's `tools` list, and its parent must hold each one. Without `tools`, the child holds every tool its parent holds. Naming a tool the parent lacks answers `child_tool_not_held`.
+A child agent handles part of a task in the same run. Children share the run's sandbox and memory. They can use only tools their parent holds.
 
 | Tool | What it does |
 |---|---|
-| `delegate` | Starts a child on `task` and waits for its answer, which becomes the call's result. A failed child answers `child_failed`, and an interrupted one answers `interrupted`. |
-| `spawn` | Starts a child on `task` that works alongside the fleet, and answers its `child_id` at once. |
-| `wait_agent` | Waits for a spawned child to end, then answers its status and its answer. `timeout_ms` defaults to 30,000 milliseconds and is capped at 3,600,000 (one hour). A child still working when the wait ends reads `running`, and `0` checks without waiting. |
-| `send_input` | Queues `message` for a spawned child's next turn and answers whether the child accepted it. A child that has ended accepts nothing. |
-| `list_agents` | Lists every child of the run with its `child_id`, status, depth, and number of tool calls. |
-| `interrupt_agent` | Stops a spawned child where it is. Its open tool call and the child both end `interrupted`. |
+| `spawn_agent` | Starts a child and returns its `agent_id`. The parent can give it fewer tools. |
+| `send_input` | Queues a message. A running child reads it on its next step. An idle child reads it with its next task. |
+| `followup_task` | Gives the child another task. An idle child starts work again with its history. |
+| `wait_agent` | Returns the child's status and, when available, its answer. The default wait is 30 seconds. Use `timeout_ms: 0` to check immediately. |
+| `list_agents` | Lists the run's children and their statuses. |
+| `interrupt_agent` | Stops the child's current turn. The child can take another task. |
+| `close_agent` | Closes the child and its descendants and frees their places. A closed child cannot take another task. |
 
-A child's status is `running`, `done`, `failed`, or `interrupted`. A `child_id` this run never issued answers `child_not_found`.
+By default, a new child receives its parent's conversation history. Set `fork_turns` to `"none"` to send only the task.
+To include the last two turns, use the string `"2"`.
 
 ## Limits
 
 `http_request` accepts only hosts allowed by the fleet policy. Responses allow up to 1 MiB.
 
-A direct `GET` without a body follows up to 20 redirects. Every destination must pass the fleet's network and request rules.
+By default, a direct `GET` without a body follows up to 20 redirects. Every destination must pass the fleet's network and request rules.
 Other methods and requests with a body return the first response.
 
 All supplied headers are removed permanently when the origin changes, including when a later redirect returns to the original origin.
 
-The whole redirected read has a 30-second deadline. Intermediate bodies are discarded.
+The whole read shares one timeout, 30 seconds by default. The fleet receives the final response body.
 
 After a redirect, the final response shows its status and redirect count.
 A returned content type appears before the body.
@@ -141,14 +143,9 @@ Temporary download paths and signatures stay private under the tool's known-targ
 
 Truncation and replaced non-UTF-8 bytes appear before the response body. If your task requires complete text, instruct the fleet to stop when it sees either notice or an unusable content type. For a Continuous Integration (CI) investigation, require the exact run attempt, job metadata and usable log text before diagnosing the failure.
 
-`browser`, `browser_open` and `screenshot` are currently unavailable on every runner.
-Use `http_request` or `web_fetch` for HTTP reads.
+A run can have six children open at once, including idle children. Close a child before starting another when all six places are in use.
 
-Child agents nest two levels deep. A child can start children of its own. Those grandchildren are offered none of the six child-agent tools.
-
-A run has at most 4 children working at once and starts at most 16 in all. Past either cap, `delegate` and `spawn` answer `child_cap_reached`.
-
-When the run ends, every child still working ends `interrupted`.
+Children can start children one level deeper. At that second level, child-agent tools are unavailable. When the parent run ends, remaining child work stops.
 
 To revoke a credential, remove it from **Can access**. Later runs and token requests use the updated access.
 
@@ -158,10 +155,10 @@ Changing or deleting a schedule a person created fails with [`UZ-SCHED-010`](/ap
 
 `cron_run` fails with [`UZ-SCHED-011`](/api-reference/error-codes#UZ-SCHED-011) for a paused schedule, a schedule being removed, or a run that a schedule started. It fails with [`UZ-AGT-012`](/api-reference/error-codes#UZ-AGT-012) while the fleet is not active.
 
-`message` posts at most 8 lines per run, each at most 4,096 bytes. The 9th line fails with [`UZ-RUN-020`](/api-reference/error-codes#UZ-RUN-020). A run started from the API, a webhook, or a schedule has no thread, so `message` fails with [`UZ-RUN-019`](/api-reference/error-codes#UZ-RUN-019).
+If the run has no original Slack thread, `message` returns [`UZ-RUN-019`](/api-reference/error-codes#UZ-RUN-019). This includes runs started by a schedule.
 
 If Slack refuses a line, or has not taken it within 12 seconds, `message` reports the line as not delivered.
-The run continues; final-answer delivery follows its own retries and can also fail.
+The run continues. Slack delivery of the final answer has its own retries.
 
 ## Related pages
 

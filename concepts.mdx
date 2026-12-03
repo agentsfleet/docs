@@ -3,30 +3,31 @@ title: How agentsfleet works
 description: Learn how a fleet turns a message or event into a result.
 type: explanation
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## What it is
 
-A fleet follows your messages to handle repeated work.
+A fleet is one agent you give a recurring job. Its conversation keeps your requests and the results together.
 
 | Term | Meaning |
 |---|---|
-| Fleet | A worker in your workspace with a conversation, triggers, access grants, and memory. |
+| Fleet | An agent in one workspace with its own conversation, triggers, approved access, and memory. |
 | Trigger | What starts work, such as a message, webhook, or schedule. |
 | Event | One incoming delivery to the fleet. |
 | Run | The fleet's work on one event. |
+| Task | A job that can span several runs, with a goal and a way to check when it is complete. |
 | Tool | An action the fleet may use, such as a request to another service. |
-| Workspace | The home for fleets, secrets, connections, and member access. |
+| Workspace | A group of fleets, secrets, and app connections in one account. |
 
 Your account owns its workspaces, billing, and model settings. The API calls the account a `tenant`.
 
 ## Why it exists
 
 You set up repeated work once, then review results in the fleet's conversation and activity stream.
-Workspace permissions control who can access the fleet.
+Members of the same account can read the fleet's conversation and send it messages.
 
 ## How it behaves
 
@@ -35,11 +36,11 @@ Describe a task in **New fleet** and send the message. It creates the fleet and 
 A message or another declared trigger starts a run. The fleet uses its allowed tools and returns a result.
 Memory can keep useful information for later runs.
 
-Authorized workspace members can archive or delete a fleet. Archiving keeps its records and stops all later work. Deleting removes its records permanently.
+You can archive a fleet to stop it permanently and keep its history. Deleting a fleet removes its conversation and memory. Past charges remain in account usage.
 
 ## Limits
 
-A fleet receives only approved credentials. [Network restrictions](/fleets/tools#how-it-behaves) depend on the tool and runner settings.
+A fleet needs approval to use a stored secret. [Network restrictions](/fleets/tools#how-it-behaves) depend on the tool and runner settings.
 A low account balance or an unavailable model can block new work.
 
 ## Related pages

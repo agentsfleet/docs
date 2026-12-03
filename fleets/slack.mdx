@@ -3,8 +3,8 @@ title: Answer mentions in Slack
 description: Attach a fleet to a Slack channel so it answers mentions there.
 type: how-to
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
@@ -54,11 +54,14 @@ Get `<FLEET_ID>` from `agentsfleet fleet list`. The actor identifies the Slack t
 | The named fleet is archived. | Name an active fleet subscribed to the channel. |
 | The fleet sees only your mention. | Paste relevant context into the message if Slack could not return the thread or the app cannot read private channel history. |
 
-The app reads the first thread message and up to 19 later replies. It bounds thread retrieval to 1.5 seconds. An edited message or an app reply to itself does not start another turn.
+The fleet gets your question and the thread messages that Slack returns, in order. The default wait for the thread is 1.5 seconds.
+If Slack cannot return the thread in time, the fleet can still answer your mention.
+
+Editing a message or the app replying to itself does not start another turn.
 
 ## Remove or undo
 
-Remove the Slack trigger under **Wakes on** in the fleet's sidebar. From the terminal, run `agentsfleet fleet triggers list <FLEET_ID>` to find the trigger identifier. Then use `agentsfleet fleet triggers delete <FLEET_ID> <TRIGGER_ID>`.
+Remove the Slack trigger from **Summary** under **Wakes on**. From the terminal, run `agentsfleet fleet triggers list <FLEET_ID>` to find the trigger identifier. Then use `agentsfleet fleet triggers delete <FLEET_ID> <TRIGGER_ID>`.
 
 ## Related pages
 

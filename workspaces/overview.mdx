@@ -3,26 +3,29 @@ title: Workspace overview
 description: Understand what a workspace owns and separates.
 type: explanation
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## What it is
 
-A workspace groups fleets, secrets, connectors, and access. Each workspace belongs to one tenant.
+A workspace groups fleets, secrets, and app connections. Each workspace belongs to one account, called a `tenant` in the API.
 
 A workspace can have fleets for many repositories. Each fleet has its own triggers.
 
 ## Why it exists
 
-Use separate workspaces when teams or environments need different fleets and secrets. Billing and provider settings remain at the tenant level.
+Use separate workspaces to organize fleets and secrets by team or environment. The account shares its balance and model settings across those workspaces.
 
 ## How it behaves
 
-Create a workspace through the client or API. The dashboard calls its owning tenant an account.
+To create a workspace in the dashboard, open the account menu and select the current workspace name. Choose **Create workspace**, enter a name, and select **Create**.
 
-An account has one owner, the person who signed up. The owner can invite members, who open and steer every workspace in the account. Only the owner stores secrets, connects integrations, and manages people.
+You can also [manage workspaces from the command line](/workspaces/managing) or create one through the API.
+
+An account has one owner. Invited members can open every workspace in that account, read fleet conversations, and send messages.
+Only the owner can store secrets, connect apps, and manage people.
 
 A fleet belongs to exactly one workspace. Secrets and connectors do not cross workspace boundaries.
 
@@ -31,9 +34,9 @@ After login, the client keeps your previous workspace if you can still reach it.
 
 ## Limits
 
-`agentsfleet` does not publish a workspace count limit. Service limits still apply to work inside each workspace.
+The workspace switcher in the dashboard includes accounts you joined. Command-line credentials and API keys reach only your own account.
 
-The client has no remote workspace removal call. `workspace delete` only removes one workspace from local client state.
+`agentsfleet workspace delete` removes a workspace from the client's local list. The workspace and its contents stay on the server.
 
 ## Related pages
 

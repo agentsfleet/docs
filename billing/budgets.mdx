@@ -3,18 +3,22 @@ title: Credits and usage
 description: Understand how fleet runs spend your account balance and read usage.
 type: explanation
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
+import { STARTER_CREDIT, EVENT_RATE } from "/snippets/rates.mdx";
+
 ## What it is
 
-An account has one credit balance shared by its workspaces. Each fleet run records model usage and time. The account that owns the fleet's workspace pays these charges.
+Your account has one credit balance for all its workspaces. New accounts receive {STARTER_CREDIT} in starter credit.
+
+Receiving a message is {EVENT_RATE}. Charges start when a fleet runs.
 
 ## Why it exists
 
-The balance lets you track and limit total account spending. Open **Usage** from the account menu or use the **Credits** link in the desktop sidebar.
+Open **Account menu → Usage** to see where your credits went. On desktop, the **Credits** link in the sidebar opens the same page.
 
 ## How it behaves
 
@@ -24,19 +28,20 @@ The server checks the account balance before assigning a run and checks it again
 
 When you use the platform model, agentsfleet charges for model usage and runtime. When you use your own provider key, the provider bills its tokens and agentsfleet charges for runtime.
 
-Stopping a run ends its remaining work. Usage it already recorded is still charged.
+Stopping a run ends its remaining work. Your account still pays for usage already recorded.
 
 ### Review your spending
 
-Choose a period and fleet in **Usage**. **By fleet** groups costs across your workspaces, and **Daily spend** shows daily totals. Charges retain the fleet name recorded at the time.
+Choose a month and fleet in **Usage**. **By fleet** groups charges across your workspaces. **Daily spend** shows daily totals.
 
-Read the current balance and usage from the terminal.
+After you sign in, this command shows the balance and recent charges.
 
 ```bash
 agentsfleet usage show
 ```
 
 ```text
+Balance  <varies>
 <varies>
 ```
 
@@ -44,19 +49,31 @@ agentsfleet usage show
 
 | Request | Result |
 |---|---|
-| `GET /v1/tenants/me/billing` | The account balance |
+| `GET /v1/tenants/me/billing` | `balance_nanos` and `is_exhausted` for the account |
 | `GET /v1/tenants/me/billing/reports/current` | Totals, groups by fleet, and daily amounts |
 | `GET /v1/tenants/me/billing/charges` | Individual recorded charges, newest first |
 
-These requests need `billing:read`. The report accepts `period`, `fleet_id`, `activity_type`, and `through_at`. Use `runtime` if you set `activity_type`.
+Send your bearer token with the `billing:read` scope. The balance response is a single record.
 
-Periods use Coordinated Universal Time (UTC). `through_at` is an inclusive cutoff. Amounts are integer nanodollar strings, with 1,000,000,000 nanodollars per dollar.
+On the charges list, `limit` sets the page size. Pass its `next_cursor` as `cursor` to read older charges.
+Each charge keeps the fleet name recorded at the time.
+
+The report defaults to `period=month`. Choose `today` for one day or `week` for the most recent seven calendar days.
+
+To narrow the report, supply a `fleet_id`. The only supported `activity_type` is `runtime`.
+
+The report groups settled charges by whole days in Coordinated Universal Time (UTC).
+`through_at` selects the last included UTC day. The timestamp must be at or before the current time.
+
+Amounts are whole nanodollars sent as decimal strings. One United States dollar equals 1,000,000,000 nanodollars.
 
 ## Limits
 
-One balance covers all fleets in the account. Parallel runs can spend more before the next balance check, and a charge can take the account below zero.
+Spending by fleet is a report. The spending limit applies to the account as a whole.
+Runs that start together can take the balance below zero before the next check.
 
-New work is refused when the balance falls below the required floor. Credit added later first repays outstanding charges.
+If a run reports `balance_exhausted`, read the balance and ask your account owner about adding credit before sending the job again.
+New credit first repays any amount owed.
 
 ## Related pages
 

@@ -3,14 +3,15 @@ title: Error codes
 description: API error response fields and stable error codes.
 type: reference
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## Synopsis
 
-Every API error uses a JSON Problem Details response. Each response carries a stable error code and documentation URL.
+When the API refuses a request, it returns JSON Problem Details as `application/problem+json`. The `error_code` and `docs_uri` fields identify the problem.
+Requests rejected before they reach the API, such as oversized headers, can have a different response.
 
 Use the error code for program logic. Use the request identifier when you contact support.
 
@@ -20,18 +21,16 @@ Use the error code for program logic. Use the request identifier when you contac
 {
   "docs_uri": "https://docs.agentsfleet.net/api-reference/error-codes#UZ-AGT-009",
   "title": "Fleet not found",
-  "detail": "No fleet with id '0198a7ba-2c1d-7f08-8a45-3e9b6d2f1c70' in this workspace.",
+  "detail": "Fleet not found",
   "error_code": "UZ-AGT-009",
   "request_id": "0198a7b5-3c8d-7e41-9a2b-6f1d4c7e8a05",
-  "user_message": "We couldn't find that Fleet. Check the workspace and fleet identifier."
+  "user_message": "We couldn't find that Fleet. It may have been deleted, or the identifier doesn't match one in this workspace."
 }
 ```
 
 ## Options
 
-The error format has no client option. Every response contains the first five fields below.
-
-A conflict response also contains `current_state`. Some errors contain `user_message`.
+The first five fields appear in every Problem Details response. Additional fields describe the failed action.
 
 | Field | Effect | Default | Unit or range |
 |---|---|---|---|
@@ -40,14 +39,18 @@ A conflict response also contains `current_state`. Some errors contain `user_mes
 | `detail` | Explains this failure. | Included | Text that varies by request |
 | `error_code` | Identifies the failure for client logic. | Included | Registered code below |
 | `request_id` | Identifies the request for support. | Included | Server-generated value |
-| `current_state` | Names the state that blocked a change. | Omitted | Included on HTTP 409 responses |
+| `current_state` | Names the state that blocked a change. | Omitted | State-specific HTTP 409 responses |
 | `user_message` | Gives text safe to show to a user. | Omitted | Included when the error defines one |
+| `etag` | Gives the current resource version. Read the resource before retrying a change. | Omitted | Version-related HTTP 412 responses |
+| `gate_id`, `action_id`, `outcome`, `resolved_at`, `resolved_by` | Identify the approval, decision, time, and person who already answered. | Omitted | Already-resolved approval conflicts |
+| `effect` | Identifies the saved publication to check before retrying. | Omitted | Durable task publication conflicts |
+| `local_read_permitted` | Allows one local page read under the fleet's current network policy. | Omitted | `true` on qualifying page-reader failures |
 
 ## Errors
 
 Find the code shown in your response. Each row gives the cause and next action.
 
-Rows marked **Retired** preserve old links; their HTTP column shows the former status.
+Retired entries preserve old links. Their HTTP column shows the former status.
 Use the current response or event details when diagnosing a new failure.
 
 ### Identifiers
@@ -126,14 +129,14 @@ Use the current response or event details when diagnosing a new failure.
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-WH-001"></span>`UZ-WH-001` | 404 | Fleet not found for webhook | The fleet or webhook source is missing. Copy the current URL from the fleet's `webhook_urls`. |
+| <span id="UZ-WH-001"></span>`UZ-WH-001` | 404 | Fleet not found for webhook | The webhook source or fleet is missing. Copy the current delivery URL from the webhook in the fleet's `triggers` list. |
 | <span id="UZ-WH-002"></span>`UZ-WH-002` | 400 | Malformed webhook | Webhook payload could not be parsed. Check Content-Type and body. |
 | <span id="UZ-WH-010"></span>`UZ-WH-010` | 401 | Invalid webhook signature | The webhook signature did not verify. The stored signing secret must match the one configured upstream. |
 | <span id="UZ-WH-011"></span>`UZ-WH-011` | 401 | Stale webhook timestamp | The signed timestamp differs by more than 5 minutes. Correct the sender clock before retrying. |
 | <span id="UZ-WH-020"></span>`UZ-WH-020` | 401 | Webhook credential not configured | The trigger has no usable signing secret. Store the sender's signing value in the named JSON secret's `webhook_secret` field. Svix uses its `whsec_` value in that field too; see [webhooks](/fleets/webhooks#before-you-begin). |
 | <span id="UZ-WH-021"></span>`UZ-WH-021` | 200 | Connector installation is not mapped | The App installation has no workspace connection. Reconnect it, then redeliver. App deliveries return HTTP `200` with this code in `ignored`. |
 | <span id="UZ-WH-022"></span>`UZ-WH-022` | 200 | No fleet subscription matched | No active fleet matched the repository and event with an approved integration grant. Fix its subscription or grant. App deliveries return HTTP `200` with this code in `ignored`. |
-| <span id="UZ-WH-030"></span>`UZ-WH-030` | 413 | Webhook payload too large | The webhook body exceeds the 1 MiB limit. Reduce the payload size. |
+| <span id="UZ-WH-030"></span>`UZ-WH-030` | 413 | Webhook payload too large | **Retired.** Current oversized deliveries return HTTP `413`. Reduce the body to fit the deployment's request limit. |
 
 ### Slack
 
@@ -141,7 +144,7 @@ Use the current response or event details when diagnosing a new failure.
 |---|---|---|---|
 | <span id="UZ-SLK-010"></span>`UZ-SLK-010` | 401 | Invalid Slack signature | **Retired.** A Slack delivery whose signature does not verify now returns [`UZ-WH-010`](#UZ-WH-010), like every other signed delivery. |
 | <span id="UZ-SLK-011"></span>`UZ-SLK-011` | 401 | Stale Slack timestamp | **Retired.** A Slack delivery more than 5 minutes old now returns [`UZ-WH-011`](#UZ-WH-011). |
-| <span id="UZ-SLK-020"></span>`UZ-SLK-020` | 200 | Slack team not installed | **Retired.** A mention from a Slack team with no connector install returns `200` with `{"ignored": "team_not_mapped"}` and starts no run. Connect Slack again from **Settings → Integrations**. |
+| <span id="UZ-SLK-020"></span>`UZ-SLK-020` | 200 | Slack team not installed | **Retired.** A mention from a Slack team with no connector install returns `200` with `{"ignored": "team_not_mapped"}` and starts no run. Connect Slack again from **Connected apps**. |
 | <span id="UZ-SLK-022"></span>`UZ-SLK-022` | 502 | Slack token exchange failed | **Retired.** Slack connection failures use [`UZ-CONN-006`](#UZ-CONN-006). Restart the connection from the dashboard. |
 | <span id="UZ-SLK-030"></span>`UZ-SLK-030` | 502 | Slack answer post failed | **Retired.** Inspect event details and the Slack connection when an answer cannot be posted. |
 
@@ -151,19 +154,34 @@ Use the current response or event details when diagnosing a new failure.
 |---|---|---|---|
 | <span id="UZ-TOOL-005"></span>`UZ-TOOL-005` | 400 | Unknown tool | **Retired.** The runner refuses unknown or unavailable tools. Check the [tool list](/fleets/tools) and update the runner. |
 
+### Web search and page reads
+
+| Code | HTTP | Title | Meaning and action |
+|---|---|---|---|
+| <span id="UZ-WEB-001"></span>`UZ-WEB-001` | 403 | Fleet web access is restricted | The fleet's network policy restricts web access. The workspace can enable **Allow all** if the fleet should use web search or read pages. |
+| <span id="UZ-WEB-002"></span>`UZ-WEB-002` | 503 | Web vendor unavailable | Ask the operator to restore the web service, then retry. |
+| <span id="UZ-WEB-003"></span>`UZ-WEB-003` | 503 | Web vendors are cooling down | Wait for the delay in `Retry-After` before searching again. |
+| <span id="UZ-WEB-004"></span>`UZ-WEB-004` | 502 | Web search failed | The available search providers failed. Try the search again later. |
+| <span id="UZ-WEB-005"></span>`UZ-WEB-005` | 400 | Page URL refused | Use a public `https://` URL without embedded credentials. |
+| <span id="UZ-WEB-006"></span>`UZ-WEB-006` | 503 | Web reservation unavailable | The service could not reserve this web request. Retry when the service is available. |
+| <span id="UZ-WEB-007"></span>`UZ-WEB-007` | 502 | Page unavailable | Check the page address and confirm that the page is reachable. |
+| <span id="UZ-WEB-008"></span>`UZ-WEB-008` | 502 | Invalid page reader response | The page reader returned incomplete or ambiguous data. Try again later. |
+| <span id="UZ-WEB-009"></span>`UZ-WEB-009` | 502 | Page reader unavailable | The page reader is unavailable. A runner may read the page locally only if `local_read_permitted` is `true`. |
+| <span id="UZ-WEB-010"></span>`UZ-WEB-010` | 503 | Web call deadline expired | The web request ran out of time. Try again later. |
+
 ### Fleets
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-AGT-003"></span>`UZ-AGT-003` | 424 | Fleet credential missing | A required credential is not in the vault. Add it with: `agentsfleet secrets create <NAME>` |
+| <span id="UZ-AGT-003"></span>`UZ-AGT-003` | 424 | Fleet credential missing | The fleet needs a credential that the workspace lacks. Open **Secrets** and store the credential under the name the fleet requested. |
 | <span id="UZ-AGT-004"></span>`UZ-AGT-004` | 500 | Fleet unavailable | **Retired.** Check the fleet state and the event details for the current failure. |
 | <span id="UZ-AGT-006"></span>`UZ-AGT-006` | 409 | Fleet name already exists | A fleet already uses this name. Choose a different `name` and send the request again. |
 | <span id="UZ-AGT-008"></span>`UZ-AGT-008` | 400 | Invalid fleet config | Check the runtime model and provider settings before trying again. |
 | <span id="UZ-AGT-009"></span>`UZ-AGT-009` | 404 | Fleet not found | The fleet is missing from this workspace. |
 | <span id="UZ-AGT-010"></span>`UZ-AGT-010` | 409 | Fleet state transition not allowed | **Retired.** Delete now works in any status, and archive works on any fleet that is not archived. |
 | <span id="UZ-AGT-012"></span>`UZ-AGT-012` | 409 | Fleet is not active | This fleet is inactive. Check its state with `agentsfleet fleet show <FLEET_ID>`. |
-| <span id="UZ-AGT-013"></span>`UZ-AGT-013` | 500 | Fleet install rolled back | We couldn't finish setting up your fleet. Nothing was created — try again. |
-| <span id="UZ-AGT-014"></span>`UZ-AGT-014` | 412 | Fleet source is stale | Someone else edited this Fleet's source since you opened it. Reload to see their change, then re-apply your edit. |
+| <span id="UZ-AGT-013"></span>`UZ-AGT-013` | 500 | Fleet install rolled back | **Retired.** A former install failed. List your fleets before creating a new one. |
+| <span id="UZ-AGT-014"></span>`UZ-AGT-014` | 412 | Fleet source is stale | **Retired.** For a stale fleet version, see [`UZ-FLEET-002`](#UZ-FLEET-002). |
 | <span id="UZ-AGT-015"></span>`UZ-AGT-015` | 404 | Event not found | We couldn't find that event. It may have aged out, or the identifier doesn't match one on this Fleet. |
 | <span id="UZ-AGT-016"></span>`UZ-AGT-016` | 409 | Operation already used | This `operation_id` was used with a different message or sender; workspace API keys count as one sender. Retry the original request unchanged, or use a new `operation_id` for a new message. The response carries `current_state: "admitted"`. |
 | <span id="UZ-AGT-017"></span>`UZ-AGT-017` | 404 | Tool call not found | No full output was kept for this call on this event, or the call is outside this workspace. Use the call identifier shown in the thread. Its saved preview may still contain the first and last lines. |
@@ -172,13 +190,21 @@ Use the current response or event details when diagnosing a new failure.
 | <span id="UZ-AGT-023"></span>`UZ-AGT-023` | 409 | Provider not connected | Connect the provider in the workspace, then retry the request. |
 | <span id="UZ-AGT-024"></span>`UZ-AGT-024` | 409 | Trigger already exists | The fleet already has a trigger of this kind on this source. Keep it or remove it before adding another. |
 | <span id="UZ-AGT-025"></span>`UZ-AGT-025` | 404 | Trigger signing secret not in workspace | Store the webhook's signing secret under the named key, then add the trigger again. |
-| <span id="UZ-SETUP-002"></span>`UZ-SETUP-002` | 409 | Fleet state conflict | Wait for the current work to finish or stop it before changing the fleet. |
-| <span id="UZ-SETUP-003"></span>`UZ-SETUP-003` | 412 | Fleet version changed | Fetch the fleet again and retry with its current `ETag`. |
-| <span id="UZ-SETUP-004"></span>`UZ-SETUP-004` | 428 | Fleet version required | Send the fleet's `ETag` in `If-Match`. |
-| <span id="UZ-SETUP-005"></span>`UZ-SETUP-005` | 409 | Operation key conflict | Reuse an operation key only for the same normalized request from the same caller. |
-| <span id="UZ-SETUP-008"></span>`UZ-SETUP-008` | 409 | Fleet model unavailable | Choose an eligible model configured by the workspace owner. |
-| <span id="UZ-SETUP-011"></span>`UZ-SETUP-011` | 400 | Invalid list cursor | Start the list again with the same caller, filters, and page size. |
-| <span id="UZ-SETUP-013"></span>`UZ-SETUP-013` | 410 | Fleet purged | The fleet created by this operation was deleted. Start a new operation. |
+| <span id="UZ-AGT-026"></span>`UZ-AGT-026` | 400 | Invalid message image | Attach up to 5 MiB per image. Supported types are `image/png`, `image/jpeg`, `image/gif`, and `image/webp`. |
+| <span id="UZ-AGT-027"></span>`UZ-AGT-027` | 409 | This model cannot receive images | Choose a model that accepts images or remove the attachment before sending the message again. |
+| <span id="UZ-FLEET-001"></span>`UZ-FLEET-001` | 409 | Fleet state conflict | Wait for the current work to finish or stop it before changing the fleet. |
+| <span id="UZ-FLEET-002"></span>`UZ-FLEET-002` | 412 | Fleet version changed | Read the fleet again. Review its current version and send its `ETag` in the `If-Match` header. |
+| <span id="UZ-FLEET-003"></span>`UZ-FLEET-003` | 428 | Fleet version required | Read the fleet and send its `ETag` in the `If-Match` header. |
+| <span id="UZ-FLEET-004"></span>`UZ-FLEET-004` | 409 | Operation key conflict | Reuse the original request, caller, and `operation_id` for a retry. Use a new `operation_id` for a different request. |
+| <span id="UZ-FLEET-005"></span>`UZ-FLEET-005` | 409 | Fleet model unavailable | Choose an available model configured for this workspace. |
+| <span id="UZ-FLEET-006"></span>`UZ-FLEET-006` | 410 | Fleet purged | Someone deleted the fleet created by this operation. If you intend to create another fleet, send a new `operation_id`. |
+| <span id="UZ-SETUP-002"></span>`UZ-SETUP-002` | 409 | Fleet state conflict | **Retired.** See [`UZ-FLEET-001`](#UZ-FLEET-001) for the current code and recovery. |
+| <span id="UZ-SETUP-003"></span>`UZ-SETUP-003` | 412 | Fleet version changed | **Retired.** See [`UZ-FLEET-002`](#UZ-FLEET-002) for the current code and recovery. |
+| <span id="UZ-SETUP-004"></span>`UZ-SETUP-004` | 428 | Fleet version required | **Retired.** See [`UZ-FLEET-003`](#UZ-FLEET-003) for the current code and recovery. |
+| <span id="UZ-SETUP-005"></span>`UZ-SETUP-005` | 409 | Operation key conflict | **Retired.** See [`UZ-FLEET-004`](#UZ-FLEET-004) for the current code and recovery. |
+| <span id="UZ-SETUP-008"></span>`UZ-SETUP-008` | 409 | Fleet model unavailable | **Retired.** See [`UZ-FLEET-005`](#UZ-FLEET-005) for the current code and recovery. |
+| <span id="UZ-SETUP-011"></span>`UZ-SETUP-011` | 400 | Invalid list cursor | **Retired.** See [`UZ-MODELS-005`](#UZ-MODELS-005) for the current code and recovery. |
+| <span id="UZ-SETUP-013"></span>`UZ-SETUP-013` | 410 | Fleet purged | **Retired.** See [`UZ-FLEET-006`](#UZ-FLEET-006) for the current code and recovery. |
 | <span id="UZ-AGT-018"></span>`UZ-AGT-018` | 409 | Fleet cannot steer itself | Reply to the current turn or choose another fleet from `fleet_activity`. |
 | <span id="UZ-AGT-021"></span>`UZ-AGT-021` | 409 | Turn already finished | The turn finished before Stop took effect. Read its saved reply or failure. |
 
@@ -213,6 +239,7 @@ Use the current response or event details when diagnosing a new failure.
 | <span id="UZ-SCHED-009"></span>`UZ-SCHED-009` | 409 | Fleet schedule cap reached | A fleet can create at most 16 schedules itself. Remove one of its own schedules before creating another. |
 | <span id="UZ-SCHED-010"></span>`UZ-SCHED-010` | 403 | Schedule not created by the fleet | A fleet can change or delete only the schedules it created. A person created this one. Change it from the schedules page or `agentsfleet fleet schedule`. |
 | <span id="UZ-SCHED-011"></span>`UZ-SCHED-011` | 409 | Schedule cannot run now | The schedule is paused or being removed, or the current run was started by a schedule. The response names the state in `current_state`. |
+| <span id="UZ-SCHED-012"></span>`UZ-SCHED-012` | 409 | Fleet schedules still registered | Some schedules are still registered. The fleet remains. To finish deleting it, repeat the delete with the same `If-Match` tag. |
 
 ### Drafts and setup
 
@@ -246,18 +273,19 @@ These codes describe responses from the retired draft, setup, and Plugin APIs.
 | <span id="UZ-VAULT-003"></span>`UZ-VAULT-003` | 404 | Secret not found | We couldn't find that secret. It may have already been deleted — refresh the list. |
 | <span id="UZ-VAULT-004"></span>`UZ-VAULT-004` | 409 | Secret still referenced by model entries | This key is used by one or more models in your registry. Remove those entries first, then delete the key. |
 | <span id="UZ-VAULT-005"></span>`UZ-VAULT-005` | 409 | Secret name already taken | A secret with that name already exists. Rename this one, or open the existing secret and replace its value. |
+| <span id="UZ-VAULT-006"></span>`UZ-VAULT-006` | 403 | Secret name reserved | The platform manages this secret. Choose a different name for a secret you want to create or change. |
 
 ### Model providers
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
 | <span id="UZ-PROVIDER-001"></span>`UZ-PROVIDER-001` | 400 | secret_ref required when mode=self_managed | Pick a secret to activate. Choose a stored secret before switching to a self-managed model. |
-| <span id="UZ-PROVIDER-002"></span>`UZ-PROVIDER-002` | 400 | Secret not found | We couldn't find that secret. Store it under Secrets & ENVs, then try again. |
-| <span id="UZ-PROVIDER-003"></span>`UZ-PROVIDER-003` | 400 | Secret JSON missing required field | That secret is missing required fields. It needs a provider set (and an API key for a named provider) — edit it under Secrets & ENVs and add them. |
+| <span id="UZ-PROVIDER-002"></span>`UZ-PROVIDER-002` | 400 | Secret not found | We couldn't find that secret. Store it under **Secrets**, then try again. |
+| <span id="UZ-PROVIDER-003"></span>`UZ-PROVIDER-003` | 400 | Secret JSON missing required field | That secret is missing required fields. It needs a provider set (and an API key for a named provider) — edit it under **Secrets** and add them. |
 | <span id="UZ-PROVIDER-004"></span>`UZ-PROVIDER-004` | 400 | Model not in library | That model isn't in our library yet. Pick a listed model, or ask us to add support for it. |
 | <span id="UZ-PROVIDER-005"></span>`UZ-PROVIDER-005` | 400 | Custom endpoint base_url invalid or unsafe | That endpoint URL isn't allowed. Use a public https URL for your custom endpoint. |
 | <span id="UZ-PROVIDER-006"></span>`UZ-PROVIDER-006` | 404 | Library model not found | We couldn't find that model in the library. Refresh the list and try again. |
-| <span id="UZ-PROVIDER-007"></span>`UZ-PROVIDER-007` | 409 | Library model is the active platform default | This model is the active platform default — point the default at another model before deleting it. |
+| <span id="UZ-PROVIDER-007"></span>`UZ-PROVIDER-007` | 409 | Library model is in use | Change the platform default or runner decision-model assignments that still use this model before deleting it. |
 | <span id="UZ-PROVIDER-008"></span>`UZ-PROVIDER-008` | 409 | Library model already exists | That model is already in the library. Edit the existing entry instead of adding a duplicate. |
 | <span id="UZ-PROVIDER-009"></span>`UZ-PROVIDER-009` | 500 | Platform model key not configured | Platform defaults aren't set up on this deployment yet. Keep your current provider for now, or contact support. |
 | <span id="UZ-PROVIDER-010"></span>`UZ-PROVIDER-010` | 500 | Tenant has no primary workspace | Something's off with your account setup. Contact support with the request id below. |
@@ -268,11 +296,14 @@ These codes describe responses from the retired draft, setup, and Plugin APIs.
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
 | <span id="UZ-MODELS-001"></span>`UZ-MODELS-001` | 409 | Cannot delete the active model entry | This is your active model — switch to a different one first, then remove this entry. |
-| <span id="UZ-MODELS-002"></span>`UZ-MODELS-002` | 404 | Referenced secret not found | We couldn't find that key. Store it under Secrets & ENVs first, or pick an existing key. |
+| <span id="UZ-MODELS-002"></span>`UZ-MODELS-002` | 404 | Referenced secret not found | We couldn't find that key. Store it under **Secrets** first, or pick an existing key. |
 | <span id="UZ-MODELS-003"></span>`UZ-MODELS-003` | 409 | Model entry already exists | You already have this model registered with that key. Edit the existing entry instead. |
 | <span id="UZ-MODELS-004"></span>`UZ-MODELS-004` | 404 | Model entry not found | We couldn't find that model entry. It may have already been removed — refresh the list. |
+| <span id="UZ-MODELS-005"></span>`UZ-MODELS-005` | 400 | Invalid list cursor | Restart the list from the first page. Keep the caller, filters, and page size the same on subsequent requests. |
 
 ### Dashboard preferences
+
+These codes belong to the retired dashboard preferences API.
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
@@ -280,8 +311,6 @@ These codes describe responses from the retired draft, setup, and Plugin APIs.
 | <span id="UZ-PREFS-002"></span>`UZ-PREFS-002` | 400 | Preference value too large | The preference value exceeds 1 KiB. Reduce it before saving again. |
 
 ### Library listings
-
-The model catalogue uses the active listing codes below. Older logs can also contain the retired codes.
 
 Model catalogue reads use the codes below. Keep `limit` within 1 to 100 and use the previous page's `next_cursor`.
 Start again from the first page after changing a filter.
@@ -313,25 +342,26 @@ Start again from the first page after changing a filter.
 |---|---|---|---|
 | <span id="UZ-RUN-001"></span>`UZ-RUN-001` | 401 | Invalid runner token | The Bearer runner_token is missing, malformed, or not recognized. Re-register the runner. |
 | <span id="UZ-RUN-005"></span>`UZ-RUN-005` | 409 | Stale fencing token | The lease was reclaimed by a newer holder. This report is rejected; the current holder's result wins. |
-| <span id="UZ-RUN-006"></span>`UZ-RUN-006` | 404 | Lease not found | No active lease matches this lease_id for the presenting runner; it may have expired, been reclaimed, or never existed. |
-| <span id="UZ-RUN-009"></span>`UZ-RUN-009` | 401 | Runner admin state blocks access | This runner is cordoned, draining, drained, or revoked and cannot call the runner plane. Re-enroll the host to mint a fresh runner token. |
-| <span id="UZ-RUN-010"></span>`UZ-RUN-010` | 409 | Lease exceeded max runtime | The lease reached its maximum runtime and cannot renew. The runner stops the child and reports any result. |
-| <span id="UZ-RUN-011"></span>`UZ-RUN-011` | 409 | Lease lost | The lease moved to another runner before renewal. The former runner must stop its child. |
-| <span id="UZ-RUN-012"></span>`UZ-RUN-012` | 402 | Lease renewal blocked: no credits | The tenant balance cannot cover another run slice. The lease does not renew, and the run stops cleanly. |
-| <span id="UZ-RUN-013"></span>`UZ-RUN-013` | 400 | Renew body malformed | The runner reports retired usage fields, so its lease cannot renew. Upgrade `agentsfleet-runner` together with `agentsfleetd`. |
+| <span id="UZ-RUN-006"></span>`UZ-RUN-006` | 404 | Run not found | No active run matches this runner and `run_id`. Check the current assignment. |
+| <span id="UZ-RUN-009"></span>`UZ-RUN-009` | 401 | Runner admin state blocks access | This runner is revoked or deleted. Enroll it again to obtain a new runner token. |
+| <span id="UZ-RUN-010"></span>`UZ-RUN-010` | 409 | Lease exceeded max runtime | **Retired.** Check the current run status and failure details. |
+| <span id="UZ-RUN-011"></span>`UZ-RUN-011` | 409 | Run lost | Another runner owns the run. The former runner must stop its work. |
+| <span id="UZ-RUN-012"></span>`UZ-RUN-012` | 402 | Run renewal blocked: no credits | The account balance cannot cover more runtime. Check the balance in **Usage**. |
+| <span id="UZ-RUN-013"></span>`UZ-RUN-013` | 400 | Renew body malformed | **Retired.** Check the current error and use matching versions of `agentsfleet-runner` and `agentsfleetd`. |
 | <span id="UZ-RUN-014"></span>`UZ-RUN-014` | 404 | Runner not found | We couldn't find that runner. It may have been removed — refresh the list. |
 | <span id="UZ-RUN-015"></span>`UZ-RUN-015` | 402 | Lease renewal blocked: fleet budget exhausted | **Retired.** The fleet exceeded a limit in its saved setup. Current runs use the account balance. |
 | <span id="UZ-RUN-016"></span>`UZ-RUN-016` | 409 | Active runner must be revoked before deletion | This runner is still live. Revoke it first, then delete it. |
 | <span id="UZ-RUN-018"></span>`UZ-RUN-018` | 409 | Self-test refused: runner is revoked | A revoked runner cannot receive a self-test. Enroll a replacement runner. |
 | <span id="UZ-RUN-019"></span>`UZ-RUN-019` | 409 | Event has no thread to message | The run came from an API steer, a webhook, or a schedule, so no thread is waiting. Say it in the run's answer instead. |
-| <span id="UZ-RUN-020"></span>`UZ-RUN-020` | 409 | Run message limit reached | A run can post at most 8 messages before it answers. Put the rest in the run's answer. |
+| <span id="UZ-RUN-020"></span>`UZ-RUN-020` | 409 | Run message limit reached | **Retired.** Use the current run response for message errors. |
 | <span id="UZ-RUN-021"></span>`UZ-RUN-021` | 409 | Runner stream superseded | A newer connection owns this runner. Stop the duplicate process and keep one intended process per runner token. |
-| <span id="UZ-RUN-022"></span>`UZ-RUN-022` | 409 | Lease cancelled | The fleet was killed. Stop that lease and report its final result. |
+| <span id="UZ-RUN-022"></span>`UZ-RUN-022` | 409 | Run cancelled | The fleet was archived. Stop the run and report its final result. |
 | <span id="UZ-RUN-023"></span>`UZ-RUN-023` | 400 | Runner protocol unsupported | Upgrade `agentsfleet-runner` and `agentsfleetd` together so they use the same runner protocol. |
 | <span id="UZ-RUN-024"></span>`UZ-RUN-024` | 503 | Runner stream disconnected | The runner reconnects automatically. Check the private listener and its network route if this repeats. |
 | <span id="UZ-RUN-026"></span>`UZ-RUN-026` | 409 | Tenant-managed runner | The owning account must rotate this runner's token through its runner endpoint. |
 | <span id="UZ-RUN-027"></span>`UZ-RUN-027` | 500 | Runner placement refused | Report the placement failure with the request identifier. |
 | <span id="UZ-RUN-033"></span>`UZ-RUN-033` | 409 | Host already registered | Read the existing runner from the `Location` header. Rotate its token if needed. |
+| <span id="UZ-RUN-035"></span>`UZ-RUN-035` | 503 | Runner paused by an operator | The runner is cordoned or draining. It reconnects on its own and can take work after an operator resumes it. |
 
 ### Runs
 
@@ -365,6 +395,7 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 | <span id="UZ-RUN-030"></span>`UZ-RUN-030` | 503 | Run checkpoint unavailable | Keep the last complete checkpoint and retry when storage returns. |
 | <span id="UZ-RUN-031"></span>`UZ-RUN-031` | 413 | Run checkpoint limit exceeded | Reduce the state or workspace files the checkpoint needs to store. |
 | <span id="UZ-RUN-032"></span>`UZ-RUN-032` | 413 | Run too large to send | Shorten the message or start a new conversation. The runner frame limit is 32 MiB. |
+| <span id="UZ-RUN-034"></span>`UZ-RUN-034` | 409 | Run checkpoint storage not configured | The deployment has no checkpoint storage. Ask an operator to configure it before saving this workspace again. |
 
 ### Approvals
 
@@ -419,7 +450,7 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-CRED-001"></span>`UZ-CRED-001` | 404 | Integration not connected | That integration isn't connected. Connect it from the Integrations page, then try again. |
+| <span id="UZ-CRED-001"></span>`UZ-CRED-001` | 404 | Integration not connected | That integration isn't connected. Connect it from **Connected apps**, then try again. |
 | <span id="UZ-CRED-002"></span>`UZ-CRED-002` | 503 | Credential broker not configured | The on-demand credential broker is not configured on this deployment. An operator must set it up before runners can mint credentials. |
 
 ### GitHub

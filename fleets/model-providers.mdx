@@ -3,8 +3,8 @@ title: Use your own model provider
 description: Store a model-provider credential and run fleets on it instead of the platform default.
 type: how-to
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
@@ -20,8 +20,7 @@ Your provider bills model usage. The New fleet picker offers eligible models con
 
 ## Before you begin
 
-Select the workspace that will own the credential. Have your provider's API
-key ready, then list available models:
+Select a workspace owned by your account. Have the provider's key ready, then list available models.
 
 ```bash
 agentsfleet models list
@@ -33,12 +32,12 @@ MODEL     NAME      PROVIDER  CONTEXT  IN/MTOK  CACHED/MTOK  OUT/MTOK
 ```
 
 Copy `<PROVIDER_ID>` from `PROVIDER` and `<MODEL_ID>` from `MODEL`.
-Replace the fake API key below with your provider's key.
+The example uses a fake key. To keep a real key out of shell history, use **Add new key** in the dashboard.
 
 Add `--advanced` to include advanced models. Rates and context limits are exact;
 `--json` also includes price tiers, effective dates, and source evidence.
 
-A platform administrator must configure the model through `agentsfleet platform models` before you use it.
+Choose a model already in the catalogue. If it is missing, ask a platform administrator to add it with `agentsfleet platform models`.
 Its settings define the API format, secure HTTP (HTTPS) endpoint, context window, and maximum output tokens.
 
 Supported formats are OpenAI-compatible chat, OpenAI Responses, Anthropic Messages,
@@ -47,7 +46,7 @@ Output tokens must be positive and fit within the context window.
 
 ## Steps
 
-In the dashboard, open the workspace's **Models** page and choose **Create model**.
+In the dashboard's account menu, open **Models** and choose **Create model**.
 Choose a provider and model, then **Add new key** or **Use saved key**.
 The saved-key list includes compatible credentials from this workspace, with values hidden.
 
@@ -55,9 +54,9 @@ Enable **Make active** to select this model as your account default, then choose
 If registration or activation fails after saving the key, use the offered retry or status check.
 The form retains completed work and avoids saving the same key again.
 
-For the command-line interface (CLI), use these steps:
+To use the command-line interface (CLI), follow these steps.
 
-1. Store the provider credential. The provider id, API key, and model are all required.
+1. Store the provider credential under a name you will recognize. Use the provider and model identifiers from the catalogue.
 
    ```bash
    agentsfleet secrets create my-model --provider <PROVIDER_ID> --api-key af_test_00000000 --model <MODEL_ID>
@@ -122,14 +121,15 @@ agentsfleet secrets create my-gateway --provider openai-compatible \
 Check that `agentsfleet models current` names your secret.
 Before sending a message, check the selected model in the fleet's conversation.
 
-Send that fleet a message with `agentsfleet fleet steer <FLEET_ID>`, using an identifier from `agentsfleet fleet list`.
-Check the response and usage in your provider account.
+To check an existing fleet, select the new model in its conversation. Send a message and check the response and usage in your provider account.
+
+From a terminal, use `agentsfleet fleet steer <FLEET_ID> "Reply with ready."`. Copy the fleet identifier from `agentsfleet fleet list`.
 
 ## Common problems
 
 A saved key can expire or be revoked. Replace the provider key or select another model if the key is rejected.
 
-If a first message fails with `UZ-SETUP-008`, check the workspace default and the model's runtime eligibility.
+If a first message returns [`UZ-FLEET-005`](/api-reference/error-codes#UZ-FLEET-005), choose an available model configured by the workspace owner.
 
 An unknown provider or model returns the accepted values. Run
 `agentsfleet models list --provider <PROVIDER_ID>` to check your choice.
@@ -157,9 +157,9 @@ agentsfleet models reset
 Custom LLM provider removed — events will now run on agentsfleet's platform default.
 ```
 
-The stored credential stays in the vault. Delete it with
-`agentsfleet secrets delete my-model` after removing its model registry entries.
-Deletion fails with `UZ-VAULT-004` while an entry still references the secret.
+The stored credential stays in its workspace. In **Models**, open the inactive model's menu and choose **Remove model**. Repeat for any other entry that uses the same secret.
+
+Then run `agentsfleet secrets delete my-model` if you also want to delete the key. `UZ-VAULT-004` means a model entry still uses it.
 
 ## Related pages
 

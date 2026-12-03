@@ -1,22 +1,22 @@
 ---
 title: Run and control a fleet
-description: Inspect, message, activate, archive, and delete a fleet.
+description: Inspect a fleet, send a message, stop a reply, or retire the fleet.
 type: how-to
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## What this does
 
-These commands show fleet activity and change lifecycle state. Every command uses the active workspace.
+Use the dashboard or command line to check a fleet's work and decide what happens next. The commands below use your active workspace.
 
-The dashboard uses your chosen fleet name in **Your fleets** and the conversation header. Open a card to return to that fleet.
+In the dashboard, select a fleet by name under **Your Fleets** to return to its conversation.
 
 ## Before you begin
 
-Install a fleet. Copy its identifier from `agentsfleet fleet list`.
+[Set up the command-line interface (CLI)](/cli/install), sign in, and [create a fleet](/fleets/install) in your chosen workspace.
 
 ## Steps
 
@@ -64,18 +64,26 @@ Install a fleet. Copy its identifier from `agentsfleet fleet list`.
 
    To change the fleet's model, choose a model in the chat composer. The saved choice applies to future chat, webhook and scheduled runs.
 
-   Changing the model keeps your unsent message. The change appears in the fleet's chat.
+   Changing the model keeps your unsent message. Check the model name beside the send button to see the saved choice.
 
-   Choose **Run details** to open usage and duration details. Press **Escape** or click outside the details to close them.
+   Choose **Run details** on a recorded turn to inspect its result and request. Press **Escape** to close the details.
+
+4. To interrupt a running reply, choose **Stop** in the message field. The turn reads **Stopped** if the request succeeds. You can send another message to the same fleet.
 
 ### Inspect current work in chat
 
-**Tasks** in **Summary** shows the fleet’s unfinished work and each task’s saved status.
-The first task opens by default. Select any task to read its goal, **What counts as done?**, and the available work controls.
+To start a durable background task, describe the goal and how to tell when it is done in a message to your fleet.
+Task support requires a runner configured for tasks and a decision model.
+
+Once the fleet starts the task, you can close the chat. The task keeps its goal, completion checks, and progress between runs.
+It can wait for input or approval and resume later.
+
+Open **Tasks** in **Summary** to see the saved status. Select a task to inspect its goal, completion checks, and available controls.
+See [runner recovery](/runners/recovery) for what happens when a runner stops.
 
 Choose **Reload current work** or **Reload details** when the corresponding read fails.
 If a reload fails, the panel labels any retained progress as last confirmed.
-Losing access or switching workspace clears that data.
+Losing access or switching workspaces clears that data.
 
 ### Read schedule activity
 
@@ -87,11 +95,12 @@ Use **Retry registration** or **Retry sync** in the current schedule controls to
 
 Each fire shows its message, followed by the recorded run outcome.
 Queued fires stay visible while waiting for a runner.
-**Run details** opens that fire's record after the run starts; expand grouped fires to inspect each run.
+Expand grouped fires and select **Run details** to inspect each run.
 
 A removal request precedes confirmed removal.
 A missed one-time schedule says it expired without firing.
-History keeps the message from that occurrence; current controls show the latest schedule state and next run when available.
+
+History keeps the message from that occurrence. Current controls show the latest schedule state and next run when available.
 
 ## Verify it works
 
@@ -103,7 +112,7 @@ agentsfleet fleet status
 Fleets
 Name: <varies>
 Status: active
-Events: <varies>
+Turns: <varies>
 Budget: <varies>
 Waiting: <varies>
 ```
@@ -121,22 +130,22 @@ Some fleets are waiting on approval. Review with: agentsfleet fleet approvals li
 
 An archived fleet returns `UZ-AGT-020` when you try to rename it or change its status. It still appears in `agentsfleet fleet show`. Create another fleet to continue the work.
 
-For API lifecycle updates, send the strong entity tag (ETag) from the fleet body's `etag` field in `If-Match`. Compression may weaken the response header. A missing `If-Match` returns `428`; an outdated value returns `412`, including for an archived fleet.
+For API lifecycle updates, send the strong entity tag (ETag) from the fleet body's `etag` field in `If-Match`. A missing tag returns HTTP `428`. A stale tag returns HTTP `412`.
 
 If a fleet refuses new work, check its state with `agentsfleet fleet show <FLEET_ID>`. An archived fleet cannot accept more messages.
 
-If a model save fails, the composer keeps the last saved choice. Choose **Retry** for an unconfirmed save, **Reload choices** to refresh available models, or **Reload fleet** when another save changed the setup.
+If a model change fails, read the message beneath the picker. Reload the fleet to check its saved model before choosing again.
 
 A run with no reply may be waiting for approval. Run `agentsfleet fleet approvals list` to review the request.
 
-A message with no answer after 30 seconds reads **Couldn't confirm this message was sent.** Click **Resend**. It carries the same `operation_id`, so the fleet runs the message once.
+If the browser cannot confirm a send within 30 seconds, it shows **Sending was interrupted**. Choose **Try again** on the unsent message. The browser reuses its `operation_id`, so an accepted message does not run twice.
 
 A failed reply keeps any partial text in the conversation. Choose **Try again** when available to send the original request again.
 A retry creates another run and can incur another charge.
 
 Before retrying a request that changes an outside service, check whether the action already completed. A new run can repeat completed actions.
 
-Open **View details** for diagnostics. Event details also offer **Copy diagnostic**, which includes the event identifier and recorded failure cause.
+Open **View details** on a failed reply when available. For the turn identifier and recorded cause, see [Troubleshoot a fleet](/fleets/troubleshooting#how-to-fix-it).
 
 A lifecycle command sends a write again only when the connection was refused, the name did not resolve, or the server declined it. A reset after sending or a timeout surfaces the error instead, because the server may have processed the write. Check `agentsfleet doctor`, then run the command again.
 

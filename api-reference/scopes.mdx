@@ -3,59 +3,87 @@ title: API scopes
 description: Permissions that an agentsfleet access token can carry.
 type: reference
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## Synopsis
 
-Each access token carries named scopes. An API request fails when the token lacks the required scope.
+Scopes name the actions your credential can take. An account API key uses its creator's permissions.
+Read `scopes` from `GET /v1/users/me` to check your current permissions.
 
-Some scope groups use `read`, `write`, and `admin` levels. A higher level includes every lower level in the same group.
+A scope applies only where you have account or workspace access. The table shows which scopes include others.
 
 ## Example with output
 
-Copy `<WORKSPACE_ID>` from `agentsfleet workspace list`. Replace the fake token with a tenant API key from **Settings → Security**.
+Replace `<WORKSPACE_ID>` with the identifier from your account owner.
+With `workspace:admin`, you can also read it from `items[].id` in `GET /v1/tenants/me/workspaces`.
+Replace `<API_KEY>` with an account key from **Account menu → Security → Create API key**.
 
 ```bash
-curl -s 'https://api.agentsfleet.net/v1/workspaces/<WORKSPACE_ID>/fleets' -H 'Authorization: Bearer af_test_00000000'
+curl -s 'https://api.agentsfleet.net/v1/workspaces/<WORKSPACE_ID>/fleets' -H 'Authorization: Bearer <API_KEY>'
 ```
 
 ```text
 <varies>
 ```
 
-A valid key without `fleet:read` returns this scope error. The fake token above fails authentication instead.
+A key with `fleet:read` returns the list in `items`. Without that scope, the API returns HTTP `403`. The `detail` field names the required scope.
 
 ```text
-{"title":"Insufficient scope","error_code":"UZ-AUTH-022","detail":"Missing required scope: fleet:read"}
+{"title":"Insufficient scope","error_code":"UZ-AUTH-022","detail":"Requires scope fleet:read"}
 ```
 
 ## Options
+
+### Account and workspace scopes
 
 | Scope | Effect | Included by |
 |---|---|---|
 | `fleet:read` | Reads fleets, turns, memory, and triggers. | `fleet:write`, `fleet:admin` |
 | `fleet:write` | Creates and updates fleets, sends messages, and removes fleet triggers. | `fleet:admin` |
 | `fleet:admin` | Deletes fleets. | None |
+| `schedule:read` | Reads a fleet's hosted schedules. | `schedule:write` |
+| `schedule:write` | Creates, changes, deletes, or syncs a hosted schedule. | None |
 | `secret:read` | Lists secret names and metadata. | `secret:write` |
 | `secret:write` | Creates, rotates, and deletes secrets. Deleting a secret named for a connector also needs `connector:write`. | None |
 | `apikey:read` | Lists tenant API keys. | `apikey:write`, `apikey:admin` |
-| `apikey:write` | Creates and rotates tenant API keys. | `apikey:admin` |
-| `apikey:admin` | Revokes tenant API keys. | None |
+| `apikey:write` | Creates an account API key or revokes an active one. | `apikey:admin` |
+| `apikey:admin` | Deletes an already revoked account API key. | None |
 | `grant:read` | Lists integration grants. | `grant:write` |
 | `grant:write` | Revokes integration grants. | None |
 | `connector:read` | Reads connector state. | `connector:write` |
 | `connector:write` | Starts a connector setup flow and disconnects a connector, including by deleting its secret. | None |
 | `billing:read` | Reads the tenant balance and charges. | None |
-| `workspace:admin` | Creates and lists workspaces. | None |
+| `workspace:admin` | Lists and creates workspaces. Owners also use it to manage account invites and members. | None |
 | `approval:read` | Reads pending approvals. | `approval:resolve` |
 | `approval:resolve` | Approves or denies a request. | None |
+| `runner:tenant` | Registers and manages runners for the account's own work. A platform administrator grants this scope separately. | None |
 
-List pending requests with `approval:read`. Approving or denying also needs a person's signed-in session and `approval:resolve`.
+To approve or deny a request, sign in through the dashboard or your personal command-line client with `approval:resolve`.
+Revoking a fleet's integration grant also requires a personal sign-in and `grant:write`.
 
-Operator tokens may carry `runner:*`, `platform-key:*`, `model:*`, or `workspace:any`. Tenant integrations do not need these scopes.
+Only account owners can write workspace secrets or connect apps, even when a member holds the corresponding scope.
+
+### Platform operator and runner scopes
+
+These scopes govern the shared platform or identify a runner. Runner registration and runner management are separate permissions.
+
+| Scope | Effect | Included by |
+|---|---|---|
+| `model:read` | Reads the platform's model catalog through the administrator API. | `model:admin` |
+| `model:admin` | Adds, changes, and removes models in the platform catalog. | None |
+| `platform-key:read` | Reads the platform's default provider and model settings. | `platform-key:admin` |
+| `platform-key:admin` | Sets or removes the platform's default model credentials. Also authorizes workspace checkpoint key rotation. | None |
+| `runner:read` | Lists platform runners and reads their state, history, and runs. | `runner:write` |
+| `runner:write` | Changes an existing platform runner and can retire a revoked runner. | None |
+| `runner:register` | Registers a new platform runner and creates its first credential. | None |
+| `runner:self` | Allows a runner credential to use the runner API for its own work. | None |
+| `stream:read` | Reserved for platform stream diagnostics. No current route requires it. | None |
+| `workspace:any` | Allows an operator to cross account ownership boundaries. The operation's other scopes still apply. | None |
+
+The `agt_r` credential issued to a runner carries only `runner:self`. See [Install a runner](/runners/install).
 
 ## Errors
 

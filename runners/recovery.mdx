@@ -3,15 +3,14 @@ title: Recovery after a runner fails
 description: Checkpoints, automatic quarantine, and the runner status commands.
 type: explanation
 audience: operator
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## What it is
 
-An eligible platform runner can resume unfinished work from its last complete checkpoint after the previous runner fails.
-You do not issue a checkpoint command.
+A checkpoint saves a run's progress. If a platform runner fails, an eligible replacement can restore the last complete checkpoint after the lease expires. Ordinary runs require the checkpoint resumption setting described below.
 
 The control plane saves ordinary API-only runs in encrypted PostgreSQL rows.
 Durable tasks and checkpoints with workspace files also require the configured private object store.
@@ -34,8 +33,7 @@ An incomplete upload never replaces the last complete checkpoint.
 
 ### Replacing a failed runner
 
-The failed runner's lease must expire before another runner takes the work.
-The normal deadline is 38 seconds after the last confirmed renewal.
+The default lease expires 38 seconds after the last confirmed renewal.
 The deployment can configure the lease lifetime.
 
 Capacity, permissions, funds, approval checks, and restore time can delay continuation.
@@ -94,7 +92,9 @@ sequenceDiagram
 ```
 
 A run without a completed checkpoint starts again from its original input and unsettled messages.
-A changed setup, unreadable checkpoint, or missing file stops recovery before the model or tools start.
+A model change preserves the saved conversation and tool results. The new model skips reasoning signed by the previous model.
+
+An unreadable checkpoint or missing required file stops recovery before the model or tools start.
 
 The chat shows **Run restarted** when it receives a restart notice or sees an attempt newer than the one already displayed.
 Opening a stream halfway through an attempt does not itself add that notice.
@@ -102,11 +102,12 @@ The new attempt replaces the provisional reply; the final saved reply remains au
 
 ### Reading quarantine status
 
-By default, the daemon marks a disconnected runner offline and places it in quarantine 114 seconds after its last heartbeat.
-This quarantine stops new assignments while preserving the separate operator status.
+By default, the daemon marks a disconnected runner offline 114 seconds after its last heartbeat. An active runner that misses this deadline enters quarantine.
+
+Quarantine stops new assignments and preserves the operator status.
 Thirty seconds of continuous valid, healthy heartbeats clears automatic quarantine.
 
-A gap of two heartbeat intervals or a degraded heartbeat resets the return check.
+A gap of two heartbeat intervals or a degraded heartbeat restarts the 30-second wait.
 Clearing automatic quarantine preserves an operator's cordon, drain, or revocation.
 
 Use credentials with `runner:read` permission.
