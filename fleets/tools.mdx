@@ -47,11 +47,11 @@ If the runner loses the command's ending, the tool reports `interrupted` and ret
 
 ### HTTP egress settings
 
-A fleet starts with **Allow all** and **Packages** off. Open its chat to change these switches.
+Open **Summary → Network** in the fleet's chat to change its internet access. A new fleet starts with both switches off.
 
 | Control | Effect |
 |---|---|
-| **Allow all** | Allows HTTP tools to reach public destinations. Private addresses still fail the network check. |
+| **Public internet** | Lets HTTP tools reach public destinations, including package registries. Private addresses still fail the network check. |
 | **Packages** | Allows the standard npm, Python, Rust, and Go package registries. |
 
 The terminal command is `agentsfleet fleet network use <FLEET_ID> <allow-all|private>`. Add `--packages` or `--no-packages` to change the package setting. You can address a fleet as `@NAME`.
@@ -60,13 +60,13 @@ The API accepts `http_egress` and `package_domains` on the fleet update route. I
 
 ### Search and read web pages
 
-Turn on **Allow all** to search the public web with any fleet model. For example, ask “Find the latest release notes for PostgreSQL and read the upgrade instructions.”
+Turn on **Public internet** to search the web with any fleet model. For example, ask “Find the latest release notes for PostgreSQL and read the upgrade instructions.”
 
 `web_search` sends the query to a search provider and returns links and excerpts. The platform supplies the search credentials.
 
-`web_fetch` reads a page at a public secure HTTP (HTTPS) address. The runner reads explicitly allowed hosts directly. With **Allow all** on, it can send other public addresses to a page reader.
+`web_fetch` reads a page at a public secure HTTP (HTTPS) address. The runner reads approved hosts directly. With **Public internet** on, it can send other public addresses to a page reader.
 
-To read one site while **Allow all** is off, ask the fleet to read the page. It can [request access to that host](/fleets/approvals#before-you-begin).
+To read one site while **Public internet** is off, ask the fleet to read the page. It can [request access to that host](/fleets/approvals#before-you-begin).
 Web search stays off when you approve a host.
 
 Open **Sources** in the fleet summary to revisit pages a successful call returned. Source links omit query strings and fragments.
@@ -74,7 +74,7 @@ After a redirect, Sources can also show the destination host when the runner ver
 
 ### Browse a public page
 
-On a browser-enabled hosted runner, turn on **Allow all** for the fleet. Ask it to open a public page and follow a link.
+On a hosted runner with browser access, turn on **Public internet** for the fleet. Ask it to open a public page and follow a link.
 
 `browser_open` opens the page. `browser` can read, scroll, click, or type on it. If the selected model accepts images, `screenshot` lets the fleet inspect the rendered page.
 

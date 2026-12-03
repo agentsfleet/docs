@@ -16,7 +16,7 @@ The OpenAPI file lists the available routes, inputs, responses, and status codes
 
 ## Why it exists
 
-Use the API when a script or service needs direct access. Use the command-line client for interactive terminal work.
+A script or another agent can hand work to a fleet that already has the right instructions and tools. Your software can come back for the reply.
 
 ## How it behaves
 
@@ -33,7 +33,7 @@ It stays valid until you log out, revoke it in **Security**, or sign in again wi
 
 Browser session tokens use the identity provider’s published signing keys. Keys refresh after six hours. If the provider is unavailable, previously confirmed keys remain usable for at most fifteen more minutes.
 
-After that ceiling, session verification returns HTTP `503` with `UZ-AUTH-004` until a refresh succeeds. Token expiry still applies throughout.
+If the signing keys are still unavailable after those fifteen minutes, session verification returns HTTP `503` with `UZ-AUTH-004`. An expired token stays invalid.
 
 Incoming webhooks use the sender's signature. To set up a connected app, use the authentication method in that endpoint's reference.
 
@@ -56,7 +56,10 @@ Read the fleet's `id` from `items`. If `next_cursor` has a value, pass it unchan
 
 ### Send a job and read the reply
 
-Use an existing fleet when it already has the instructions and tools for your job.
+<Frame>
+  <img src="/images/dispatch.webp" alt="A green paper plane leaves an open envelope." width="144" height="144" />
+</Frame>
+
 Use the same workspace and fleet identifiers for the message and the reply.
 
 1. Send `POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` with the bearer key and `Content-Type: application/json`. Sending needs `fleet:write`.

@@ -6,11 +6,16 @@
   <img src="logo/dark.svg" width="200" alt="agentsfleet" />
 </picture>
 
-**Documentation for agentsfleet.**
+# Documentation for agentsfleet
 
-A fleet is an agent that can run on a message, a schedule, or a webhook.
-Use these guides to create a fleet, approve the tools it can use, and read its replies.
-Open **Usage** in the account menu to see spending by fleet.
+A fleet is a personal agent with an ongoing job. It can run when you send a message, on a schedule, or when a connected app sends an event.
+
+[Create your first fleet](https://docs.agentsfleet.net/quickstart) or [send work through the API](https://docs.agentsfleet.net/api-reference/introduction).
+In the dashboard, [review tool access](https://docs.agentsfleet.net/fleets/approvals) in the fleet's conversation and [see spending by fleet](https://docs.agentsfleet.net/billing/budgets) under **Usage**.
+
+<img src="images/guffy.webp" alt="An ivory and mint folded bird leads a flock of smaller paper birds." width="540" />
+
+Meet Guffy, the agentsfleet paper bird.
 
 [![Docs](https://img.shields.io/badge/agentsfleet-Docs-B8F0CE?style=for-the-badge)](https://docs.agentsfleet.net)
 [![Get early access](https://img.shields.io/badge/agentsfleet-Get_early_access-B8F0CE?style=for-the-badge)](https://accounts.agentsfleet.net/waitlist)
@@ -19,6 +24,11 @@ Open **Usage** in the account menu to see spending by fleet.
 </div>
 
 ---
+
+## Read the docs with an agent
+
+Open the [Markdown index](https://docs.agentsfleet.net/llms.txt) to find a guide by title and read that page on its own.
+The [full Markdown guide](https://docs.agentsfleet.net/llms-full.txt) includes the guides and API reference in one file.
 
 ## Development
 

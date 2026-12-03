@@ -62,9 +62,8 @@ With this setting disabled, an interrupted ordinary run with a complete checkpoi
 waits after its lease expires.
 Saving new checkpoints continues.
 
-Set the value to `true` and roll out the configuration to allow an eligible runner
-to reclaim that admission and restore its saved progress.
-Confirm the value on every daemon replica after the rollout completes.
+Set the value to `true` and apply it to every daemon replica. After the lease expires, an eligible runner can resume the run from its checkpoint.
+Check the value on each replica after the change.
 
 Runs already holding a valid lease can continue.
 Ordinary runs without a complete checkpoint and durable task recovery keep their

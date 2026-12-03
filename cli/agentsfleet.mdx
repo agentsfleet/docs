@@ -316,8 +316,8 @@ take its identifier after it.
 | `agentsfleet fleet schedule show <FLEET_ID> <SCHEDULE_ID>` | Shows one schedule and its state at the upstream scheduler. |
 | `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>` | Re-sends the schedule to the upstream scheduler. |
 
-Run `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>` when the saved schedule reports an unconfirmed registration.
-A successful HTTP response can still carry a schedule whose synchronization failed; check its state and diagnostic message.
+If the scheduler has not confirmed registration, run `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>`.
+The API can accept the request even if registration fails. Read the returned schedule state and error message to see what happened.
 
 Each option is accepted by the subcommands named beside it.
 

@@ -158,7 +158,7 @@ Use the current response or event details when diagnosing a new failure.
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-WEB-001"></span>`UZ-WEB-001` | 403 | Fleet web access is restricted | The fleet's network policy restricts web access. The workspace can enable **Allow all** if the fleet should use web search or read pages. |
+| <span id="UZ-WEB-001"></span>`UZ-WEB-001` | 403 | Fleet web access is restricted | Turn on **Public internet** for web search. For one site, the fleet can [ask for access to that host](/fleets/approvals#before-you-begin). |
 | <span id="UZ-WEB-002"></span>`UZ-WEB-002` | 503 | Web vendor unavailable | Ask the operator to restore the web service, then retry. |
 | <span id="UZ-WEB-003"></span>`UZ-WEB-003` | 503 | Web vendors are cooling down | Wait for the delay in `Retry-After` before searching again. |
 | <span id="UZ-WEB-004"></span>`UZ-WEB-004` | 502 | Web search failed | The available search providers failed. Try the search again later. |
@@ -442,7 +442,7 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-GRANT-001"></span>`UZ-GRANT-001` | 403 | No integration grant for service | This fleet has no approved grant for the target service. Check it with `GET /v1/workspaces/{ws}/fleets/{id}/integration-grants` and resolve its approval. |
+| <span id="UZ-GRANT-001"></span>`UZ-GRANT-001` | 403 | No integration grant for service | Check the fleet's grants with `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/integration-grants`. Open the fleet conversation to review the access request. |
 | <span id="UZ-GRANT-002"></span>`UZ-GRANT-002` | 404 | Integration grant not found | We couldn't find that grant request. It may have already been resolved — refresh the list. |
 | <span id="UZ-GRANT-003"></span>`UZ-GRANT-003` | 409 | Grant already resolved | **Retired.** An already-resolved approval uses [`UZ-APPROVAL-006`](#UZ-APPROVAL-006). Refresh to see the decision. |
 

@@ -10,11 +10,11 @@ executable: false
 
 ## What it is
 
-A fleet can save a preference, decision, or standing instruction under a named key. Ask the fleet to remember it in chat. Later runs can recall it.
+Ask your fleet to remember a preference, decision, or instruction in chat. The fleet saves the note under a name called a key. It can use the note on later runs.
 
 ## Why it exists
 
-Your fleet can use saved notes even when an earlier message falls outside its conversation context. Updating a note under the same key replaces its previous content.
+Your fleet can still read a saved note when it can no longer see the original message. Saving new text under the same key replaces the old note.
 
 ## How it behaves
 
@@ -48,6 +48,10 @@ The list shows the newest notes first. Add `--json` to read the full content and
 An API client with `fleet:read` can call `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/memories`. Use `query` to search keys and content without matching case. Pass `next_cursor` as `starting_after` to read the next page.
 
 ### Share with another fleet
+
+<Frame>
+  <img src="/images/shared-folio.webp" alt="One person places a paper bird in a notebook that another holds open." width="420" height="280" />
+</Frame>
 
 Each fleet keeps its own notes by default. To share a note, open **Fleet actions** on the fleet that owns it and enable **Share memories**.
 
