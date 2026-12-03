@@ -57,7 +57,7 @@ For other failures, see the [exit codes](/cli/flags#errors).
 
 A saved credential that records no server returns exit code `1` with error code `DEPLOYMENT_UNKNOWN`. Nothing is sent. Pass `--api <API_URL>`, set `AGENTSFLEET_API_URL`, or run `agentsfleet login` again.
 
-Run `agentsfleet doctor` to see why the client stopped, or `agentsfleet logout` to sign out.
+Run `agentsfleet doctor` to see why the client stopped, or `agentsfleet logout` to sign out. If logout warns that the server could not revoke your credential, [recover from a failed sign-out](/cli/agentsfleet#account-and-diagnosis).
 
 Do not put credentials in command history. Use `AGENTSFLEET_API_KEY` through your secret manager for unattended commands.
 

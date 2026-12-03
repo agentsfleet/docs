@@ -175,9 +175,15 @@ Manual sign-in requires terminal input, so omit `--no-input`.
 | Command | Effect |
 |---|---|
 | `agentsfleet login` | Opens same-computer browser authorization and saves a credential after approval. |
-| `agentsfleet logout` | Revokes this computer's credential and any unfinished sign-in, then clears local credentials. Browser sessions stay signed in. |
+| `agentsfleet logout` | Asks the server to revoke this computer's credential and cancel unfinished sign-ins. It clears the local credential file. Browser sessions stay signed in. |
 | `agentsfleet whoami` | Shows who this terminal is signed in as, the credential's source (`environment` or `file`), and the server it talks to. |
 | `agentsfleet doctor` | Checks client settings, authentication, and API access. |
+
+If logout warns that the machine credential is still live, sign in to the server that issued it. Run `agentsfleet login --api <API_URL>` with that server's address, the same account, and the same machine name. This replaces the old credential.
+
+Run `agentsfleet logout` again to revoke the new credential.
+
+In machine-readable output, treat the credential as live if `credential_revoke` is `"failed"`. If `server_revoke` is `"failed"`, cancellation of unfinished sign-ins is unconfirmed.
 
 ### Terminal pet
 

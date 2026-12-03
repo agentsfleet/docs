@@ -28,8 +28,9 @@ Save the full `agt_t` key when it appears. Later, the list shows only a four-cha
 Send the key as `Authorization: Bearer <API_KEY>`. An account key uses the permissions of the person who created it.
 `GET /v1/users/me` returns the caller's identity, account, credential type, and scopes.
 
-For interactive use, `agentsfleet login` saves a personal command-line credential starting with `afc_`.
-It stays valid until you log out, revoke it in **Security**, or sign in again with the same machine name.
+For interactive use, `agentsfleet login` saves a personal command-line credential starting with `afc_`. Signing in to the same server with the same account and machine name replaces the old credential.
+
+`agentsfleet logout` asks the server to revoke the credential and clears the local copy. If the server cannot revoke it, [follow the sign-out recovery steps](/cli/agentsfleet#account-and-diagnosis). If you know the credential's identifier, you can also revoke it with your personal session using `DELETE /v1/cli-credentials/{id}`.
 
 Browser session tokens use the identity provider’s published signing keys. Keys refresh after six hours. If the provider is unavailable, previously confirmed keys remain usable for at most fifteen more minutes.
 
@@ -72,7 +73,9 @@ If `response_text` is null, check `status` and `failure_label`. To follow one tu
 To retry a message, use the same sender, request body, and `operation_id`. Omitting `operation_id` sends a new message on each attempt.
 
 For a new fleet, send `POST /v1/workspaces/{workspace_id}/fleets` with the first `message` and a unique version 7 universally unique identifier (UUID) as `operation_id`.
-Save `fleet.id` and `accepted.turn_id`. Retrying the same create request returns the original fleet.
+Save `fleet.id` and `accepted.turn_id`. Retrying the same create request returns the original fleet while it exists.
+
+A different request body with the same key returns [HTTP `409`](/api-reference/error-codes#UZ-FLEET-004). If someone deleted the fleet, the API returns [HTTP `410`](/api-reference/error-codes#UZ-FLEET-006). Use a new key only when you want to create a new fleet.
 
 ### Read an error
 
