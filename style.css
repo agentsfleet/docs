@@ -63,16 +63,15 @@ body {
   border-radius: inherit;
 }
 
-#content a[href="https://accounts.agentsfleet.net/waitlist"] {
+#content a[href="mailto:agentsfleet@agentmail.to"] {
   color: var(--docs-link);
   font-weight: 650;
   border-bottom: 0;
   text-decoration: underline;
   text-underline-offset: 0.15em;
-  white-space: nowrap;
 }
 
-#content a[href="https://accounts.agentsfleet.net/waitlist"]:focus-visible {
+#content a[href="mailto:agentsfleet@agentmail.to"]:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }

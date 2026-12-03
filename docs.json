@@ -450,16 +450,12 @@
       {
         "label": "Changelog",
         "href": "/changelog"
-      },
-      {
-        "label": "Email us",
-        "href": "mailto:agentsfleet@agentmail.to?subject=Talk%20to%20us"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Get in touch",
-      "href": "https://accounts.agentsfleet.net/waitlist"
+      "label": "Get in touch with the team",
+      "href": "mailto:agentsfleet@agentmail.to"
     }
   },
   "contextual": {
