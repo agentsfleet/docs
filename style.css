@@ -24,6 +24,7 @@
   --docs-bg: #f8f6f0;
   --docs-text-primary: #14251f;
   --docs-text: #435d52;
+  --docs-link: #06695e;
   --docs-cta: #17211f;
   --docs-cta-text: #ffffff;
 }
@@ -32,6 +33,7 @@
   --docs-bg: #151716;
   --docs-text-primary: #f2f0e9;
   --docs-text: #c0c5bc;
+  --docs-link: #b8f0ce;
   --docs-cta: #b8f0ce;
   --docs-cta-text: #15221a;
 }
@@ -46,19 +48,32 @@ body {
 }
 
 /* The navbar button has an inset fill; its text remains above that layer. */
-a[href="https://accounts.agentsfleet.net/waitlist"][target="_blank"] {
+#topbar-cta-button > a {
   background-color: var(--docs-cta);
   color: var(--docs-cta-text);
   border-radius: 8px;
 }
 
-a[href="https://accounts.agentsfleet.net/waitlist"][target="_blank"] * {
+#topbar-cta-button > a * {
   color: inherit;
 }
 
-a[href="https://accounts.agentsfleet.net/waitlist"][target="_blank"] > span {
+#topbar-cta-button > a > span {
   background-color: var(--docs-cta);
   border-radius: inherit;
+}
+
+#content a[href="https://accounts.agentsfleet.net/waitlist"] {
+  color: var(--docs-link);
+  font-weight: 650;
+  border-bottom: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+#content a[href="https://accounts.agentsfleet.net/waitlist"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 code, pre, kbd, samp {

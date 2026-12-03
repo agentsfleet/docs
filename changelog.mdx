@@ -4,9 +4,19 @@ description: "Product changes and upgrade notes."
 ---
 
 <Tip>
-  agentsfleet is in early access. The API and fleet behavior can change between releases.
-  [Request access](https://accounts.agentsfleet.net/waitlist) or [contact the team](mailto:agentsfleet@agentmail.to).
+  [Get in touch with the team](https://accounts.agentsfleet.net/waitlist)
 </Tip>
+
+<Update label="Dec 03, 2026" tags={["What's new", "Integrations"]}>
+  ## Connected apps can approve fleet requests
+
+  When you [connect an app to your workspace](/fleets/connectors), its connection can approve a fleet's request for access. Each fleet still requests its own grant.
+
+  ## What's new
+
+  - **Human review** — you decide new requests for web hosts and workspace secrets. You also decide requests for denied or revoked grants and new access when another fleet started the work. [Review a pending request](/fleets/approvals#before-you-begin).
+  - **GitHub writes** — a regular run can open a draft pull request (PR). A durable task can use [the same write grant](/fleets/approvals#common-problems) to update an eligible open PR in an approved repository.
+</Update>
 
 <Update label="Dec 03, 2026" tags={["What's new"]}>
   ## Find a guide or hand a job to a fleet
@@ -1448,7 +1458,7 @@ description: "Product changes and upgrade notes."
 <Update label="Sep 06, 2026" tags={["Website", "Bug fixes"]}>
   ## Website access links open the waitlist
 
-  The website’s **Dashboard** links open the [waitlist](https://accounts.agentsfleet.net/waitlist).
+  The website’s **Dashboard** links open the waitlist.
 
   - **Installation instructions** — the website hides the unavailable shell installer command and its copy button. The agents page retains the npm instructions.
 </Update>

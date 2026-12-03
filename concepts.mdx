@@ -35,6 +35,8 @@ Describe a task in **New fleet** and send the message. It creates the fleet and 
 A message or another declared trigger starts a run. The fleet uses its allowed tools and returns a result.
 Memory can keep useful information for later runs.
 
+The runner uses [`guffbolt`](/runners#what-it-is), our open-source Rust harness, to manage the fleet's model and tool calls.
+
 You can archive a fleet to stop it permanently and keep its history. Deleting a fleet removes its conversation and memory. Past charges remain in account usage.
 
 ## Limits
