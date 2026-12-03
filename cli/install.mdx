@@ -29,9 +29,10 @@ Install Git and [Bun](https://bun.sh) 1.4.5 or later. Choose a directory where y
    <varies>
    ```
 
-2. Open the client directory.
+2. Check out the source for version `0.95.0` and open the client directory.
 
    ```bash
+   git -C agentsfleet checkout --quiet --detach 880540a10fe06d0beb046a352f0391ed56d9955d
    cd agentsfleet/cli
    ```
 
@@ -81,7 +82,7 @@ agentsfleet --version
 ```
 
 ```text
-agentsfleet v<varies>
+agentsfleet v0.95.0
 ```
 
 To connect to your account, run `agentsfleet login` and approve the request in your browser. Follow the [quickstart](/quickstart) to start a fleet.
