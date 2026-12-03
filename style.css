@@ -66,6 +66,7 @@ body {
 #content a[href="https://accounts.agentsfleet.net/waitlist"] {
   color: var(--docs-link);
   font-weight: 650;
+  border-bottom: 0;
   text-decoration: underline;
   text-underline-offset: 0.15em;
   white-space: nowrap;
