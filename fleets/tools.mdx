@@ -4,7 +4,7 @@ description: Understand the tools that a fleet can call.
 type: explanation
 audience: user
 verified: 2026-12-03
-product_version: 0.95.0
+product_version: 0.97.0
 executable: false
 ---
 
@@ -33,7 +33,7 @@ Tools let you give a fleet work with defined permissions. A message telling the 
 
 The runtime enforces the run's tool and network policy. A call outside that policy returns a tool error.
 
-A fleet can use `request_access` to ask for a host, a workspace secret, or a connected app. Review the access card in its conversation.
+A fleet can use `request_access` to ask for a host, a workspace secret, or a connected app. A workspace connection can approve app access. [Review pending requests](/fleets/approvals) in the fleet's conversation.
 
 The `git` tool works in the checked-out repository. Use an approved repository connection for operations that need access to the remote service.
 
