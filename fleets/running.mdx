@@ -78,8 +78,14 @@ Task support requires a runner configured for tasks and a decision model.
 Once the fleet starts the task, you can close the chat. The task keeps its goal, completion checks, and progress between runs.
 It can wait for input or approval and resume later.
 
-Open **Tasks** in **Summary** to see the saved status. Select a task to inspect its goal, completion checks, and available controls.
-See [runner recovery](/runners/recovery) for what happens when a runner stops.
+In **Summary → Background Tasks**, select a task to see its saved goal, status, and progress.
+The fleet marks the task complete when every completion check passes.
+
+Choose **Edit completion checks** to reword a question the fleet uses to decide if the task is done.
+Choose **Save checks** to apply the new wording. **Discard edits** clears only your unsaved changes to the questions.
+
+Choose **Resume** to put a paused or blocked task back in the queue with its saved progress.
+Choose **Cancel** to stop that task. See [runner recovery](/runners/recovery) for what happens when a runner stops.
 
 Choose **Reload current work** or **Reload details** when the corresponding read fails.
 If a reload fails, the panel labels any retained progress as last confirmed.
