@@ -30,7 +30,9 @@ agentsfleet platform runners register --host-id <HOST_ID> --policy <POLICY_FILE>
 <varies>
 ```
 
-`<HOST_ID>` names the machine. `<POLICY_FILE>` is the local policy file, and `<TOKEN_FILE>` is the new path for the runner token. The client saves the token only when you register the runner or rotate its token. Choose a new file in a private directory.
+`<HOST_ID>` names the machine. `<POLICY_FILE>` is the local policy file.
+
+For `<TOKEN_FILE>`, choose a new file in a private directory. The client saves the token when you register the runner or rotate its token.
 
 [Install the runner](/runners/install) on that host. For an account-owned runner, use `agentsfleet runners register` with the same options and the `runner:tenant` scope. It runs only that account's work using its own model key.
 
