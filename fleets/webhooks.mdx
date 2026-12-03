@@ -4,7 +4,7 @@ description: Send signed provider events to a fleet.
 type: how-to
 audience: user
 verified: 2026-12-03
-product_version: 0.95.0
+product_version: 0.97.0
 executable: false
 ---
 
@@ -38,7 +38,7 @@ The body recipes use SHA-256 and a hash-based message authentication code (HMAC)
 
 1. Open **Connected apps** and connect GitHub to the workspace. Allow the App to see the repositories you need.
 2. Ask the fleet to add a GitHub event trigger for those repositories. Name the event types you want, such as `pull_request`.
-3. Check the trigger under **Wakes on**. Approve a scoped GitHub request in chat if the fleet needs to make calls to GitHub.
+3. Check the trigger under **Wakes on**. If the fleet needs to call GitHub, check the repository grant under **Can access**. Review any pending request in chat.
 
 The App already sends deliveries to agentsfleet. The repository list on the trigger limits where the fleet receives events. It can receive `pull_request` events and completed `workflow_run` events with a conclusion of `failure`, `timed_out`, or `startup_failure`.
 
