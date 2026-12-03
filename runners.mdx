@@ -10,7 +10,13 @@ executable: false
 
 ## What it is
 
-A runner is a process on a Linux host. It calls the model provider and runs tools in an isolated Firecracker microVM. The daemon assigns the work and keeps the result.
+A runner is a process on a Linux host. The daemon assigns the work and keeps the result. Local tools run in an isolated Firecracker microVM.
+
+The runner uses [`guffbolt`](https://github.com/agentsfleet/agentsfleet/tree/main/rustd/guffbolt), our open-source Rust agent harness. `guffbolt` calls the model. When the model asks to use a tool, `guffbolt` sends the result back.
+
+<Frame caption="Guffy, the folded paper bird.">
+  <img src="/images/guffy.webp" alt="An ivory folded bird leads a small flock." width="156" height="104" />
+</Frame>
 
 ## Why it exists
 
