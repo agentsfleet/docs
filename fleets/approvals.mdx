@@ -20,7 +20,7 @@ Use `agentsfleet fleet approvals` to inspect requests and decide them from your 
 
 A fleet uses `request_access` to ask for a host, workspace secret or connected provider. A GitHub request names the repositories and access level.
 
-For example, a guide on an approved site might redirect from `docs.example.com` to `support.example.com`. With **Public internet** off, the fleet stops before contacting the new host.
+For example, an approved site might redirect from `docs.example.com` to `support.example.com`. With **Public internet** off, the fleet stops before contacting `support.example.com` unless you've approved that host.
 If it requests access, the card shows both hostnames.
 
 **Approve** lets this fleet retry the read and reach the new host on future runs until you revoke access.
