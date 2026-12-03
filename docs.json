@@ -452,13 +452,13 @@
         "href": "/changelog"
       },
       {
-        "label": "Talk to us",
+        "label": "Email us",
         "href": "mailto:agentsfleet@agentmail.to?subject=Talk%20to%20us"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Get early access",
+      "label": "Get in touch",
       "href": "https://accounts.agentsfleet.net/waitlist"
     }
   },
