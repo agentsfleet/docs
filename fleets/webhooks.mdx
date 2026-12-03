@@ -3,8 +3,8 @@ title: Configure a webhook
 description: Send signed provider events to a fleet.
 type: how-to
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
@@ -14,7 +14,9 @@ A webhook delivery wakes a fleet after the server verifies the request. A worksp
 
 ## Before you begin
 
-For a fleet webhook URL, save a workspace secret with the sender's signing value in the `webhook_secret` field. For Svix, store the full `whsec_` value there. Use **Secrets** or [the secrets command](/fleets/secrets).
+For a connected GitHub App, use the workspace installation.
+
+For a fleet webhook URL, save the sender's signing value in a workspace secret's `webhook_secret` field. For Svix, store the full `whsec_` value there. Use **Secrets** or [the secrets command](/fleets/secrets).
 
 A custom webhook source uses lowercase letters, digits, and hyphens. It must be unique within the fleet. The names `approval` and `github` are reserved.
 
@@ -25,8 +27,8 @@ Match the verifier to the sender's signature. Built-in sources `linear` and `sla
 | `body-hex-sha256` | The raw body, with a `sha256=` prefix before the hex digest | Specify the provider header |
 | `body-hex` | The raw body, with a bare hex digest | Specify the provider header |
 | `body-base64-sha256` | The raw body, with a padded base64 digest | Specify the provider header |
-| `slack-v0` | Slack's version and timestamp scheme | Slack's fixed headers |
-| `svix-v1` | The Svix identifier and timestamp | Svix's fixed headers |
+| `slack-v0` | The version, timestamp, and raw body | `X-Slack-Request-Timestamp` and `X-Slack-Signature` |
+| `svix-v1` | The message identifier, timestamp, and raw body | `svix-id`, `svix-timestamp`, and `svix-signature` |
 
 The body recipes use SHA-256 and a hash-based message authentication code (HMAC). A custom header is 1 to 128 characters and contains no spaces.
 
@@ -38,13 +40,13 @@ The body recipes use SHA-256 and a hash-based message authentication code (HMAC)
 2. Ask the fleet to add a GitHub event trigger for those repositories. Name the event types you want, such as `pull_request`.
 3. Check the trigger under **Wakes on**. Approve a scoped GitHub request in chat if the fleet needs to make calls to GitHub.
 
-The App already sends deliveries to agentsfleet. The repository list on the trigger limits where the fleet receives events. It can receive `pull_request` events and failed `workflow_run` events.
+The App already sends deliveries to agentsfleet. The repository list on the trigger limits where the fleet receives events. It can receive `pull_request` events and completed `workflow_run` events with a conclusion of `failure`, `timed_out`, or `startup_failure`.
 
-The server ignores deliveries from repair branches.
+The server skips new investigations on fleets' own repair branches. A durable task waiting for checks can still resume when a check finishes on its pull request's current commit.
 
 ### A fleet URL
 
-1. Ask the fleet to add a webhook with a source name, signing secret name, and verifier. Include any event filters you want.
+1. Ask the fleet to add a webhook with the source name, signing secret name, and verifier. A custom source accepts signed JSON deliveries. Select event types at the sender.
 2. Copy the URL listed under **Wakes on**, or list the triggers in your terminal.
 
    ```bash
@@ -61,7 +63,7 @@ The server ignores deliveries from repair branches.
 
 For example, ask the fleet to add an `acme` webhook using secret `acme-signing`, the `body-hex-sha256` scheme, and header `x-acme-signature`.
 
-The stored secret name is the trigger's `secret_name`.
+Give the fleet the saved secret's name (`secret_name`). Keep the signing value in **Secrets**.
 
 ## Verify it works
 
@@ -75,7 +77,10 @@ agentsfleet fleet turns <FLEET_ID> --actor 'webhook:*' --since 1h
 <varies>
 ```
 
-A newly accepted delivery returns HTTP `202`. A filtered or inactive delivery can return HTTP `200` without starting a turn.
+For a fleet URL, HTTP `202` includes a `turn_id`. A repeated delivery can return the same turn identifier with `replayed: true`.
+
+For the connected GitHub App, use `--actor github-app`. Its HTTP `202` response counts matched fleets and new turns.
+A response with HTTP `200` and an `ignored` reason explains why the trigger did not fire.
 
 ## Common problems
 
@@ -85,13 +90,13 @@ A newly accepted delivery returns HTTP `202`. A filtered or inactive delivery ca
 | `UZ-WH-010` | Signature verification failed. | Use the same signing secret and recipe on both sides. |
 | `UZ-WH-011` | The signed timestamp differs by more than five minutes. | Correct the sender clock. |
 | `UZ-WH-020` | The workspace has no usable signing credential. | Set `webhook_secret` in the workspace secret named by the trigger. |
-| `UZ-WH-030` | The request exceeds the size limit. | Shorten the body to at most 1 MiB. |
+| HTTP `413` | The request exceeds the server's body limit. | Reduce the body size. The default limit is 1 MiB. |
 
 For a rate-limited delivery, the sender should wait for the delay in the `Retry-After` response header before retrying.
 
 ## Remove or undo
 
-Remove the provider registration, then remove the trigger under **Wakes on**. You can also run `agentsfleet fleet triggers delete <FLEET_ID> <TRIGGER_ID>`.
+To stop one fleet, delete its trigger under **Wakes on** or run `agentsfleet fleet triggers delete <FLEET_ID> <TRIGGER_ID>`. For a fleet webhook URL, also remove that URL at the sender.
 
 ## Related pages
 

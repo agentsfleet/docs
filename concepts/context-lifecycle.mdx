@@ -3,8 +3,8 @@ title: Conversation context
 description: How long conversations keep working as older messages are summarized.
 type: explanation
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
@@ -13,8 +13,7 @@ executable: false
 A model can use only a limited amount of conversation at once.
 That working space is its **context window**.
 
-When the window gets close to full, `agentsfleet` summarizes older messages and keeps recent messages ready for the next reply.
-Compaction works during a fleet run. Your original messages stay available in the fleet's chat.
+When the window gets close to full, agentsfleet summarizes older messages and keeps recent messages ready for the next reply.
 
 ## Why it exists
 
@@ -27,25 +26,26 @@ This process is called **compaction**.
 Compaction normally starts around 90 percent of the selected model's context window.
 It can start sooner to leave room for the reply.
 
-The summary is asked to keep the goal, decisions, findings and unfinished work.
+The model summarizes the goal, decisions, findings, and unfinished work.
 Tool requests stay with their results so the model can follow what happened.
 Creating a summary uses the model and is billed like other model requests.
 
 ### What you see
 
-During compaction, the conversation shows **Context summarizing…**.
-After the summary is saved, it shows **Context summarized, resuming…** until the reply continues.
-An unsuccessful summary can show **Context summarization interrupted.**
+During compaction, the conversation shows **Compacting context**.
+When the summary is ready, the status changes to **Context compacted · Continuing…**.
+If the process stops early, the chat can show **Context compaction interrupted.**
 
 After a reconnect, the conversation reloads its saved history and clears temporary status messages.
 
 ### What carries over
 
-During a fleet run, summarizing continues the same run.
-A later event starts a new run. Chat follow-ups can include recent finished turns; see [what a follow-up keeps](/fleets/overview#what-a-follow-up-message-keeps).
+Compaction continues the current run. A later event starts a new run.
 
-Workspace memory follows the fleet's access permissions.
-Account-wide memory is not available.
+Chat follow-ups can use earlier finished turns and their tool results. See [what a follow-up keeps](/fleets/overview#what-a-follow-up-message-keeps).
+
+For instructions you want a fleet to recall on later runs, ask it to save a note in [memory](/memory).
+Each fleet has its own memory. Sharing selected notes requires workspace permission.
 
 ### Model limits
 
@@ -53,11 +53,10 @@ Models measure input and output in tokens. Choose a model with enough context fo
 
 ## Limits
 
-A summary can miss details.
-Ask the fleet to pin important standing guidance and findings to memory.
+A summary can miss details. The original messages remain available in the chat.
 
 If summarizing fails or is cancelled, the current turn stops.
-The original messages and last complete summary stay available.
+The last complete summary stays available.
 Other conversations can continue.
 
 Spending limits and run limits still apply.

@@ -4,8 +4,35 @@ description: "Product changes and upgrade notes."
 ---
 
 <Tip>
-  agentsfleet is in **stealth-mode testing** and pre-production. APIs and agent behavior may change between releases without long deprecation windows. Email [agentsfleet@agentmail.to](mailto:agentsfleet@agentmail.to) if you want a hand calibrating an agent or to join as a design partner.
+  agentsfleet is in early access. The API and fleet behavior can change between releases.
+  [Request access](https://accounts.agentsfleet.net/waitlist) or [contact the team](mailto:agentsfleet@agentmail.to).
 </Tip>
+
+<Update label="Dec 03, 2026" tags={["What's new"]}>
+  ## Find a guide or hand a job to a fleet
+
+  The [documentation home](/index) links to a Markdown index for agents and a guide to sending work through the API.
+
+  ## What's new
+
+  - **API handoffs** — [Send a job and read its reply](/api-reference/introduction#send-a-job-and-read-the-reply), with steps for retrying safely.
+  - **Background Tasks** — [Edit completion checks, resume saved work, or cancel a task](/fleets/running#inspect-current-work-in-chat).
+</Update>
+
+<Update label="Dec 01, 2026" tags={["What's new", "CLI"]}>
+  ## Browse a public page with your fleet
+
+  On a hosted run with browser access, your fleet can open a public page and follow links.
+
+  ## What's new
+
+  - Ask a fleet using an image-capable model to take a screenshot of the open page. See [browser access and screenshots](/fleets/tools#browse-a-public-page).
+  - Open **Sources** in the conversation to revisit the web links your fleet used.
+
+  ## CLI
+
+  - On a narrow screen, the command-line interface displays each table row as a list of labels and values.
+</Update>
 
 <Update label="Nov 29, 2026" tags={["What's new", "CLI", "Upgrading"]}>
   ## Sandboxes are microVMs, and saves copy only changed files

@@ -3,8 +3,8 @@ title: Command reference
 description: Commands available in the agentsfleet command-line client.
 type: reference
 audience: user
-verified: 2026-11-28
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
@@ -18,7 +18,7 @@ agentsfleet [GLOBAL_OPTIONS] <COMMAND>
 
 `<COMMAND>` comes from the tables below. Run any command with `--help` to see its accepted values.
 
-Every fleet command sits under `agentsfleet fleet`. Help lists `agentsfleet platform` commands only when your account holds a scope that can use them. A hidden command still runs, and the server still decides.
+Fleet commands start with `agentsfleet fleet`. Help shows platform commands your credential can use. The server checks permission whenever you run a command.
 
 Identifier placeholders come from the matching create or list command. You choose name, path, provider, message, and query values.
 
@@ -26,25 +26,27 @@ Identifier placeholders come from the matching create or list command. You choos
 
 Platform administration is available in the terminal. The dashboard has no Platform settings page.
 
-The server checks the signed-in credential’s scopes on every request. A command appearing in help does not grant permission to run it.
+Use `agentsfleet whoami` to see the scopes on your credential.
 
 | Command group | Purpose | Required scopes |
 |---|---|---|
 | `agentsfleet platform models default` | Inspect or set the platform default provider and model. Stored keys stay hidden. | `platform-key:read` for list; `platform-key:admin` for set/delete |
 | `agentsfleet platform models` | List, inspect and maintain the priced model catalogue. | `model:read` for reads; `model:admin` for writes |
 | `agentsfleet platform runners` | Inspect hosts, enroll them, update policy and manage their lifecycle. | `runner:read`, `runner:register` or `runner:write`, according to the operation |
+| `agentsfleet platform checkpoint-key rotate <WORKSPACE_ID>` | Replaces the workspace checkpoint key. This permanently retires its saved checkpoints. | `platform-key:admin` |
 
 Choose a catalogued model backed by an existing provider credential in the named workspace:
 
 ```bash
-agentsfleet platform models default use --provider <PROVIDER_ID> --workspace <WORKSPACE_ID> --model <MODEL_ID>
+agentsfleet platform models default use --provider <PROVIDER_ID> --workspace <WORKSPACE_ID> --model <MODEL_ID> --json
 ```
 
 ```text
-Platform default selected
-Provider  <PROVIDER_ID>
-Model     <MODEL_ID>
-Active    Yes
+{
+  "provider": "<PROVIDER_ID>",
+  "model": "<MODEL_ID>",
+  "active": true
+}
 ```
 
 The command confirms the stored default metadata without revealing the key.
@@ -59,19 +61,19 @@ agentsfleet --help
 
 ```text
 DESCRIPTION
-  agentsfleet cli
+  Start and talk to your fleets from the terminal
 
 USAGE
   agentsfleet <subcommand> [flags]
 
 FLAGS
-  --api <url>    API base URL
-  --json         Machine-readable JSON output
+  --api <url>    Server address to talk to
+  --json         Print JSON instead of text
 <varies>
 SUBCOMMANDS
-  login        Authenticate via browser
+  login          Sign in through your browser
 <varies>
-  fleet        Fleet management subcommands
+  fleet          Start fleets, talk to them and see what they do
 <varies>
 ```
 
@@ -88,6 +90,8 @@ SUBCOMMANDS
 | `--json` | Prints JSON when the command supports it. | `false` | Boolean |
 | `-h`, `--help` | Prints help and exits. | `false` | Boolean |
 | `--completions <SHELL>` | Prints a completion script for `bash`, `zsh`, `fish` or `powershell` and exits. Write it to a file and regenerate it after you sign in, change server, or gain or lose a scope. | Not set | `bash`, `zsh`, `fish`, `powershell`, `sh`, `pwsh` |
+
+See [global options](/cli/flags#options) for the accepted log levels.
 
 ### Login options
 
@@ -109,10 +113,12 @@ Write these after `login`. Only `agentsfleet login` reads them.
    ```
 
    ```text
-   Connect your terminal
-   Open this link on this computer:
-   login_url: <varies>
+   Sign in to the agentsfleet CLI
+   ──────────────────────────────
+   Open this link in a browser on this computer.
+     login_url  ·  <varies>
    Check code: <varies>
+   Confirm the code matches before you authorize.
    Waiting for authorization… (Esc to cancel)
    browser: opened
    <varies>
@@ -125,7 +131,7 @@ Write these after `login`. Only `agentsfleet login` reads them.
 
 After approval, the client saves this computer's credential and checks your identity. The terminal then shows your name and account.
 
-The browser shows **Unleash your agents.** after sign-in succeeds. You can close that tab and return to your terminal.
+The browser shows **Authorization granted** after sign-in succeeds. You can close that tab and return to your terminal.
 
 Choose **Deny** if you did not start the sign-in or the codes differ.
 
@@ -148,9 +154,10 @@ Use manual code entry for a remote terminal, such as a Secure Shell (SSH) sessio
    ```
 
    ```text
-   Login session
-   session_id: <varies>
-   login_url: <varies>
+   Sign in to the agentsfleet CLI
+   ──────────────────────────────
+     session_id  ·  <varies>
+     login_url   ·  <varies>
    browser: not opened (open URL manually)
    Enter the 6-digit verification code shown in your browser: <varies>
    ```
@@ -160,7 +167,7 @@ Use manual code entry for a remote terminal, such as a Secure Shell (SSH) sessio
 4. Enter the browser's six-digit verification code in the terminal that started sign-in.
 
 The terminal reports **signed in as** with your name and account after sign-in succeeds.
-After the terminal verifies your code, the browser replaces the code with **Unleash your agents.**
+After the terminal verifies your code, the browser replaces the code with **Authorization granted**
 Manual sign-in requires terminal input, so omit `--no-input`.
 
 ### Account and diagnosis
@@ -168,9 +175,15 @@ Manual sign-in requires terminal input, so omit `--no-input`.
 | Command | Effect |
 |---|---|
 | `agentsfleet login` | Opens same-computer browser authorization and saves a credential after approval. |
-| `agentsfleet logout` | Revokes this computer's credential and any unfinished sign-in, then clears local credentials. Browser sessions stay signed in. |
+| `agentsfleet logout` | Asks the server to revoke this computer's credential and cancel unfinished sign-ins. It clears the local credential file. Browser sessions stay signed in. |
 | `agentsfleet whoami` | Shows who this terminal is signed in as, the credential's source (`environment` or `file`), and the server it talks to. |
 | `agentsfleet doctor` | Checks client settings, authentication, and API access. |
+
+If logout warns that the machine credential is still live, sign in to the server that issued it. Run `agentsfleet login --api <API_URL>` with that server's address, the same account, and the same machine name. This replaces the old credential.
+
+Run `agentsfleet logout` again to revoke the new credential.
+
+In machine-readable output, treat the credential as live if `credential_revoke` is `"failed"`. If `server_revoke` is `"failed"`, cancellation of unfinished sign-ins is unconfirmed.
 
 ### Terminal pet
 
@@ -215,8 +228,8 @@ Piped output returns the same JSON object.
 | Command | Effect |
 |---|---|
 | `agentsfleet workspace create <NAME>` | Creates a workspace and selects it. The name is required. |
-| `agentsfleet workspace list` | Lists workspaces. |
-| `agentsfleet workspace use <WORKSPACE_ID>` | Selects the active workspace on this computer. |
+| `agentsfleet workspace list` | Lists the workspaces saved on this computer. |
+| `agentsfleet workspace use <WORKSPACE_ID>` | Selects a workspace from the local list. |
 | `agentsfleet workspace show [WORKSPACE_ID]` | Shows one workspace. |
 | `agentsfleet workspace delete <WORKSPACE_ID>` | Removes one workspace from local client state. Remote data remains. |
 | `agentsfleet api-keys create --name <NAME>` | Creates a tenant API key. `--name` is required, and the raw key appears once. |
@@ -243,6 +256,7 @@ Talk to it with: agentsfleet fleet steer <FLEET_ID>
 |---|---|---|
 | `--name <NAME>` | Names the fleet. | A name based on the fleet identifier |
 | `--model <REF>` | Selects an eligible `items[].ref` from `GET /v1/workspaces/{workspace_id}/models?purpose=runtime`. | The workspace default model |
+| `--image <PATH>` | Attaches one image up to 5 mebibytes in `png`, `jpeg`, `gif`, or `webp` format. Also available on `fleet steer` with a message. | No image |
 
 With `--json`, creation prints `fleet_id` and `turn_id`.
 Run `agentsfleet fleet steer @nightly-health` without a message to open an interactive chat with the fleet.
@@ -259,9 +273,14 @@ The private draft and Plugin commands are retired. [Retired Plugins](/fleets/lib
 | `agentsfleet fleet status` | Shows every fleet in the active workspace, including how many approvals each one is waiting on. It takes no identifier — use `agentsfleet fleet show <FLEET_ID>` for one fleet. |
 | `agentsfleet fleet archive <FLEET_ID>` | Cancels live work and keeps the fleet's history readable. Archiving is permanent. |
 | `agentsfleet fleet delete <FLEET_ID>` | Deletes a fleet in any status, with its history and stored data. It cancels live work first. This cannot be undone. |
-| `agentsfleet fleet logs [FLEET_ID]` | Shows recent activity. |
+| `agentsfleet fleet logs <FLEET_ID>` | Shows recent activity for one fleet. Pass its identifier as an argument or with `--fleet`. |
 | `agentsfleet fleet turns <FLEET_ID>` | Lists the fleet's past messages and replies. |
 | `agentsfleet fleet steer <FLEET_ID> [MESSAGE]` | Sends a message and streams the reply. Omit the message in a terminal to open chat. Use the fleet identifier or `@NAME`. |
+| `agentsfleet fleet triggers list <FLEET_ID>` | Lists the events that can wake a fleet. |
+| `agentsfleet fleet triggers delete <FLEET_ID> <TRIGGER_ID>` | Removes a trigger. Future events from it stop waking the fleet. |
+| `agentsfleet fleet model use <FLEET_ID> <MODEL_REF>` | Selects the model for future runs. Use a model reference from the workspace model list. |
+| `agentsfleet fleet network use <FLEET_ID> private` | Restricts network access to approved sites. Add `--packages` or `--no-packages` to change package downloads. |
+| `agentsfleet fleet network use <FLEET_ID> allow-all` | Lets the fleet reach public sites. Only a signed-in person can enable this mode. |
 | `agentsfleet fleet grants list --fleet <FLEET_ID>` | Lists integration grants for one fleet. |
 | `agentsfleet fleet grants revoke --fleet <FLEET_ID> <GRANT_ID>` | Revokes one grant. Later access through that grant fails. |
 
@@ -303,8 +322,8 @@ take its identifier after it.
 | `agentsfleet fleet schedule show <FLEET_ID> <SCHEDULE_ID>` | Shows one schedule and its state at the upstream scheduler. |
 | `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>` | Re-sends the schedule to the upstream scheduler. |
 
-Run `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>` when the saved schedule reports an unconfirmed registration.
-A successful HTTP response can still carry a schedule whose synchronization failed; check its state and diagnostic message.
+If the scheduler has not confirmed registration, run `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>`.
+The API can accept the request even if registration fails. Read the returned schedule state and error message to see what happened.
 
 Each option is accepted by the subcommands named beside it.
 
@@ -343,9 +362,9 @@ With `--json`, or when standard output is not a terminal, schedule commands prin
 
 | Command | Effect |
 |---|---|
-| `agentsfleet secrets create <NAME>` | Stores a JSON object in the workspace vault under a name that is free. A name already in use is reported as skipped, and nothing is written. |
+| `agentsfleet secrets create <NAME> --data=@-` | Reads a JSON object with `--data=@-` from standard input and saves it under the name. An existing name is skipped. |
 | `agentsfleet secrets create <NAME> --provider <ID> --api-key <KEY> --model <MODEL>` | Stores a model-provider credential. `--provider` and `--model` are both checked against the model catalogue your server serves — run `agentsfleet models list` to list it. `--provider openai-compatible` adds a required `https` `--base-url`, makes `--api-key` optional, and accepts any `--model`. |
-| `agentsfleet secrets update <NAME>` | Replaces a stored secret without releasing its name. It accepts the same data and provider options as `agentsfleet secrets create`. |
+| `agentsfleet secrets update <NAME>` | Replaces the full value under the same name. It accepts the same data and provider options as `agentsfleet secrets create`. |
 | `agentsfleet secrets show <NAME>` | Confirms that a secret exists without showing its value. |
 | `agentsfleet secrets list` | Lists secret names, kinds, and creation times. Use `--json` for structured metadata. |
 | `agentsfleet secrets delete <NAME>` | Deletes a secret. Fleets using the secret fail on their next use. |

@@ -395,6 +395,7 @@
           {
             "group": "Platform administration",
             "pages": [
+              "POST /v1/admin/workspaces/{workspace_id}/checkpoint-key/rotate",
               "GET /v1/admin/platform-keys",
               "PUT /v1/admin/platform-keys",
               "DELETE /v1/admin/platform-keys/{provider}",

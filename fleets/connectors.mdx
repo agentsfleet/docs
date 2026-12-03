@@ -3,14 +3,14 @@ title: Connect a provider
 description: Connect a workspace to GitHub, Slack, Zoho Desk, Jira, or Linear.
 type: how-to
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## What this does
 
-A connector lets one workspace use a provider account. The provider sends credentials directly to `agentsfleet` after browser approval.
+A connector lets one workspace use a provider account. Use **Connected apps** to authorize a provider in your browser. You then choose which fleets can use that connection.
 
 Use a secret instead when you must paste a static API key yourself.
 
@@ -36,7 +36,7 @@ If a provider needs platform setup, choose **Request access** to register your i
 
 2. Choose a provider and click **Connect**.
 
-3. Approve the requested access on the provider's website.
+3. Approve the requested access on the provider's website. Complete the browser return while signed in as the person who started the connection.
 
 4. Ask a fleet to use the provider. When its access card appears, review the requested scope before approving it.
 
@@ -58,11 +58,13 @@ agentsfleet connections list
 <varies>
 ```
 
-The provider state should be `connected`. A fleet without an approved grant cannot use the connector.
+Look for `connected` beside the provider you authorized. For one provider, run `agentsfleet connections show <PROVIDER_ID>` using its identifier from the list.
+
+A client with `connector:read` can check `GET /v1/workspaces/{workspace_id}/connectors/{provider}`. The status reports whether the workspace has saved authorization.
 
 ## Common problems
 
-`not_connected` means no saved connection is available. Start the connection again from the dashboard.
+`not_connected` means the workspace has no saved connection. Choose **Connect**. For `unconfigured`, ask the platform administrator to configure the provider first.
 
 If the browser return fails or exceeds 25 seconds, return to **Connected apps** from the recovery page. Check its status, then start a fresh attempt if needed.
 
@@ -76,9 +78,9 @@ One GitHub App installation can belong to only one workspace. Another workspace 
 
 ## Remove or undo
 
-Disconnect the connector from **Connected apps**. `agentsfleet` removes the saved connection and stops routing that provider's events to the workspace. Deleting the connector's secret, such as `github`, does the same.
+Choose **Disconnect** in **Connected apps**. This removes the saved connection and stops routing that provider's events to the workspace. Deleting the connector's secret, such as `github`, has the same effect.
 
-Revoke the application from the provider's account settings. The next connector call fails until you reconnect with valid access.
+To withdraw the provider's own authorization too, revoke the application in the provider's account settings. If disconnect returns `UZ-VAULT-004`, remove the model entries that still use the credential and try again.
 
 Remove any fleet integration grants that should no longer use the provider. Revoking a connector does not delete fleet history.
 

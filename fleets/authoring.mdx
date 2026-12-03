@@ -3,8 +3,8 @@ title: Start and guide a fleet
 description: Start a fleet with its first message and guide it in chat.
 type: how-to
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
@@ -16,13 +16,13 @@ The first message creates your fleet, opens its chat, and starts the work you de
 
 Sign in and select a workspace with a usable model and enough balance for a reply. The workspace owner's [model settings](/fleets/model-providers) determine which models you can choose.
 
-The New fleet picker shows the usable default by name. If your picker reads **Workspace model**, sending uses the workspace owner's default. The platform default applies when the owner uses the platform's model.
+Leave **Choose model** unchanged to use your workspace's default. Open the picker to choose a different available model.
 
 ## Steps
 
 1. Open **New fleet** in the workspace sidebar.
-2. Check the model, or open the picker to choose another available model.
-3. Send the first task. Include the goal, inputs, and constraints the fleet should follow.
+2. Describe what you want the fleet to do and what a finished result should include.
+3. Send the message. The dashboard opens the new fleet's conversation.
 
 Open a suggestion to fill the composer with editable text. You can also write your own request.
 
@@ -38,21 +38,21 @@ Send the first message with [`agentsfleet fleet create`](/cli/agentsfleet#chat),
 
 ## Verify it works
 
-Find the fleet in **Your Fleets** and check the reply to your first message. **Wakes on**, **Can access**, and **Remembers** show what the fleet has set up as it works.
+Find the fleet under **Your Fleets** and read the reply to your first message. In **Summary**, check **Wakes on** for triggers, **Can access** for grants, and **Remembers** for pinned instructions.
 
 ## Common problems
 
 ### Recover a stopped or failed reply
 
-If a send could not be confirmed, use **Resend** on that message. The browser retries the same operation so a lost response does not create another fleet.
+If the first message shows **Sending was interrupted**, choose **Resend**. The browser reuses that request, so a lost response does not create a second fleet.
 
-If you see **Choose model**, select an available model. Ask the owner to check [model settings](/fleets/model-providers) if the list has no usable choice.
+If creation reports an unavailable model, choose another in the picker. Ask the workspace owner to check [model settings](/fleets/model-providers) if the list is empty.
 
 For a failed turn, open its details in chat. Check what stopped the run before sending another message, which can incur another model charge.
 
 ## Remove or undo
 
-Open **Fleet actions** and choose **Archive** to stop future work and keep its history. Choose **Delete** to remove the fleet and its history permanently.
+Open **Fleet actions** and choose **Archive** to stop future work and keep its history. Choose **Permanently delete** to remove the fleet and its history.
 
 ## Related pages
 

@@ -3,8 +3,8 @@ title: Retired Plugins
 description: Start new fleets with a message after the retirement of fleet Plugins.
 type: explanation
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
@@ -20,7 +20,9 @@ A Plugin held a reusable setup revision. This page explains what to do if an old
 
 To start a fleet in the dashboard, open **New fleet**, select a model, and send your first message. The message creates the fleet and starts its first turn.
 
-Use [`agentsfleet fleet create`](/cli/agentsfleet#chat) in the terminal to do the same. Send later instructions in the fleet's chat.
+To reuse an old setup, describe its goal and triggers in the first message. Review any new access requests in the fleet's chat.
+
+In the terminal, [create a fleet](/fleets/install) and send follow-ups with `agentsfleet fleet steer`.
 
 ## Limits
 
@@ -28,5 +30,6 @@ The draft and Plugin APIs, the `agentsfleet plugins` and `agentsfleet chat` comm
 
 ## Related pages
 
+- [Start and guide a fleet](/fleets/authoring)
 - [Command reference](/cli/agentsfleet)
 - [Retired draft and Plugin error codes](/api-reference/error-codes#drafts-and-setup)

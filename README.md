@@ -6,11 +6,16 @@
   <img src="logo/dark.svg" width="200" alt="agentsfleet" />
 </picture>
 
-**Documentation for agentsfleet.**
+# Documentation for agentsfleet
 
-`agentsfleet` runs fleets that respond to webhooks, schedules, and messages.
-You review each fleet's tools, access, and spending limits before saving it.
-Use these docs to create fleets, inspect runs in the activity stream, and manage your workspace.
+A fleet is a personal agent with an ongoing job. It can run when you send a message, on a schedule, or when a connected app sends an event.
+
+[Create your first fleet](https://docs.agentsfleet.net/quickstart) or [send work through the API](https://docs.agentsfleet.net/api-reference/introduction).
+In the dashboard, [review tool access](https://docs.agentsfleet.net/fleets/approvals) in the fleet's conversation and [see spending by fleet](https://docs.agentsfleet.net/billing/budgets) under **Usage**.
+
+<img src="images/guffy.webp" alt="An ivory and mint folded bird leads a flock of smaller paper birds." width="540" />
+
+Meet Guffy, the agentsfleet paper bird.
 
 [![Docs](https://img.shields.io/badge/agentsfleet-Docs-B8F0CE?style=for-the-badge)](https://docs.agentsfleet.net)
 [![Get early access](https://img.shields.io/badge/agentsfleet-Get_early_access-B8F0CE?style=for-the-badge)](https://accounts.agentsfleet.net/waitlist)
@@ -19,6 +24,13 @@ Use these docs to create fleets, inspect runs in the activity stream, and manage
 </div>
 
 ---
+
+## Read the docs with an agent
+
+Open the [Markdown index](https://docs.agentsfleet.net/llms.txt) to find a guide by title and read that page on its own.
+The [full Markdown guide](https://docs.agentsfleet.net/llms-full.txt) includes the guides and API reference in one file.
+
+If your client cannot open those links, use the [public navigation file](https://raw.githubusercontent.com/agentsfleet/docs/main/docs.json). Its guide paths correspond to `.mdx` files in [the docs repository](https://github.com/agentsfleet/docs). The API tab links to the OpenAPI file.
 
 ## Development
 

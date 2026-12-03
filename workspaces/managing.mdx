@@ -3,8 +3,8 @@ title: Manage workspaces
 description: Create, select, inspect, and remove local workspace entries.
 type: how-to
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
@@ -14,11 +14,11 @@ These commands create a remote workspace and manage the client's local workspace
 
 ## Before you begin
 
-Install the client and sign in. Account setup normally creates and selects your first workspace.
+[Install the command-line client](/cli/install) and sign in with `agentsfleet login`. Signing in loads the workspaces in your own account onto this computer.
 
 ## Steps
 
-1. Create a named workspace.
+1. Create a named workspace. The client selects it for subsequent commands.
 
    ```bash
    agentsfleet workspace create platform-ops
@@ -26,8 +26,8 @@ Install the client and sign in. Account setup normally creates and selects your 
 
    ```text
    Workspace added
-   workspace_id: <varies>
-   name: platform-ops
+   workspace_id  ·  <varies>
+   name          ·  platform-ops
    ```
 
 2. List local workspace entries.
@@ -37,16 +37,15 @@ Install the client and sign in. Account setup normally creates and selects your 
    ```
 
    ```text
-   NAME             WORKSPACE                               STATUS    AGO
-   platform-ops     <varies>                                Selected  <varies>
+   NAME          STATUS    ID        AGO
+   platform-ops  Selected  <varies>  <varies>
    ```
 
-   `STATUS` reads `Selected` for the workspace you are working in. `AGO` is how
-   long ago each one was created.
+   Copy the workspace identifier (ID) from the `ID` column. **Selected** marks your active workspace. The `AGO` column shows its age.
 
 3. Select a workspace.
 
-   `<WORKSPACE_ID>` comes from the list output.
+   Replace `<WORKSPACE_ID>` with the ID of the workspace you want to use.
 
    ```bash
    agentsfleet workspace use <WORKSPACE_ID>
@@ -64,20 +63,22 @@ agentsfleet workspace show
 
 ```text
 Workspace
-workspace_id: <varies>
-active: yes
-name: <varies>
+  ID      ·  <varies>
+  Name    ·  platform-ops
+  Status  ·  Selected
 ```
 
 ## Common problems
 
-An unknown workspace identifier is rejected because it is absent from local state. Run `workspace list` before `workspace use`.
+If an ID is missing from the local list, sign in again to refresh it. Use the dashboard for workspaces in an account you joined.
+
+If you create a workspace with an existing name, the client can select the matching workspace. Check its ID before continuing.
 
 The dashboard and client keep separate active-workspace choices. Changing one does not change the other.
 
 ## Remove or undo
 
-This command removes the workspace only from local client state. It does not delete remote fleets, secrets, events, or the workspace record.
+This command removes the workspace from this computer's list. Its remote fleets, secrets, events, and workspace record stay available.
 
 `<WORKSPACE_ID>` comes from `agentsfleet workspace list`.
 
@@ -88,6 +89,8 @@ agentsfleet workspace delete <WORKSPACE_ID>
 ```text
 ✓ workspace removed from local state: <varies>
 ```
+
+If you removed the active workspace, the client selects the first remaining entry. Signing in again reloads the remote list.
 
 ## Related pages
 

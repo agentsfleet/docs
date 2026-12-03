@@ -3,8 +3,8 @@ title: Troubleshoot a fleet
 description: Find and fix common fleet failures.
 type: troubleshooting
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
@@ -24,7 +24,7 @@ executable: false
 
 Most failures come from authentication, workspace selection, webhook signatures, missing secrets, tool access, or a low account balance.
 
-Every API error carries a stable error identifier and request identifier. Use both values when comparing a response with the error registry.
+For an API problem response, look up its `error_code` in the [error reference](/api-reference/error-codes). Keep its `request_id` when asking for help.
 
 ## How to fix it
 
@@ -38,7 +38,7 @@ Every API error carries a stable error identifier and request identifier. Use bo
    <varies>
    ```
 
-2. Read the fleet's recent errors.
+2. Find the failed turn among the fleet's recent turns.
 
    `<FLEET_ID>` comes from `agentsfleet fleet list`.
 
@@ -50,33 +50,25 @@ Every API error carries a stable error identifier and request identifier. Use bo
    <varies>
    ```
 
-   In the dashboard, open the failed event and click **Copy diagnostic**.
-   The copy contains its event identifier, failure class, and recorded cause.
-   For a reply that stopped early, it also carries safe stream counters when
-   the runner reported them.
-
-   Share that copy with an operator; the event
-   identifier lets them find the run across multiple runners.
+   Find the failed item in the output. Give your workspace administrator its `turn_id`, `failure_label`, and `failure_detail` when present.
+   In the dashboard, open **View details** on the failed reply when available.
 
 3. Apply the fix named by the stable error identifier.
 
-   `UZ-SETUP-008` means no eligible model is available for creation. Ask the workspace owner to check the default model.
+   `UZ-FLEET-005` means the selected or default model is unavailable. Choose an available model or ask the workspace owner to check the default.
 
    `UZ-WH-010` points to a signature mismatch. `UZ-AGT-012` points to a fleet that cannot accept work.
 
 4. When a connected GitHub App sends nothing, check the subscription.
 
-   An App delivery reaches every fleet in the workspace, so each fleet says
-   which repositories it wants. A fleet that names none subscribes to none.
+   Only subscribed fleets receive the event. In **Wakes on**, check both the `owner/repository` and the event type.
 
-   Open the delivery in **GitHub → Settings → Integrations → the App → Recent
-   Deliveries**. A body of `{"ignored": "UZ-WH-022"}` under a `200` means the
-   event arrived and matched no fleet. The status is green either way, so read
-   the body.
+   If you manage the GitHub App, open its **Advanced** settings and inspect the response under **Recent deliveries**.
+   HTTP `200` with `{"ignored": "UZ-WH-022"}` means the event arrived but matched no fleet.
 
-   Ask the fleet to add a GitHub event trigger with the right repository. Use `owner/repository`.
+   Ask the fleet to add a missing trigger. If the turn arrives but cannot read the repository, check the access request in chat.
 
-   Then check the fleet's integration grant:
+   You can list the fleet's grants in the terminal.
 
    ```bash
    agentsfleet fleet grants list --fleet <FLEET_ID>
@@ -86,9 +78,11 @@ Every API error carries a stable error identifier and request identifier. Use bo
    <varies>
    ```
 
-5. Retry the original event once.
+5. Check whether the requested action already happened before retrying.
 
-   Lifecycle commands send a write again only when the connection was refused or the server declined to run it. A reset after sending or a timeout surfaces the error. Provider webhooks follow the provider's own retry policy.
+   A command can time out after the server accepted a write. Check the fleet's state or turns first.
+
+   After fixing a failed GitHub delivery, an App manager can redeliver it from GitHub. A duplicate delivery does not start the same fleet turn twice.
 
 ## How to prevent it
 

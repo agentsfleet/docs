@@ -3,8 +3,8 @@ title: Start a fleet from the terminal
 description: Create a fleet with a first message and continue its chat from the CLI.
 type: how-to
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
@@ -14,7 +14,10 @@ Send the fleet's first task from the terminal and use the returned identifier to
 
 ## Before you begin
 
-[Install the command-line interface (CLI)](/cli/install), run `agentsfleet login`, and select a workspace with an available model and balance.
+[Install the command-line interface (CLI)](/cli/install) and run `agentsfleet login`. List your workspaces with `agentsfleet workspace list`.
+Run `agentsfleet workspace use <WORKSPACE_ID>` with a workspace identifier (ID) from the list.
+
+The workspace needs an available model and enough balance for a reply.
 
 ## Steps
 
@@ -29,7 +32,7 @@ Send the fleet's first task from the terminal and use the returned identifier to
    Talk to it with: agentsfleet fleet steer <FLEET_ID>
    ```
 
-   The command returns after the daemon accepts the message. The fleet's reply can still be running.
+   The response includes the fleet ID and first turn ID. A disposition of `started` or `queued` confirms acceptance. The reply can arrive later.
 
 2. Open its interactive chat or send a follow-up with the fleet name.
 
@@ -55,11 +58,13 @@ agentsfleet fleet turns <FLEET_ID>
 <varies>
 ```
 
-Each accepted message has its own turn. Check the turn's status and reply before repeating a request.
+The list shows the newest turn first, with its sender and status. Open the fleet's chat for the full answer.
 
 ## Common problems
 
-If the name already exists, choose an unused name. When the workspace default model is unavailable, choose a usable runtime reference with [`--model`](/cli/agentsfleet#chat).
+If the create command loses its response, run `agentsfleet fleet list` and look for the name before creating again. Choose a different name if another fleet already owns it.
+
+If the default model is unavailable, select an available model with [`--model`](/cli/agentsfleet#chat).
 
 ## Remove or undo
 

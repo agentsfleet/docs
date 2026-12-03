@@ -3,21 +3,16 @@ title: Approve a waiting run
 description: Review requested access, approve or deny it, and revoke standing grants.
 type: how-to
 audience: user
-verified: 2026-11-28
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## What this does
 
-Review what a fleet wants to do before granting access. A run that needs
-approval waits until someone approves or denies its request.
+A fleet pauses when a tool or a new grant needs your approval. Open the request in its conversation to see the proposed action and affected resources.
 
-Open the fleet conversation to decide a request. Summary shows the proposed action and affected resources; choose **Approve** or **Deny** there.
-
-Read the scope on the access card before deciding.
-
-A confirmed decision appears beside the action. If the response is uncertain, choose **Check status** before deciding again.
+Read the scope on the card. Choose **Approve** or **Deny**. If the response is uncertain, choose **Check status** to see the recorded decision.
 
 Use `agentsfleet fleet approvals` to inspect requests and decide them from your terminal.
 
@@ -25,97 +20,83 @@ Use `agentsfleet fleet approvals` to inspect requests and decide them from your 
 
 A fleet uses `request_access` to ask for a host, workspace secret or connected provider. A GitHub request names the repositories and access level.
 
-For example, an allowed guide at `docs.example.com` might move to `support.example.com`. With **Allow all** off, the fleet stops before contacting the new host.
+For example, an approved site might redirect from `docs.example.com` to `support.example.com`. With **Public internet** off, the fleet stops before contacting `support.example.com` unless you've approved that host.
 If it requests access, the card shows both hostnames.
 
 **Approve** lets this fleet retry the read and reach the new host on future runs until you revoke access.
 **Deny** resumes the conversation with that host still blocked. Credentials need their own approval.
 
-Sign in to the workspace that owns the fleet. Deciding a request needs `approval:resolve` and a signed-in person's session. A tenant API key with `approval:read` can list the requests.
+Sign in to the workspace that owns the fleet. Approving or denying a request needs a person's session with `approval:resolve`. A workspace-authorized API key with `approval:read` can list and read requests.
 
 ## Steps
 
-1. List the gates waiting in the active workspace.
+1. List the requests in the active workspace. The list includes earlier decisions. Look for a request with status `pending` or `timed_out`.
 
    ```bash
    agentsfleet fleet approvals list
    ```
 
    ```text
-   GATE      FLEET     KIND      STATUS    ACTION
-   <varies>  <varies>  <varies>  <varies>  <varies>
+   FLEET     KIND      STATUS    ACTION    ID        AGO
+   <varies>  <varies>  <varies>  <varies>  <varies>  <varies>
    ```
 
    Add `--fleet <FLEET_ID>` to narrow the list to one fleet.
 
-2. Read what the gate grants.
+2. Read the requested access.
 
-   `<GATE_ID>` comes from the `GATE` column.
+   Copy `<GATE_ID>` from the request's `ID` column.
 
    ```bash
    agentsfleet fleet approvals show <GATE_ID>
    ```
 
    ```text
+   Approval gate
    <varies>
    ```
 
-   Check the fleet, request kind, and status. The `blast_radius` describes
-   exactly which actions your approval permits.
+   Check the fleet, request kind, status, and `blast_radius`. This field describes which resources or actions the request covers.
 
-3. Decide the gate.
+3. Choose one decision.
 
    ```bash
    agentsfleet fleet approvals approve <GATE_ID>
    ```
 
    ```text
-   <varies>
+   ✓ Gate <GATE_ID> approved.
    ```
 
-   Deny the request if it asks for more access than the task needs.
+   Use this command to deny the request.
 
    ```bash
    agentsfleet fleet approvals deny <GATE_ID>
    ```
 
    ```text
-   <varies>
+   ✓ Gate <GATE_ID> denied.
    ```
 
 ## Verify it works
 
-```bash
-agentsfleet fleet status
-```
-
-```text
-Fleets
-Name: <varies>
-Status: active
-Events: <varies>
-Budget: <varies>
-Waiting: 0
-```
-
-`Waiting` counts requests that need your decision. Approving a waiting run lets
-it continue, and `agentsfleet fleet steer` returns its reply.
+Run `agentsfleet fleet approvals show <GATE_ID>` again. Read the recorded status and the person who made the decision. The same decision appears in the fleet conversation.
 
 ## Common problems
 
-`UZ-APPROVAL-002` means the gate is no longer open. It timed out, or someone decided it in the dashboard. List the gates again.
+A request with status `timed_out` can still take a decision. `UZ-APPROVAL-002` means the request could not be found. Check the workspace and request identifier.
 
-`UZ-APPROVAL-006` means someone decided this gate first. Run `agentsfleet fleet approvals show <GATE_ID>` to read the outcome and who recorded it.
+`UZ-APPROVAL-006` means a decision already stands. Read the outcome with `agentsfleet fleet approvals show <GATE_ID>`. Submitting the same decision again returns the recorded result.
 
 `UZ-GRANT-001` means the fleet has no approved grant for the service.
 No credential is issued, and the run makes no provider call. Check with
 `agentsfleet fleet grants list --fleet <FLEET_ID>`.
 
-`UZ-REPAIR-010` and `UZ-REPAIR-011` are retired and no longer returned. Both described a per-event repository-write gate that is no longer raised. A run that cannot write now fails with `UZ-GRANT-001` instead.
+For repository writes, check that the grant covers the repository and permits writing.
 
 ## Remove or undo
 
-A request can be decided once. You can revoke an approved host or integration grant.
+A request can be decided once. You can revoke approved access from **Can access** on the fleet's page.
 
 To revoke a grant, copy `<GRANT_ID>` from `agentsfleet fleet grants list --fleet <FLEET_ID>`.
 Then run `agentsfleet fleet grants revoke <GRANT_ID> --fleet <FLEET_ID>`.

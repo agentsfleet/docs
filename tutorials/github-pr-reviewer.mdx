@@ -3,14 +3,14 @@ title: Review GitHub pull requests
 description: Start a fleet from the terminal and have it review GitHub pull request changes.
 type: tutorial
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
 ## What you will build
 
-Create a fleet that reviews pull requests in one GitHub repository. Its review appears in the fleet's chat.
+Create a fleet that reviews each pull request (PR) in one GitHub repository. It needs read access and posts its findings in the fleet's chat.
 
 ## Before you begin
 
@@ -31,8 +31,9 @@ Use **Connected apps** to connect GitHub to that workspace. Give the App access 
    Talk to it with: agentsfleet fleet steer <FLEET_ID>
    ```
 
-2. Open the fleet in the dashboard and check that **Wakes on** lists the repository. If an access card appears, check the repository and read scope before approving it.
-3. Open a pull request in GitHub. Review the fleet's reply after its turn completes.
+2. In the dashboard, open the fleet. In **Summary**, check that **Wakes on** lists the repository and `pull_request`.
+3. If the fleet requests access, check the repository name and **Read only** scope. Approve the request to let the fleet read the changes.
+4. Open a PR in the connected repository. Read the findings in the fleet's chat after the turn finishes.
 
 ## Verify it works
 
@@ -46,11 +47,13 @@ agentsfleet fleet turns <FLEET_ID> --actor github-app
 <varies>
 ```
 
-The turn should identify the repository event. Check the reply for the review. If the fleet cannot read the changes, check the GitHub connection and the fleet's approved repository scope.
+Look for a new turn from `github-app` after opening the PR. In chat, check that its review refers to your PR.
+
+If no turn appears, check the repository and event in **Wakes on**. If a turn starts but cannot read the changes, check **Can access** for the repository grant.
 
 ## What you learned
 
-You started a fleet from the terminal, subscribed it to a repository, and checked its review in chat.
+You subscribed a fleet to PR events and checked its review in chat. To stop future reviews, remove the GitHub trigger under **Wakes on**. Revoke its grant under **Can access** when the fleet no longer needs the repository.
 
 ## Related pages
 

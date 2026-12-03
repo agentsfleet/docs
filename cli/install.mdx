@@ -1,76 +1,109 @@
 ---
 title: Install the client
-description: Install and remove the agentsfleet command-line client.
+description: Build the agentsfleet command-line client and run it from your terminal.
 type: how-to
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: true
 ---
 
 ## What this does
 
-This installs the `agentsfleet` command-line client. You can then manage fleets from a terminal.
+Build the command-line interface (CLI) from source and make `agentsfleet` available in your terminal. The public `@agentsfleet/cli` package is awaiting release.
 
 ## Before you begin
 
-Install Bun 1.4.5 or later. The `agentsfleet` command runs on Bun.
+Install Git and [Bun](https://bun.sh) 1.4.5 or later. Choose a directory where you can keep the source checkout. The installed command runs the files in that checkout.
 
 ## Steps
 
-1. Install the package.
+1. Clone the public repository.
 
    ```bash
-   bun install --global @agentsfleet/cli
+   git clone https://github.com/agentsfleet/agentsfleet.git
    ```
 
    ```text
-   installed @agentsfleet/cli with binaries:
-    - agentsfleet
+   Cloning into 'agentsfleet'...
+   <varies>
    ```
 
-2. Show the client version.
+2. Check out the source for version `0.95.0` and open the client directory.
 
    ```bash
-   agentsfleet --version
+   git -C agentsfleet checkout --quiet --detach 880540a10fe06d0beb046a352f0391ed56d9955d
+   cd agentsfleet/cli
    ```
 
    ```text
+   (no output)
+   ```
+
+3. Install the dependencies from the lockfile.
+
+   ```bash
+   bun install --frozen-lockfile
+   ```
+
+   ```text
+   bun install v<varies>
+   <varies>
+   ```
+
+4. Build the client.
+
+   ```bash
+   bun run build
+   ```
+
+   ```text
+   $ bun run --bun tsrs -p tsconfig.build.json && bun scripts/stamp-build.ts
+   ```
+
+5. Link the built command into Bun's global binary directory.
+
+   ```bash
+   bun link
+   ```
+
+   ```text
+   <varies>
+   Success! Registered "@agentsfleet/cli"
    <varies>
    ```
 
 ## Verify it works
 
-After [signing in and selecting a workspace](/quickstart), check your connection:
+Run the command from any directory.
 
 ```bash
-agentsfleet doctor
+agentsfleet --version
+```
+
+```text
+agentsfleet v0.95.0
+```
+
+To connect to your account, run `agentsfleet login` and approve the request in your browser. Follow the [quickstart](/quickstart) to start a fleet.
+
+## Common problems
+
+If your shell cannot find `agentsfleet`, add the directory printed by `bun pm bin -g` to your `PATH`. From the checkout's `cli/` directory, you can also run `bun ./dist/bin/agentsfleet.js --version` directly.
+
+If you move the checkout, run `bun link` again from its new `cli/` directory.
+
+## Remove or undo
+
+From the same `cli/` directory, remove the command link. Your checkout and remote fleets remain available.
+
+```bash
+bun unlink
 ```
 
 ```text
 <varies>
-```
-
-The command checks the API, your selected workspace, and its saved connection.
-It fails if you have not selected a workspace. See the
-[command reference](/cli/agentsfleet#errors) for other exit codes.
-
-## Common problems
-
-If `agentsfleet` is not found, reopen the terminal. Also check that Bun's global binary directory, `~/.bun/bin`, is in your `PATH`.
-
-If the command reports that `bun` was not found, install Bun 1.4.5 or later and reopen the terminal.
-
-## Remove or undo
-
-Removing the client does not delete remote fleets or workspace data.
-
-```bash
-bun remove --global @agentsfleet/cli
-```
-
-```text
-removed @agentsfleet/cli
+success: unlinked package "@agentsfleet/cli"
 ```
 
 ## Related pages

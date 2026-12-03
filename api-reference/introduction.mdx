@@ -1,10 +1,10 @@
 ---
 title: API introduction
-description: Base URL, authentication, errors, and common response formats.
+description: Connect to a workspace, send a fleet a job, and read its reply.
 type: explanation
 audience: user
-verified: 2026-11-25
-product_version: 0.90.0
+verified: 2026-12-03
+product_version: 0.95.0
 executable: false
 ---
 
@@ -16,37 +16,34 @@ The OpenAPI file lists the available routes, inputs, responses, and status codes
 
 ## Why it exists
 
-Use the API when a script or service needs direct access. Use the command-line client for interactive terminal work.
+A script or another agent can hand work to a fleet that already has the right instructions and tools. Your software can come back for the reply.
 
 ## How it behaves
 
 ### Authenticate
 
-Most paths accept a bearer token in the `Authorization` header. Tenant API keys start with `agt_t` and are shown once when created.
+For a script or another agent, open **Account menu → Security → Create API key** in the dashboard.
+Save the full `agt_t` key when it appears. Later, the list shows only a four-character suffix when one is available.
 
-Manage keys and active sessions on the dashboard's **Security** page.
+Send the key as `Authorization: Bearer <API_KEY>`. An account key uses the permissions of the person who created it.
+`GET /v1/users/me` returns the caller's identity, account, credential type, and scopes.
 
-Key lists show a recorded four-character suffix for recognition; older keys can have no recorded suffix.
-The suffix cannot authenticate a request, and the original key cannot be recovered from it.
+For interactive use, `agentsfleet login` saves a personal command-line credential starting with `afc_`. Signing in to the same server with the same account and machine name replaces the old credential.
 
-Interactive users sign in with `agentsfleet login`. Login saves a durable command-line credential that starts with `afc_`. The credential resolves to the person who signed in.
-
-`GET /v1/users/me` returns your identity, tenant, credential type, and scopes.
-It requires authentication but no particular scope. Use it to check whether a credential still works.
-
-The credential stays valid until a logout, a newer login from the same computer, or a dashboard revoke ends it.
+`agentsfleet logout` asks the server to revoke the credential and clears the local copy. If the server cannot revoke it, [follow the sign-out recovery steps](/cli/agentsfleet#account-and-diagnosis). If you know the credential's identifier, you can also revoke it with your personal session using `DELETE /v1/cli-credentials/{id}`.
 
 Browser session tokens use the identity provider’s published signing keys. Keys refresh after six hours. If the provider is unavailable, previously confirmed keys remain usable for at most fifteen more minutes.
 
-After that ceiling, session verification returns HTTP `503` with `UZ-AUTH-004` until a refresh succeeds. Token expiry still applies throughout.
+If the signing keys are still unavailable after those fifteen minutes, session verification returns HTTP `503` with `UZ-AUTH-004`. An expired token stays invalid.
 
-Webhook and connector paths use provider signatures instead of bearer tokens. The OpenAPI security section on each operation states the required method.
+Incoming webhooks use the sender's signature. To set up a connected app, use the authentication method in that endpoint's reference.
 
 ### List fleets
 
-To list fleets, copy `<WORKSPACE_ID>` from `agentsfleet workspace list`.
-Replace `<API_KEY>` with a key that has `fleet:read` access to that workspace.
-Create keys under **Settings → Security → Create API key** in the dashboard.
+Use the workspace identifier your account owner gives you for `<WORKSPACE_ID>`.
+With `workspace:admin`, call `GET /v1/tenants/me/workspaces` and copy the workspace's `id` from `items`.
+
+Replace `<API_KEY>` with the key you saved. Its owner needs access to the workspace and the `fleet:read` scope.
 
 ```bash
 curl "https://api.agentsfleet.net/v1/workspaces/<WORKSPACE_ID>/fleets" -H "Authorization: Bearer <API_KEY>"
@@ -56,7 +53,29 @@ curl "https://api.agentsfleet.net/v1/workspaces/<WORKSPACE_ID>/fleets" -H "Autho
 <varies>
 ```
 
-Read fleets from `items`. When `next_cursor` has a value, use it to fetch the next page.
+Read the fleet's `id` from `items`. If `next_cursor` has a value, pass it unchanged as `starting_after` to read the next page.
+
+### Send a job and read the reply
+
+<Frame>
+  <img src="/images/dispatch.webp" alt="" width="144" height="144" />
+</Frame>
+
+Use the same workspace and fleet identifiers for the message and the reply.
+
+1. Send `POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` with the bearer key and `Content-Type: application/json`. Sending needs `fleet:write`.
+2. Put the job in the JSON string `message`. Include a unique string as `operation_id` if you might retry.
+3. Save the `turn_id` from HTTP `202`. This means the API accepted the message. The reply comes later.
+4. Read `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` with `fleet:read`. Match the turn by its `turn_id` and read `response_text`.
+
+If `response_text` is null, check `status` and `failure_label`. To follow one turn directly, use `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}`.
+
+To retry a message, use the same sender, request body, and `operation_id`. Omitting `operation_id` sends a new message on each attempt.
+
+For a new fleet, send `POST /v1/workspaces/{workspace_id}/fleets` with the first `message` and a unique version 7 universally unique identifier (UUID) as `operation_id`.
+Save `fleet.id` and `accepted.turn_id`. Retrying the same create request returns the original fleet while it exists.
+
+A different request body with the same key returns [HTTP `409`](/api-reference/error-codes#UZ-FLEET-004). If someone deleted the fleet, the API returns [HTTP `410`](/api-reference/error-codes#UZ-FLEET-006). Use a new key only when you want to create a new fleet.
 
 ### Read an error
 
@@ -64,7 +83,7 @@ Errors use the HTTP problem details format. Each product error includes an `erro
 
 ### Identifiers and timestamps
 
-Identifiers use version 7 Universally Unique Identifiers (UUIDs).
+agentsfleet assigns UUIDs to its resources. Use the identifiers returned by the API.
 
 Timestamps are Request for Comments (RFC) 3339 strings in Coordinated Universal Time (UTC), such as `2026-10-17T18:06:49.123Z`. A whole second has no fraction, as in `2026-10-17T18:06:49Z`. Compare timestamps after parsing them, because text order is not time order.
 
@@ -75,7 +94,9 @@ Schedule expressions retain their declared timezone.
 
 ### Money amounts
 
-Money amounts are whole nanodollars, written as decimal strings. One United States (US) dollar is `"1000000000"`. Every field whose name contains `_nanos` uses this form, including balances, charges, event costs, and model rates.
+Balances, charges, turn costs, and model rates use whole nanodollars, written as decimal strings. One United States dollar is `"1000000000"`.
+
+A durable task's `running_nanos` measures elapsed time in nanoseconds. Its `model_nanos` measures model spending in nanodollars.
 
 Except for the balance below, a nanodollar string holds digits only, with no sign, no leading zero, and no decimal point.
 It matches `^(0|[1-9][0-9]*)$` and never exceeds `"9223372036854775807"`.
@@ -91,9 +112,22 @@ The request line and headers can use up to 16 KiB. The server refuses larger hea
 
 Clients may receive HTTP `431` or a closed connection. Reduce credentials, cookies, or forwarding headers before retrying.
 
-Rate limits apply per workspace. A limited request includes `Retry-After`; wait for that delay before retrying.
+An API instance at its concurrent request limit returns HTTP `429` with `UZ-API-001`. Wait for the delay in `Retry-After` before retrying.
 
 Streaming activity uses Server-Sent Events (SSE). A stream can return `UZ-API-002` when the service cannot accept another subscriber.
+
+### Query parameters for runner task reads
+
+Runner clients use their runner credential for these five `GET` operations under `/v1/runners/me/runs/{run_id}/durable_tasks`.
+Put the listed fields in the URL query string. The `fencing_token` comes from the runner's current assignment.
+
+| Path suffix | Required query fields | Optional query fields |
+|---|---|---|
+| `/inputs` | `fencing_token` | `starting_after`, `after_input_sequence`, `limit` |
+| `/effects` | `fencing_token`, `durable_task_id` | `ordinal_after`, `starting_after`, `limit` |
+| `/effects/{effect_id}` | `fencing_token` | None |
+| `/checkpoints/{checkpoint_id}/objects` | `fencing_token`, `pin_id` | `starting_after` |
+| `/checkpoints/{checkpoint_id}/pages/{page_id}` | `fencing_token`, `pin_id` | None needed |
 
 ## Related pages
 
