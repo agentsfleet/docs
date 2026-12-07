@@ -13,7 +13,7 @@
     "check-links": "bun run --bun markdown-link-check"
   },
   "devDependencies": {
-    "@agentsfleet/orly": "0.60.1",
+    "@agentsfleet/orly": "0.100.0",
     "markdown-link-check": "3.15.0",
     "mint": "4.2.1065"
   }
