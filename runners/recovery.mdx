@@ -103,9 +103,9 @@ The new attempt replaces the provisional reply; the final saved reply remains au
 By default, the daemon marks a disconnected runner offline 114 seconds after its last heartbeat. An active runner that misses this deadline enters quarantine.
 
 Quarantine stops new assignments and preserves the operator status.
-Thirty seconds of continuous valid, healthy heartbeats clears automatic quarantine.
+By default, 30 seconds of continuous valid, healthy heartbeats clears automatic quarantine. Runner detail responses return the deployment's configured threshold in `healthy_before_uncordon_seconds`.
 
-A gap of two heartbeat intervals or a degraded heartbeat restarts the 30-second wait.
+A gap of two heartbeat intervals or a degraded heartbeat restarts the uncordon wait.
 Clearing automatic quarantine preserves an operator's cordon, drain, or revocation.
 
 Use credentials with `runner:read` permission.
