@@ -186,7 +186,7 @@ In machine-readable output, treat the credential as live if `credential_revoke` 
 
 ### Terminal pet
 
-Run Orbit, a local paddle game, in an interactive terminal.
+Run Orbit, a local paddle game, in an interactive terminal. [Watch a round of Orbit (GIF)](/images/orbit-native.gif).
 
 ```bash
 agentsfleet pet
@@ -205,6 +205,8 @@ The paddle can return the ball at either edge. A missed ball falls past the padd
 Restarting keeps your best score for the current session. Press **S** to toggle the sound effects, which start off. Orbit uses the terminal bell if a sound file cannot play.
 
 Orbit opens on a clear screen and centers the largest court that fits. The court needs at least 38 columns and 13 rows. Press **Q** to return to your previous terminal view.
+
+In a terminal with Kitty graphics, Orbit draws the ball, paddle and stars in pixels. Other terminals use a character court. Set `AGENTSFLEET_REDUCED_MOTION=1` to turn off decorative motion while you play.
 
 Resizing the terminal ends the game. Run `agentsfleet pet` again to start over.
 
