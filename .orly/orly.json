@@ -1,7 +1,8 @@
 {
   "schema_version": 1,
-  "orly_version": "0.60.1",
-  "packs": [],
+  "packs": [
+    "workflow.memory"
+  ],
   "commands": {
     "conform": [
       [
@@ -39,7 +40,11 @@
       "workspaces/"
     ]
   },
+  "memory": {
+    "project": "docs"
+  },
   "managed": [
+    ".agents/agents/orly-standards-reviewer.md",
     ".agents/skills/orly-build/SKILL.md",
     ".agents/skills/orly-burst/SKILL.md",
     ".agents/skills/orly-ship/SKILL.md",
@@ -49,11 +54,13 @@
     ".claude/skills/orly-burst/SKILL.md",
     ".claude/skills/orly-ship/SKILL.md",
     ".claude/skills/orly-spec/SKILL.md",
+    ".opencode/agents/orly-standards-reviewer.md",
     ".opencode/skills/orly-build/SKILL.md",
     ".opencode/skills/orly-burst/SKILL.md",
     ".opencode/skills/orly-ship/SKILL.md",
     ".opencode/skills/orly-spec/SKILL.md",
     ".orly/AGENTS.md",
+    ".orly/docs/MEMORY.md",
     ".orly/standards/changelog.md",
     ".orly/standards/code.md",
     ".orly/standards/docs-pages.md",
@@ -66,7 +73,7 @@
     ".orly/standards/domains/logging.md",
     ".orly/standards/languages/mdx.md",
     ".orly/standards/languages/python.md",
-    ".orly/standards/languages/typescript.md",
+    ".orly/standards/memory.md",
     ".orly/standards/pr.md",
     ".orly/standards/spec-template.md",
     ".orly/standards/spec.md",

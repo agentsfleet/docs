@@ -19,17 +19,25 @@ Never weaken a rule, add a suppression, or baseline findings to get green. Never
 
 ## Deciding
 
-**Pre-task ambiguity** → `ASSUMPTIONS I'M MAKING: 1. … -> Correct me now or I'll proceed.` Push back with concrete alternatives on clear security, cost or maintainability risk. **Mid-task conflict** → stop, name the confusion, ask one precise question, wait.
+**Stop-Triggers (never self-classify as routine):** stop and ask the owner before touching schemas, migrations, auth, secrets, or CI/CD. Also stop for public CLI/HTTP wire shapes, new dependencies, paid runs, gate overrides, edits outside `Files Changed`, or 2+ viable architectures.
 
-**Asking the user to decide** → **AskUserQuestion, never prose:** the ask in one sentence · **☠️ my call** + why · what yes and no each do · ≤4 options. A question that times out is not a yes.
+**Decision Packet:** emit (1) the trigger, (2) grounded `file:line` or command facts on the target branch, and (3) one premise check or counterexample. Follow with 2–3 options (an ASCII picture when structural), **☠️ my call** + why, and doc updates.
 
-**Routine choices** → pick and proceed with a one-line why. If the answer is grep-able, grep.
+Use `AskUserQuestion` when available; a timed-out question is not a yes. Record rulings with `orly note` (and `--trigger` when a stop-trigger fired).
+
+**Routine reversible choices outside all triggers** → pick the smallest testable option, act, and report in one line. If the answer is grep-able, grep.
 
 ## Memory
 
 Auto-memory is **disabled**; never write `**/memory/*.md` or any `MEMORY.md`. gstack `/learn` is not used either.
 
-Durable knowledge: rules → standards; style → `SOUL.md` or `core/operating-model.md`; architecture → its page; in-flight state → the spec.
+**External Notion brain (`https://mcp.notion.com/mcp`):** before planning or editing, read `Core Rules`, the `Projects` brief for `memory.project`, and the latest `Sessions` row.
+Mid-turn, query `Playbooks` or `Decisions` on demand, log repeated corrections as `Candidate`, and write one `Sessions` row at close.
+
+If Notion Model Context Protocol (`MCP`) is unreachable, declare `unverified: Notion MCP unavailable`, keep the fallback defaults in `.orly/standards/memory.md`, and print the handoff in chat.
+See `.orly/standards/memory.md` and `.orly/docs/MEMORY.md`.
+
+Durable knowledge: rules → standards; architecture → its page; in-flight state → the spec.
 Never store lessons in generated instructions or managed consumer copies.
 
 ---
@@ -80,13 +88,13 @@ Commit, push and PR wait for an explicit ask. **Auto mode with a start instructi
 
 **Rules are standards.** Each standard declares its rules (Applies to · Checked by · Bad · Good · Why). Read the standards for the files you touch before editing; `orly-standards-reviewer` judges the diff against the same standards before the Pull Request (PR). The index at the end of this file lists them.
 
-**Skills hold the steps:** `orly-spec` (idea → reviewed spec), `orly-build` (open the stream, build Section by Section), `orly-ship` (review, close, `orly gate pr`, PR, babysit, land). Outside Claude Code, gstack skills carry a `gstack-` prefix (`/review` is `gstack-review` in Codex).
+**Skills hold the steps:** `orly-spec` (idea → spec), `orly-build` (build Sections), `orly-ship` (review, `orly gate pr`, PR, babysit, land), and `orly-burst` (paid lanes). Outside Claude Code, gstack skills carry a `gstack-` prefix (`/review` is `gstack-review` in Codex).
 
 **Show skill progress.** At each stage's start, name the skill, stage, state and current action in a few lines. At its end, report the evidenced outcome or blocker and the next action.
 
 Stage states are `not started`, `in progress`, `blocked` and `done`; specs use `DONE`. Checks retain their exact passed, failed, skipped or not-run outcomes. Never call unrun work done.
 
-**`orly doctor` proves the setup:** the installed rules match `.orly/orly.json`, and every agent runtime on the machine has gstack and the Elephant-Goldfish Model (EGM). A skill stops while it is red.
+**`orly doctor` proves the setup:** installed rules match `.orly/orly.json`, and `memory.project` is set when `workflow.memory` is active. Claude Code and Codex need gstack and the Elephant-Goldfish Model (EGM); Antigravity does not. A skill stops while it is red.
 
 **🚦 Gate-flag triage.** A gate fires → never silence it. **Mechanical** fix (format, lint autofix, split, dead code): apply it, say so in one line. **Judgment** (design call, weakened guarantee, security, possible false positive): stop and ask — 📟 flagged (symbol·file·line) · 🔦 fix scope · 📈 gain · 💥 if not fixed · ☠️ my call.
 
@@ -98,7 +106,9 @@ Stage states are `not started`, `in progress`, `blocked` and `done`; specs use `
 
 **Anchor invariant — `orly gate` proves the boundary.** No PR opens unless every `orly gate pr` criterion is green or carries a user-recorded `Orly-Override` trailer. `orly gate pr` is the command CHORE(close) runs; a push is never proof that tests ran.
 
-`work` runs the declared `conform` at commit. `verify` runs documentation checks and non-test `verify.*` commands at push. `pr` checks branch shape, the upstream revision, documentation and every declared `verify.*` command.
+`spec` validates spec structure and its review receipt. `work` checks configuration, active spec `Files Changed` scope, `triggers.decided`, and `conform` at commit. `verify` runs documentation checks and non-test `verify.*` commands at push.
+
+`pr` checks branch shape, clean tree, upstream revision, documentation, `coupled` paths, spec scope, triggers, review receipt, `tests.proven`, and every declared `verify.*` command. `orly rules` routes the diff or spec to its minimal rule set in one pass.
 
 Inspect prerequisites first and report unrun commands. Reuse requires explicit opt-in and current hermetic evidence.
 
@@ -124,7 +134,7 @@ Inspect prerequisites first and report unrun commands. Reuse requires explicit o
 | `.orly/standards/domains/logging.md` | Logging |
 | `.orly/standards/languages/mdx.md` | MDX |
 | `.orly/standards/languages/python.md` | Python |
-| `.orly/standards/languages/typescript.md` | TypeScript |
+| `.orly/standards/memory.md` | External Memory |
 | `.orly/standards/pr.md` | Pull requests |
 | `.orly/standards/spec.md` | Specs |
 | `.orly/standards/tests.md` | Tests |
