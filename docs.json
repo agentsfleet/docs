@@ -272,7 +272,17 @@
               "POST /v1/runners/me/runs/{run_id}/durable_tasks/decisions",
               "POST /v1/runners/me/runs/{run_id}/durable_tasks/effects",
               "POST /v1/runners/me/runs/{run_id}/durable_tasks/input-receipts",
-              "PUT /v1/runners/me/runs/{run_id}/durable_tasks/checkpoints/{checkpoint_id}/pages/{page_id}"
+              "PUT /v1/runners/me/runs/{run_id}/durable_tasks/checkpoints/{checkpoint_id}/pages/{page_id}",
+              "GET /v1/runners/me/runs/{run_id}/subagents",
+              "POST /v1/runners/me/runs/{run_id}/subagents",
+              "DELETE /v1/runners/me/runs/{run_id}/subagents",
+              "DELETE /v1/runners/me/runs/{run_id}/subagents/{child_id}",
+              "POST /v1/runners/me/runs/{run_id}/subagents/messages",
+              "POST /v1/runners/me/runs/{run_id}/subagent_roles",
+              "GET /v1/runners/me/runs/{run_id}/timers",
+              "POST /v1/runners/me/runs/{run_id}/timers",
+              "DELETE /v1/runners/me/runs/{run_id}/timers/{timer_id}",
+              "DELETE /v1/runners/me/runs/{run_id}/durable_tasks/checkpoints/{checkpoint_id}/pins/{pin_id}"
             ]
           },
           {
@@ -331,7 +341,8 @@
               "PATCH /v1/workspaces/{workspace_id}/fleets/{fleet_id}/memory-access",
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/durable_tasks",
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/durable_tasks/{durable_task_id}",
-              "PATCH /v1/workspaces/{workspace_id}/fleets/{fleet_id}/durable_tasks/{durable_task_id}"
+              "PATCH /v1/workspaces/{workspace_id}/fleets/{fleet_id}/durable_tasks/{durable_task_id}",
+              "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/subagents"
             ]
           },
           {
@@ -355,9 +366,7 @@
               "POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/schedules",
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/schedules/{schedule_id}",
               "PATCH /v1/workspaces/{workspace_id}/fleets/{fleet_id}/schedules/{schedule_id}",
-              "DELETE /v1/workspaces/{workspace_id}/fleets/{fleet_id}/schedules/{schedule_id}",
-              "POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/schedules/{schedule_id}/sync",
-              "POST /v1/ingress/qstash/schedules"
+              "DELETE /v1/workspaces/{workspace_id}/fleets/{fleet_id}/schedules/{schedule_id}"
             ]
           },
           {

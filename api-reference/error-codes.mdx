@@ -215,7 +215,7 @@ Use the current response or event details when diagnosing a new failure.
 | <span id="UZ-DT-002"></span>`UZ-DT-002` | 409 | Durable task state changed | Read the current task state. A finished task cannot restart. |
 | <span id="UZ-DT-003"></span>`UZ-DT-003` | 409 | Durable task replay conflicts | Retry with the same request content and operation identity. |
 | <span id="UZ-DT-004"></span>`UZ-DT-004` | 409 | Durable task target is unavailable | Choose a target covered by the task goal and approved repository access. |
-| <span id="UZ-DT-005"></span>`UZ-DT-005` | 429 | Durable task limit reached | The task or fleet reached a work limit. Its saved progress remains available. |
+| <span id="UZ-DT-005"></span>`UZ-DT-005` | 429 | Durable task limit reached | The task reached a checkpoint storage or counter limit. Its saved progress remains available. |
 | <span id="UZ-DT-006"></span>`UZ-DT-006` | 503 | Decision unavailable | Check the decision model, account balance, and provider key. The request is saved. |
 | <span id="UZ-DT-007"></span>`UZ-DT-007` | 409 | Input needs clarification | Ask the person to explain what they want before changing the task. |
 | <span id="UZ-DT-008"></span>`UZ-DT-008` | 409 | Checkpoint is incompatible | Keep the earlier checkpoint. Restore a complete checkpoint that matches the setup. |
