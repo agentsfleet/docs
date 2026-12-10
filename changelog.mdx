@@ -14,9 +14,14 @@ description: "Product changes and upgrade notes."
 
   - **Recovery** — A task recovers as often as its balance funds. [Read about recovery](/runners/recovery#retry-limits).
 
+  ## Upgrading
+
+  - **Server, CLI and runners together** — Upgrade the CLI and every runner with the server. An older CLI cannot read a task's `usage`, and an older runner cannot read a durable task's context.
+  - **API callers** — Stop reading `limits`, `expires_at` and the `exhausted` status from a durable task. Read `usage.running_nanos` as a decimal string, as you read `usage.model_nanos`.
+
   ## API reference
 
-  - **Durable tasks** — The `limits` object, the task's `expires_at` and the `exhausted` status are gone. `usage` still reports runs, publications, decision calls, running time and model spend.
+  - **Durable tasks** — The `limits` object, the task's `expires_at` and the `exhausted` status are gone. `usage` still reports runs, publications, decision calls, running time and model spend. `usage.running_nanos` is now a decimal string, since an uncapped task can pass the largest integer JavaScript holds exactly.
 </Update>
 
 <Update label="Dec 09, 2026" tags={["What's new", "API reference"]}>
