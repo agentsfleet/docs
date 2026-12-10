@@ -7,6 +7,19 @@ description: "Product changes and upgrade notes."
   [Get in touch with the team](https://accounts.agentsfleet.net/waitlist)
 </Tip>
 
+<Update label="Dec 09, 2026" tags={["What's new", "API reference"]}>
+  ## Larger starter credit and new models
+
+  New accounts receive $25 in starter credit. [Read about budgets](/billing/budgets).
+
+  - **Platform default** — New fleets run on BlazeInfer's Qwen4 35B A3B.
+  - **Model library** — Muse Ember runs through OpenRouter. Muse Ember 1.1 runs on your own Meta key, free until December 15. [Use your own model provider](/fleets/model-providers).
+
+  ## API reference
+
+  - **Durable tasks** — A task no longer carries a model-spend allowance, so `limits.model_nanos` is gone. Your account balance bounds paid model spend, and `usage.model_nanos` still reports it.
+</Update>
+
 <Update label="Dec 05, 2026" tags={["Bug fixes", "CLI"]}>
   ## Read access and activity in fleet chat
 
