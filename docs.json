@@ -319,7 +319,13 @@
               "GET /v1/workspaces/{workspace_id}/connectors/{provider}",
               "DELETE /v1/workspaces/{workspace_id}/connectors/{provider}",
               "POST /v1/connectors/{provider}/callback",
-              "POST /v1/connectors/{provider}/events"
+              "POST /v1/connectors/{provider}/events",
+              "GET /v1/workspaces/{workspace_id}/mcp-servers",
+              "POST /v1/workspaces/{workspace_id}/mcp-servers",
+              "GET /v1/workspaces/{workspace_id}/mcp-servers/{server_id}",
+              "PATCH /v1/workspaces/{workspace_id}/mcp-servers/{server_id}",
+              "DELETE /v1/workspaces/{workspace_id}/mcp-servers/{server_id}",
+              "POST /v1/workspaces/{workspace_id}/mcp-servers/{server_id}/probe"
             ]
           },
           {
