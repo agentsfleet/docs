@@ -221,6 +221,7 @@ Use the current response or event details when diagnosing a new failure.
 | <span id="UZ-DT-008"></span>`UZ-DT-008` | 409 | Checkpoint is incompatible | Keep the earlier checkpoint. Restore a complete checkpoint that matches the setup. |
 | <span id="UZ-DT-009"></span>`UZ-DT-009` | 503 | Checkpoint storage unavailable | Retry the authorized transfer before its original deadline. Keep the last complete save. |
 | <span id="UZ-DT-010"></span>`UZ-DT-010` | 409 | Publication needs reconciliation | Check the saved publication record before trying the same change again. |
+| <span id="UZ-DT-011"></span>`UZ-DT-011` | 409 | Repository base pending | Another task is still saving this commit's repository base. Send the same plan again. It shares the base once it is saved. |
 | <span id="UZ-DT-013"></span>`UZ-DT-013` | 412 | Durable task version changed | Read the task again and retry with its current `ETag` and generation. |
 
 ### Schedules
