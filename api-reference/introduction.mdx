@@ -30,7 +30,7 @@ To check a key, call `GET /v1/users/me`. It returns your identity, account, cred
 For interactive use, `agentsfleet login` signs in through your browser and saves a short-lived identity token with a rotating refresh token.
 Before an authenticated command runs, the client refreshes tokens with 60 seconds or less left and saves the rotated tokens locally.
 
-`agentsfleet logout` revokes this computer's refresh token at the identity provider and clears the local copy. If revocation fails, [follow the sign-out recovery steps](/cli/agentsfleet#account-and-diagnosis).
+`agentsfleet logout` revokes this computer's refresh token at the identity provider and clears the local copy. If revocation fails, [check the sign-out notes](/cli/agentsfleet#account-and-diagnosis).
 
 Browser session tokens use the identity provider’s published signing keys. Keys refresh after six hours. If the provider is unavailable, previously confirmed keys remain usable for at most fifteen more minutes.
 
