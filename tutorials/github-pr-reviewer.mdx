@@ -9,7 +9,7 @@ executable: false
 
 ## What you will build
 
-Create a fleet that reviews each pull request (PR) in one GitHub repository. It needs read access and posts its findings in the fleet's chat.
+Create a fleet that reviews each pull request (PR) in one GitHub repository. Give it read access to that repository. You can read the findings in the fleet’s chat.
 
 ## Before you begin
 
@@ -37,7 +37,7 @@ Use **Connected apps** to connect GitHub to that workspace. Give the App access 
 
 ## Verify it works
 
-Use the identifier from the create response to find the fleet's turns.
+Replace `<FLEET_ID>` with the fleet identifier (ID) from step 1. Look for a turn from GitHub after you opened the pull request.
 
 ```bash
 agentsfleet fleet turns <FLEET_ID> --actor github-app
@@ -47,13 +47,15 @@ agentsfleet fleet turns <FLEET_ID> --actor github-app
 <varies>
 ```
 
-Look for a new turn from `github-app` after opening the PR. In chat, check that its review refers to your PR.
+Open the chat and check that the review names the right pull request and describes your changes.
 
 If no turn appears, check the repository and event in **Wakes on**. If a turn starts but cannot read the changes, check **Can access** for the repository grant.
 
 ## What you learned
 
-You subscribed a fleet to PR events and checked its review in chat. To stop future reviews, remove the GitHub trigger under **Wakes on**. Revoke its grant under **Can access** when the fleet no longer needs the repository.
+You connected a fleet to GitHub and checked its first review.
+
+To stop future reviews, remove the trigger under **Wakes on**. Revoke the grant under **Can access** when the fleet no longer needs the repository.
 
 ## Related pages
 

@@ -17,12 +17,12 @@ A tool gives a fleet one action it can take. The tools available on a run depend
 | Browser | `browser_open`, `browser`, `screenshot` |
 | Memory | `memory_store`, `memory_recall`, `memory_list`, `memory_forget` |
 | Access and questions | `request_access`, `ask_user` |
-| Triggers and schedules | `trigger_add`, `trigger_list`, `trigger_remove`, `schedule`, `cron_add`, `cron_list`, `cron_remove`, `cron_update`, `cron_run`, `cron_runs` |
-| Work and messages | `task_start`, `task_input`, `update_plan`, `message`, `fleet_activity`, `fleet_steer` |
-| Delegation | `spawn_agent`, `wait_agent`, `send_input`, `followup_task`, `list_agents`, `interrupt_agent`, `close_agent` |
-| Files and local work | `file_read`, `file_write`, `file_edit`, `apply_patch`, `shell`, `exec_command`, `write_stdin`, `git`, `image` |
+| Triggers and schedules | `trigger_add`, `trigger_list`, `trigger_remove`, `schedule` |
+| Work and messages | `task_start`, `task_input`, `task_control`, `update_plan`, `message`, `fleet_activity`, `fleet_steer` |
+| Delegation | `define_subagent`, `invoke_subagent`, `send_message`, `manage_subagents` |
+| Files and local work | `file_read`, `file_write`, `file_edit`, `apply_patch`, `run_command`, `manage_process`, `git`, `image` |
 
-`exec_command` starts a process the fleet can drive across calls. `write_stdin` sends input to that process. `apply_patch` changes files in the sandbox workspace.
+Your fleet can ask another fleet in the workspace for help with `fleet_steer`. That fleet works under its own permissions and can use `fleet_steer` to reply. Your fleet can also check progress with `fleet_activity`.
 
 ## Why it exists
 
@@ -40,9 +40,11 @@ The runner operator's policy controls what sandbox processes can reach. The flee
 
 ### Command endings
 
-`shell` and `git` accept `timeout_ms`. The default is ten seconds. A confirmed process timeout returns `timed_out`.
+By default, `run_command` waits five seconds for a command to finish. If the command takes longer, it continues in the background and the tool returns a process identifier. The fleet can use `manage_process` to check progress, send input or stop the process.
 
-If the runner loses the command's ending, the tool reports `interrupted` and returns the output it received. Check what the command changed before asking the fleet to repeat it.
+The `git` tool accepts a timeout in milliseconds through `timeout_ms`. The default is 10 seconds. The tool reports `timed_out` when the runner confirms the command timed out.
+
+If the runner can’t confirm how the command ended, the tool reports `interrupted` and returns the output it received. Check what changed before asking the fleet to repeat the command.
 
 ### HTTP egress settings
 
@@ -81,24 +83,20 @@ Open **Sources** in the fleet summary to revisit a page the fleet reached. If th
 
 ### Schedule tools
 
-Ask your fleet to schedule a follow-up or a recurring run. You can inspect the schedule on the fleet's page.
+After you deploy, you can ask your fleet to monitor a service it can reach.
 
-| Tool | What it does |
-|---|---|
-| `cron_add` | Creates a recurring schedule from a five-field cron expression, a message, and an optional zone. The zone defaults to Coordinated Universal Time (UTC). |
-| `schedule` | Creates one follow-up at a moment within the next year. The moment rounds up to the next whole minute, which must be at least a minute away. The schedule runs once and is then removed; running it with `cron_run` counts as that one run. |
-| `cron_list` | Lists every schedule of the fleet. |
-| `cron_update` | Changes, pauses, or resumes a schedule the fleet created. |
-| `cron_remove` | Deletes a schedule the fleet created. |
-| `cron_run` | Runs a schedule now. The new run waits behind the current one. A run that a schedule started cannot run a schedule now. |
-| `cron_runs` | Lists a schedule's runs, newest first. A `schedule` follow-up's run stays listed after the follow-up is removed. |
+> Check the export service every five minutes. Report any timeouts and stop after six checks.
 
-A schedule the fleet creates appears beside your own on the fleet's schedules list, with source `fleet`. You can change or delete it there like any other schedule.
+To set a timer, the fleet calls `schedule` with a message in `prompt` and one timing option. Before saving the message, agentsfleet replaces values from the fleet’s secrets with `«secret:NAME»`.
 
-Schedule changes, registration results and fire messages also appear in [fleet chat](/fleets/running#read-schedule-activity).
-Once a fired run starts, choose **Run details** beside its activity to inspect its recorded result.
+| Option | What it does | Default |
+|---|---|---|
+| `duration_seconds` | Runs once after a delay of 1 to 31,536,000 seconds. | No default delay. The fleet pauses its work until the timer fires or a message cancels it. |
+| `cron_expression` | Repeats on a five-field cron schedule. Use `max_iterations` to stop after a set number of checks. | No default expression. The time zone defaults to Coordinated Universal Time (UTC). |
 
-`agentsfleet` replaces any value from the fleet's secrets with `«secret:NAME»` in a schedule's message before it saves the schedule. A `schedule` follow-up is removed without running if the fleet is inactive when it is due. The same happens if `agentsfleet` could not register it before its moment.
+Ask the fleet to list active timers or cancel one by identifier. The `list` action returns up to 100 timers. The `cancel` action takes a `timer_id`.
+
+For schedules you manage in the dashboard, see [schedule activity in chat](/fleets/running#read-schedule-activity).
 
 ### Message tool
 
@@ -110,20 +108,16 @@ Apart from those replaced secrets, the line appears as plain text, as the fleet 
 
 ### Child agents
 
-A child agent handles part of a task in the same run. Children share the run's sandbox and memory. They can use only tools their parent holds.
+A fleet can ask a child agent to handle part of a task. For example, one agent can prepare a patch while another investigates the failing test. A child can only use permissions its parent has.
 
 | Tool | What it does |
 |---|---|
-| `spawn_agent` | Starts a child and returns its `agent_id`. The parent can give it fewer tools. |
-| `send_input` | Queues a message. A running child reads it on its next step. An idle child reads it with its next task. |
-| `followup_task` | Gives the child another task. An idle child starts work again with its history. |
-| `wait_agent` | Returns the child's status and, when available, its answer. The default wait is 30 seconds. Use `timeout_ms: 0` to check immediately. |
-| `list_agents` | Lists the run's children and their statuses. |
-| `interrupt_agent` | Stops the child's current turn. The child can take another task. |
-| `close_agent` | Closes the child and its descendants and frees their places. A closed child cannot take another task. |
+| `define_subagent` | Defines a reusable role. Built-in roles include `research`, `coder` and `verifier`. |
+| `invoke_subagent` | Starts a child and returns its `conversation_id` immediately. The child reports back when it finishes or gets stuck. |
+| `send_message` | Sends a message to another agent in the same conversation tree using its `conversation_id`. |
+| `manage_subagents` | Lists child agents or stops selected agents and their descendants. |
 
-By default, a new child receives its parent's conversation history. Set `fork_turns` to `"none"` to send only the task.
-To include the last two turns, use the string `"2"`.
+For read-only work, set `workspace` to `inherit`. Choose `share` for edits the child returns as a diff, or `branch` for work on an independent branch.
 
 ## Limits
 
@@ -142,17 +136,19 @@ Temporary download paths and signatures stay private under the tool's known-targ
 
 Truncation and replaced non-UTF-8 bytes appear before the response body. If your task requires complete text, instruct the fleet to stop when it sees either notice or an unusable content type. For a Continuous Integration (CI) investigation, require the exact run attempt, job metadata and usable log text before diagnosing the failure.
 
-A run can have six children open at once, including idle children. Close a child before starting another when all six places are in use.
+A conversation can have up to eight open child agents, including idle agents. At the limit, use `manage_subagents` to list the agents and stop any you no longer need.
 
-Children can start children one level deeper. At that second level, child-agent tools are unavailable. When the parent run ends, remaining child work stops.
+A child with permission to delegate can start another agent. Agents at that second level can’t delegate further.
 
 To revoke a credential, remove it from **Can access**. Later runs and token requests use the updated access.
 
-A fleet can hold 32 schedules in total, including up to 16 it creates itself.
-A 17th fleet-created schedule fails with [`UZ-SCHED-009`](/api-reference/error-codes#UZ-SCHED-009).
-Changing or deleting a schedule a person created fails with [`UZ-SCHED-010`](/api-reference/error-codes#UZ-SCHED-010).
+By default, a fleet can have up to 64 schedules. It can create up to 16 of those itself.
 
-`cron_run` fails with [`UZ-SCHED-011`](/api-reference/error-codes#UZ-SCHED-011) for a paused schedule, a schedule being removed, or a run that a schedule started. It fails with [`UZ-AGT-012`](/api-reference/error-codes#UZ-AGT-012) while the fleet is not active.
+Exceeding the total returns [`UZ-SCHED-003`](/api-reference/error-codes#UZ-SCHED-003). Exceeding the fleet’s own limit returns [`UZ-SCHED-009`](/api-reference/error-codes#UZ-SCHED-009).
+
+If a fleet tries to change or delete a schedule you created, it receives [`UZ-SCHED-010`](/api-reference/error-codes#UZ-SCHED-010).
+
+A request to run a schedule now fails with [`UZ-SCHED-011`](/api-reference/error-codes#UZ-SCHED-011) if the schedule is paused or pending removal. The same error applies if a scheduled run makes the request. An inactive fleet returns [`UZ-AGT-012`](/api-reference/error-codes#UZ-AGT-012).
 
 If the run has no original Slack thread, `message` returns [`UZ-RUN-019`](/api-reference/error-codes#UZ-RUN-019). This includes runs started by a schedule.
 

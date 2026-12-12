@@ -1,6 +1,6 @@
 ---
 title: API introduction
-description: Connect to a workspace, send a fleet a job, and read its reply.
+description: Send a message to a fleet and read its reply.
 type: explanation
 audience: user
 verified: 2026-12-03
@@ -9,23 +9,23 @@ executable: false
 
 ## What it is
 
-The `agentsfleet` API lets your software create, inspect, and control fleets. Send requests to `https://api.agentsfleet.net`.
-
-The OpenAPI file lists the available routes, inputs, responses, and status codes.
+Use the API to send work to a fleet and read its reply. Send requests to `https://api.agentsfleet.net`.
 
 ## Why it exists
 
-A script or another agent can hand work to a fleet that already has the right instructions and tools. Your software can come back for the reply.
+A script can reuse a fleet's instructions and tools. For example, it can ask the fleet to summarize deployment notes and fetch the answer later.
 
 ## How it behaves
 
 ### Authenticate
 
-For a script or another agent, open **Account menu → Security → Create API key** in the dashboard.
-Save the full `agt_t` key when it appears. Later, the list shows only a four-character suffix when one is available.
+In the dashboard, open **Account menu → Security → Create API key**.
+Save the full key starting with `agt_t` now because it appears only once.
+The key list shows the last four characters when available.
 
-Send the key as `Authorization: Bearer <API_KEY>`. An account key uses the permissions of the person who created it.
-`GET /v1/users/me` returns the caller's identity, account, credential type, and scopes.
+Send the key as `Authorization: Bearer <API_KEY>`. The key uses the permissions of the person who created it.
+
+To check a key, call `GET /v1/users/me`. It returns your identity, account, credential type, and scopes.
 
 For interactive use, `agentsfleet login` saves a personal command-line credential starting with `afc_`. Signing in to the same server with the same account and machine name replaces the old credential.
 
@@ -39,10 +39,9 @@ Incoming webhooks use the sender's signature. To set up a connected app, use the
 
 ### List fleets
 
-Use the workspace identifier your account owner gives you for `<WORKSPACE_ID>`.
-With `workspace:admin`, call `GET /v1/tenants/me/workspaces` and copy the workspace's `id` from `items`.
+Ask the account owner for the workspace identifier (ID). If you have `workspace:admin`, call `GET /v1/tenants/me/workspaces` and find its `id` in `items`.
 
-Replace `<API_KEY>` with the key you saved. Its owner needs access to the workspace and the `fleet:read` scope.
+Replace `<WORKSPACE_ID>` with that ID and `<API_KEY>` with the key you saved. The key needs `fleet:read` and access to the workspace.
 
 ```bash
 curl "https://api.agentsfleet.net/v1/workspaces/<WORKSPACE_ID>/fleets" -H "Authorization: Bearer <API_KEY>"
@@ -52,37 +51,44 @@ curl "https://api.agentsfleet.net/v1/workspaces/<WORKSPACE_ID>/fleets" -H "Autho
 <varies>
 ```
 
-Read the fleet's `id` from `items`. If `next_cursor` has a value, pass it unchanged as `starting_after` to read the next page.
+Find your fleet's `id` in `items`. If `next_cursor` has a value, pass it unchanged as `starting_after` to read the next page.
 
 ### Send a job and read the reply
 
-Use the same workspace and fleet identifiers for the message and the reply.
+1. Send `POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` with your bearer key and `Content-Type: application/json`. Your credential needs `fleet:write`.
+2. Put your instructions in the JSON string `message`. Include a unique `operation_id` if you might retry.
+3. Save the `turn_id` from HTTP `202`. This status means the API accepted your message. The reply comes later.
+4. Call `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}` with `fleet:read`. Use the same workspace and fleet IDs. Read `response_text` for the answer.
 
-1. Send `POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` with the bearer key and `Content-Type: application/json`. Sending needs `fleet:write`.
-2. Put the job in the JSON string `message`. Include a unique string as `operation_id` if you might retry.
-3. Save the `turn_id` from HTTP `202`. This means the API accepted the message. The reply comes later.
-4. Read `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` with `fleet:read`. Match the turn by its `turn_id` and read `response_text`.
+If `response_text` is `null`, check `status` for progress and `failure_label` for any failure.
 
-If `response_text` is null, check `status` and `failure_label`. To follow one turn directly, use `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}`.
+To see the conversation history, call `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` with `fleet:read`. Find a particular message using its `turn_id`.
 
-To retry a message, use the same sender, request body, and `operation_id`. Omitting `operation_id` sends a new message on each attempt.
+For message requests, `operation_id` is a string of 1 to 2,647 bytes and cannot contain a null character. Each send without it creates a new message.
+To retry a message, use the same sender and send the same body with the same `operation_id`.
 
-For a new fleet, send `POST /v1/workspaces/{workspace_id}/fleets` with the first `message` and a unique version 7 universally unique identifier (UUID) as `operation_id`.
-Save `fleet.id` and `accepted.turn_id`. Retrying the same create request returns the original fleet while it exists.
+### Create a fleet with its first message
 
-A different request body with the same key returns [HTTP `409`](/api-reference/error-codes#UZ-FLEET-004). If someone deleted the fleet, the API returns [HTTP `410`](/api-reference/error-codes#UZ-FLEET-006). Use a new key only when you want to create a new fleet.
+Call `POST /v1/workspaces/{workspace_id}/fleets` with `fleet:write`. Send `message` and a unique version 7 universally unique identifier (UUID) as `operation_id`.
+
+Save `fleet.id` and `accepted.turn_id` to read the reply. Retry the same create request to get the original fleet while it exists.
+
+If you change the request body and reuse the same key, the API returns [HTTP `409`](/api-reference/error-codes#UZ-FLEET-004).
+If someone deleted that fleet, the API returns [HTTP `410`](/api-reference/error-codes#UZ-FLEET-006). Use a new key only when you want to create a new fleet.
 
 ### Read an error
 
-Errors use the HTTP problem details format. Each product error includes an `error_code`, a `request_id`, and a documentation URL.
+Most API failures use the HTTP Problem Details format. Read `error_code` to choose a recovery step, and follow `docs_uri` for help. Include `request_id` when contacting support.
 
 ### Identifiers and timestamps
 
 agentsfleet assigns UUIDs to its resources. Use the identifiers returned by the API.
 
-Timestamps are Request for Comments (RFC) 3339 strings in Coordinated Universal Time (UTC), such as `2026-10-17T18:06:49.123Z`. A whole second has no fraction, as in `2026-10-17T18:06:49Z`. Compare timestamps after parsing them, because text order is not time order.
+The API returns Request for Comments (RFC) 3339 timestamps in Coordinated Universal Time (UTC).
+For example, a timestamp can be `2026-10-17T18:06:49.123Z` or `2026-10-17T18:06:49Z` for a whole second.
+Parse timestamps before sorting so values with and without fractional seconds sort correctly.
 
-A timestamp you send may use any RFC 3339 offset. It may carry at most millisecond precision; a finer value is refused.
+A timestamp you send may use any RFC 3339 offset and at most millisecond precision. The API rejects finer values.
 
 The dashboard displays timestamps in your browser's timezone.
 Schedule expressions retain their declared timezone.

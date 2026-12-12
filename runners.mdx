@@ -19,31 +19,35 @@ The runner uses [`guffbolt`](https://github.com/agentsfleet/agentsfleet/tree/mai
 
 ## Why it exists
 
-Hosted fleets use the platform's runners. Register your own host when you need to supply capacity or set a policy for your own fleet workloads.
+Hosted fleets use the platform's runners. Register your own host to add capacity or set a policy for your fleets.
 
 ## How it behaves
 
 ### Enrolling a host
 
-Use an operator credential with `runner:register`. Choose the host identifier and prepare its assigned policy JSON file. The command writes the token to a new private file.
+Choose who owns the runner before you register the host. Use `agentsfleet whoami` to check your scopes.
+
+- For a platform runner, use the command below with the `runner:register` scope.
+- For an account runner, use `agentsfleet runners register` with the same options and the `runner:tenant` scope. This runner handles only your account's work and requires your own model key.
+
+Choose a name for the machine as `<HOST_ID>`. Save the [example policy](#the-policy-you-assign) as a JSON file and adjust it for your host. Use the file's path as `<POLICY_FILE>`.
+
+For `<TOKEN_FILE>`, choose a new file in a private directory. The client writes the token there when you register the runner or rotate its token.
 
 ```bash
 agentsfleet platform runners register --host-id <HOST_ID> --policy <POLICY_FILE> --token-out <TOKEN_FILE>
 ```
 
 ```text
+Runner registered
 <varies>
 ```
 
-`<HOST_ID>` names the machine. `<POLICY_FILE>` is the local policy file.
-
-For `<TOKEN_FILE>`, choose a new file in a private directory. The client saves the token when you register the runner or rotate its token.
-
-[Install the runner](/runners/install) on that host. For an account-owned runner, use `agentsfleet runners register` with the same options and the `runner:tenant` scope. It runs only that account's work using its own model key.
+[Install the runner](/runners/install) on the registered host.
 
 ### The runner connection
 
-The runner opens one authenticated connection to its private listener. It prefers HTTP/3 and can use HTTP/2 if the first connection fails in an eligible way.
+The runner opens one authenticated connection to the private listener. It prefers HTTP/3. It can try HTTP/2 if HTTP/3 is unavailable, times out, disconnects, or encounters a network error.
 
 | Required setting | What it supplies |
 |---|---|
@@ -53,7 +57,9 @@ The runner opens one authenticated connection to its private listener. It prefer
 
 Your operator supplies the route to the listener. Allow its port over User Datagram Protocol (UDP) and Transmission Control Protocol (TCP). The default port is 4443.
 
-Both transports use Transport Layer Security (TLS) 1.3 with `X25519MLKEM768` key exchange. The certificate must match the listener's hostname. For a private issuer, set `AGENTSFLEET_RUNNER_STREAM_TLS_CA_CERT_FILE` to its public certificate bundle.
+Both transports require Transport Layer Security (TLS) 1.3 with `X25519MLKEM768` key exchange. A TLS error stops the connection attempt.
+
+Check that the certificate matches the listener's hostname. For a private issuer, set `AGENTSFLEET_RUNNER_STREAM_TLS_CA_CERT_FILE` to the path of its public certificate bundle.
 
 ### Results during an outage
 
@@ -67,7 +73,7 @@ The runner rejects credential headers and authentication in the collector URL. C
 
 ### The policy you assign
 
-This example sets one worker on a Linux host. It blocks sandbox egress and disables durable work. Save it as a starting point for the file you pass to `--policy`.
+This example assigns one worker to the host. It blocks outbound connections from the sandbox and disables durable tasks.
 
 ```json
 {
@@ -79,11 +85,11 @@ This example sets one worker on a Linux host. It blocks sandbox egress and disab
 }
 ```
 
-Set the sandbox tier, network policy, worker count, and durable task setting in the assigned policy. `firecracker` is the only sandbox tier. Use `agentsfleet platform runners update <RUNNER_ID> --policy <POLICY_FILE>` to replace it.
+`firecracker` is the only sandbox tier. To replace a platform runner's policy, use `agentsfleet platform runners update <RUNNER_ID> --policy <POLICY_FILE>`. The runner receives the new policy on its next heartbeat.
 
 The policy has no `extra_binds` setting. `agentsfleet platform runners register` and `update` refuse a policy file that names it.
 
-Each heartbeat reports the engine the host runs and what its kernel offers. A runner that has never reported reads `no capability report`, and the daemon marks it degraded and withholds new work. A policy update reaches the host on its next heartbeat.
+Each heartbeat reports the host's engine and kernel capabilities. Until the first report, the daemon marks the runner as degraded and withholds new work. The reason reads `no capability report`.
 
 Change labels with `agentsfleet platform runners update <RUNNER_ID> --labels <LABELS>`. Labels help choose a runner for a fleet. They grant no permissions.
 
@@ -99,10 +105,6 @@ The `git` tool can read and change its local checkout. Remote commands such as `
 
 Get `<RUNNER_ID>` from `agentsfleet platform runners list`. Inspect its state before changing or stopping it.
 
-Both commands show the runner's engine, `firecracker` once it reports one and `unknown` before. They also show the host's processors, memory and free disk, as its last heartbeat reported them. Use them to choose the worker count.
-
-`show` also prints the isolation tier from the runner's policy, and a `Health` line. `Health` reads `Ready`, or `Degraded` followed by the reason.
-
 ```bash
 agentsfleet platform runners show <RUNNER_ID>
 ```
@@ -111,23 +113,31 @@ agentsfleet platform runners show <RUNNER_ID>
 <varies>
 ```
 
+Both `list` and `show` display `unknown` until the runner reports its engine, then `firecracker`. Use the processor count, memory, and free disk from the last heartbeat to choose the worker count.
+
+`show` also displays the isolation tier and **Health**. A healthy runner shows `Ready`. A degraded runner shows `Degraded` followed by the reason.
+
 | Administrative state | Meaning |
 |---|---|
-| `active` | The runner can take work. |
+| `active` | The operator allows work. Check **Connection**, **Health**, and **Auto cordon** to see whether the runner can take it. |
 | `cordoned` | Operator action stopped work and runner requests. |
 | `draining` | The operator requested a drain. |
 | `drained` | The runner has finished draining. |
 | `revoked` | The runner token is blocked. |
 
-Liveness shows what the host is doing. `registered` has yet to send a heartbeat. `online`, `busy`, and `offline` mean connected and idle, running work, or missing heartbeats.
+**Connection** shows `registered` until the first heartbeat. A connected host shows `online` when idle and `busy` while running work. Missing heartbeats can leave an `active` runner `offline` and [in quarantine](/runners/recovery#reading-quarantine-status).
 
 ### When a runner stops taking work
 
-Use `agentsfleet platform runners cordon`, `drain`, or `revoke` with the runner identifier. Let the runner report active work before imposing a cordon or drain. Those actions can block renewals and completion reports.
+Before planned maintenance, check **Active runs** with `agentsfleet platform runners show <RUNNER_ID>`. Let the runner report completed work first. A cordon or drain can block renewals and completion reports.
+
+Use `agentsfleet platform runners cordon <RUNNER_ID>` or `agentsfleet platform runners drain <RUNNER_ID>` to stop new work.
 
 Use `agentsfleet platform runners uncordon <RUNNER_ID>` to lift an operator cordon. Use `undrain <RUNNER_ID>` under the same command group to lift a drain.
 
-If the service stopped with exit code 77, restart it on the host after lifting the restriction. A revoked runner requires new enrollment.
+If the service stopped with exit code 77, restart it on the host after lifting the restriction.
+
+Revocation permanently blocks the token. Use `agentsfleet platform runners revoke <RUNNER_ID>` only when you intend to [retire the runner](/runners/install#retire-a-runner). To use the host again, enroll it with a new token.
 
 If the host disappears, recovery depends on the lease, saved checkpoint, and available replacement. See [Recovery after a runner fails](/runners/recovery).
 

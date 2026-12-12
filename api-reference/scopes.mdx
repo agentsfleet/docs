@@ -9,10 +9,11 @@ executable: false
 
 ## Synopsis
 
-Scopes name the actions your credential can take. An account API key uses its creator's permissions.
-Read `scopes` from `GET /v1/users/me` to check your current permissions.
+Scopes name the actions your credential can take. For example, `fleet:write` includes `fleet:read`, so you can send messages and read replies.
 
-A scope applies only where you have account or workspace access. The table shows which scopes include others.
+Call `GET /v1/users/me` and read `scopes` to see your permissions. This request needs a valid credential and requires no scope.
+
+An account API key uses the permissions of the person who created it. You also need access to the workspace you call.
 
 ## Example with output
 
@@ -28,7 +29,7 @@ curl -s 'https://api.agentsfleet.net/v1/workspaces/<WORKSPACE_ID>/fleets' -H 'Au
 <varies>
 ```
 
-A key with `fleet:read` returns the list in `items`. Without that scope, the API returns HTTP `403`. The `detail` field names the required scope.
+With workspace access and `fleet:read`, the request returns the fleet list in `items`. If the key lacks the scope, the API returns HTTP `403`. Read `detail` for the required scope.
 
 ```text
 {"title":"Insufficient scope","error_code":"UZ-AUTH-022","detail":"Requires scope fleet:read"}
@@ -38,23 +39,23 @@ A key with `fleet:read` returns the list in `items`. Without that scope, the API
 
 ### Account and workspace scopes
 
-| Scope | Effect | Included by |
+| Scope | Effect | Also granted by |
 |---|---|---|
 | `fleet:read` | Reads fleets, turns, memory, and triggers. | `fleet:write`, `fleet:admin` |
 | `fleet:write` | Creates and updates fleets, sends messages, and removes fleet triggers. | `fleet:admin` |
 | `fleet:admin` | Deletes fleets. | None |
 | `schedule:read` | Reads a fleet's hosted schedules. | `schedule:write` |
 | `schedule:write` | Creates, changes, deletes, or syncs a hosted schedule. | None |
-| `secret:read` | Lists secret names and metadata. | `secret:write` |
-| `secret:write` | Creates, rotates, and deletes secrets. Deleting a secret named for a connector also needs `connector:write`. | None |
-| `apikey:read` | Lists tenant API keys. | `apikey:write`, `apikey:admin` |
+| `secret:read` | Lists secret names and metadata. Reads the account's model provider settings and model entries. | `secret:write` |
+| `secret:write` | Creates, rotates, and deletes secrets. Changes the account's model provider settings and model entries. Deleting a connector's named secret also needs `connector:write`. | None |
+| `apikey:read` | Lists account API keys. | `apikey:write`, `apikey:admin` |
 | `apikey:write` | Creates an account API key or revokes an active one. | `apikey:admin` |
 | `apikey:admin` | Deletes an already revoked account API key. | None |
 | `grant:read` | Lists integration grants. | `grant:write` |
 | `grant:write` | Revokes integration grants. | None |
 | `connector:read` | Reads connector state. | `connector:write` |
 | `connector:write` | Starts a connector setup flow and disconnects a connector, including by deleting its secret. | None |
-| `billing:read` | Reads the tenant balance and charges. | None |
+| `billing:read` | Reads the account balance and charges. | None |
 | `workspace:admin` | Lists and creates workspaces. Owners also use it to manage account invites and members. | None |
 | `approval:read` | Reads pending approvals. | `approval:resolve` |
 | `approval:resolve` | Approves or denies a request. | None |
@@ -67,9 +68,9 @@ Only account owners can write workspace secrets or connect apps, even when a mem
 
 ### Platform operator and runner scopes
 
-These scopes govern the shared platform or identify a runner. Runner registration and runner management are separate permissions.
+Platform operators use these scopes to manage shared models and runners. Registering a platform runner requires its own scope, `runner:register`.
 
-| Scope | Effect | Included by |
+| Scope | Effect | Also granted by |
 |---|---|---|
 | `model:read` | Reads the platform's model catalog through the administrator API. | `model:admin` |
 | `model:admin` | Adds, changes, and removes models in the platform catalog. | None |
@@ -88,7 +89,7 @@ The `agt_r` credential issued to a runner carries only `runner:self`. See [Insta
 
 ### UZ-AUTH-022: Insufficient scope
 
-Read the missing scope in `detail`. Use a credential that has that scope and only the other permissions your task needs.
+Read the required scope in `detail`. Use a credential with that scope and access to the resource. Choose only the permissions your task needs.
 
 ## Related pages
 

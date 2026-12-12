@@ -29,12 +29,12 @@ Use `agentsfleet whoami` to see the scopes on your credential.
 
 | Command group | Purpose | Required scopes |
 |---|---|---|
-| `agentsfleet platform models default` | Inspect or set the platform default provider and model. Stored keys stay hidden. | `platform-key:read` for list; `platform-key:admin` for set/delete |
-| `agentsfleet platform models` | List, inspect and maintain the priced model catalogue. | `model:read` for reads; `model:admin` for writes |
+| `agentsfleet platform models default` | Inspect or set the platform default provider and model. Stored keys stay hidden. | `platform-key:read` to list, `platform-key:admin` to set or delete |
+| `agentsfleet platform models` | List, inspect and maintain the priced model catalogue. | `model:read` for reads, `model:admin` for writes |
 | `agentsfleet platform runners` | Inspect hosts, enroll them, update policy and manage their lifecycle. | `runner:read`, `runner:register` or `runner:write`, according to the operation |
 | `agentsfleet platform checkpoint-key rotate <WORKSPACE_ID>` | Replaces the workspace checkpoint key. This permanently retires its saved checkpoints. | `platform-key:admin` |
 
-Choose a catalogued model backed by an existing provider credential in the named workspace:
+Save the provider's key in the workspace before selecting a default. Get `<WORKSPACE_ID>` from `agentsfleet workspace list`. Choose `<PROVIDER_ID>` and `<MODEL_ID>` from the model catalogue.
 
 ```bash
 agentsfleet platform models default use --provider <PROVIDER_ID> --workspace <WORKSPACE_ID> --model <MODEL_ID> --json
@@ -48,9 +48,7 @@ agentsfleet platform models default use --provider <PROVIDER_ID> --workspace <WO
 }
 ```
 
-The command confirms the stored default metadata without revealing the key.
-
-Use `agentsfleet platform models default list` to check the result. Save the provider's key in the workspace before selecting it.
+Use `agentsfleet platform models default list` to check the saved default. The client keeps the key hidden.
 
 ## Example with output
 
@@ -85,7 +83,7 @@ SUBCOMMANDS
 | Option | Effect | Default | Unit or range |
 |---|---|---|---|
 | `-v`, `--version` | Prints the client version and exits. | `false` | Boolean |
-| `--api <API_URL>` | Sends requests to this API URL. | `https://api.agentsfleet.net` | URL beginning with `http://` or `https://` |
+| `--api <API_URL>` | Sends requests to this API URL. | `AGENTSFLEET_API_URL`, then the server saved at login, then `https://api.agentsfleet.net` | URL beginning with `http://` or `https://` |
 | `--json` | Prints JSON when the command supports it. | `false` | Boolean |
 | `-h`, `--help` | Prints help and exits. | `false` | Boolean |
 | `--completions <SHELL>` | Prints a completion script for `bash`, `zsh`, `fish` or `powershell` and exits. Write it to a file and regenerate it after you sign in, change server, or gain or lose a scope. | Not set | `bash`, `zsh`, `fish`, `powershell`, `sh`, `pwsh` |
@@ -126,13 +124,11 @@ Write these after `login`. Only `agentsfleet login` reads them.
    ```
 
 2. Compare the check code in your browser with the code in your terminal.
-3. Choose **Authorize** only if you started the sign-in and both codes match.
+3. Choose **Authorize** only if you started the sign-in and both codes match. Otherwise, choose **Deny**.
 
 After approval, the client saves this computer's credential and checks your identity. The terminal then shows your name and account.
 
 The browser shows **Authorization granted** after sign-in succeeds. You can close that tab and return to your terminal.
-
-Choose **Deny** if you did not start the sign-in or the codes differ.
 
 Press **Esc** or **Ctrl+C** while waiting to cancel. The waiting request expires after five minutes.
 
@@ -145,6 +141,7 @@ Start a new sign-in if the request expires.
 #### Browser on another device
 
 Use manual code entry for a remote terminal, such as a Secure Shell (SSH) session, or a browser on another device.
+Manual sign-in requires terminal input, so omit `--no-input`.
 
 1. Start manual sign-in in your interactive terminal.
 
@@ -166,8 +163,7 @@ Use manual code entry for a remote terminal, such as a Secure Shell (SSH) sessio
 4. Enter the browser's six-digit verification code in the terminal that started sign-in.
 
 The terminal reports **signed in as** with your name and account after sign-in succeeds.
-After the terminal verifies your code, the browser replaces the code with **Authorization granted**
-Manual sign-in requires terminal input, so omit `--no-input`.
+After the terminal verifies your code, the browser replaces the code with **Authorization granted**.
 
 ### Account and diagnosis
 
@@ -268,14 +264,22 @@ The private draft and Plugin commands are retired. [Retired Plugins](/fleets/lib
 
 ### Fleets
 
+<Warning>
+Before archiving or deleting a fleet, check the target with `agentsfleet fleet show <FLEET_ID>`.
+Both actions cancel live work and cannot be undone.
+Neither offers a dry run.
+
+Archive a fleet to keep its history readable. Deleting the fleet also removes its history and stored data.
+</Warning>
+
 | Command | Effect |
 |---|---|
 | `agentsfleet fleet create <MESSAGE>` | Creates the fleet and sends its first message. |
 | `agentsfleet fleet show <FLEET_ID>` | Shows one fleet. |
 | `agentsfleet fleet list` | Lists fleets in the active workspace. `--starting-after <CURSOR>` fetches the next page. With `--json`, it prints the server's page as returned. |
 | `agentsfleet fleet status` | Shows every fleet in the active workspace, including how many approvals each one is waiting on. It takes no identifier — use `agentsfleet fleet show <FLEET_ID>` for one fleet. |
-| `agentsfleet fleet archive <FLEET_ID>` | Cancels live work and keeps the fleet's history readable. Archiving is permanent. |
-| `agentsfleet fleet delete <FLEET_ID>` | Deletes a fleet in any status, with its history and stored data. It cancels live work first. This cannot be undone. |
+| `agentsfleet fleet archive <FLEET_ID>` | Permanently stops the fleet and keeps its history readable. |
+| `agentsfleet fleet delete <FLEET_ID>` | Permanently deletes a fleet in any status, including its history and stored data. |
 | `agentsfleet fleet logs <FLEET_ID>` | Shows recent activity for one fleet. Pass its identifier as an argument or with `--fleet`. |
 | `agentsfleet fleet turns <FLEET_ID>` | Lists the fleet's past messages and replies. |
 | `agentsfleet fleet steer <FLEET_ID> [MESSAGE]` | Sends a message and streams the reply. Omit the message in a terminal to open chat. Use the fleet identifier or `@NAME`. |
@@ -290,9 +294,7 @@ The private draft and Plugin commands are retired. [Retired Plugins](/fleets/lib
 Press **Ctrl+C** to stop local waiting and HTTP retries. An accepted message can keep running on the fleet.
 Inspect `agentsfleet fleet turns <FLEET_ID>` before sending the message again.
 
-Event polling reports permanent access or request errors immediately; its timeout also bounds an active read.
-
-`agentsfleet fleet archive` and `agentsfleet fleet delete` have no dry-run option. Check the fleet identifier with `agentsfleet fleet show <FLEET_ID>` first.
+When checking for events, the client reports permanent access or request errors immediately. The timeout also applies to a read in progress.
 
 ### Approvals
 
@@ -313,8 +315,7 @@ See [Approvals](/fleets/approvals) for the scope of each decision and how to rev
 
 ### Schedules
 
-Every subcommand takes the fleet identifier. The four that act on one schedule
-take its identifier after it.
+Put `<FLEET_ID>` first. To update, delete, show, or sync an existing schedule, add `<SCHEDULE_ID>` after it. Find that identifier with `agentsfleet fleet schedule list <FLEET_ID>`.
 
 | Command | Effect |
 |---|---|
@@ -325,10 +326,7 @@ take its identifier after it.
 | `agentsfleet fleet schedule show <FLEET_ID> <SCHEDULE_ID>` | Shows one schedule and its state at the upstream scheduler. |
 | `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>` | Re-sends the schedule to the upstream scheduler. |
 
-If the scheduler has not confirmed registration, run `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>`.
-The API can accept the request even if registration fails. Read the returned schedule state and error message to see what happened.
-
-Each option is accepted by the subcommands named beside it.
+In client version `0.95.0`, the API can accept a request even if the scheduler fails to register it. Check the returned schedule state and error message. If registration remains unconfirmed, run `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>`.
 
 | Option | Accepted by | Effect | Default | Unit or range |
 |---|---|---|---|---|
@@ -338,9 +336,9 @@ Each option is accepted by the subcommands named beside it.
 | `--status <STATE>` | `update` | Sets whether the schedule fires. | Unset | `active` or `paused` |
 | `--workspace <WORKSPACE_ID>` | all six | Targets a workspace other than the active one. | Active workspace | Workspace identifier |
 
-A fleet holds at most 32 schedules.
+A fleet holds at most 32 schedules. At that limit, delete a schedule before creating another.
 
-`agentsfleet fleet schedule list` prints `SCHEDULE_ID`, `SCHEDULE`, `STATUS`, `NEXT RUN`, `MESSAGE`, and `AGO`. `SCHEDULE` is the server's description of the expression with its zone, such as `At 9:00 AM (UTC)`.
+The `SCHEDULE` column describes when the fleet runs and includes the time zone, such as `At 9:00 AM (UTC)`.
 
 ```bash
 agentsfleet fleet schedule list <FLEET_ID>
@@ -359,22 +357,29 @@ SCHEDULE_ID   SCHEDULE            STATUS      NEXT RUN    MESSAGE     AGO
 ✓ created <SCHEDULE_ID>: At 9:00 AM (UTC) · Scheduled · Next run: <varies>
 ```
 
-With `--json`, or when standard output is not a terminal, schedule commands print the server's JSON as returned. The exception is `delete`, which prints `{"deleted":true,"schedule_id":"<SCHEDULE_ID>"}` after the server confirms deletion. A schedule response missing a field the client reads fails with `SCHEDULE_RESPONSE_INVALID` and exit code `3`.
+With `--json` or redirected output, schedule commands print the server's JSON. The exception is `delete`, which prints `{"deleted":true,"schedule_id":"<SCHEDULE_ID>"}` after the server confirms deletion.
+
+If the response lacks a required field, the client reports `SCHEDULE_RESPONSE_INVALID` and exits with code `3`. Check that the client and daemon versions match.
 
 ### Secrets and memory
 
+To keep credentials out of shell history, pipe a JSON object from your secret manager into `agentsfleet secrets create <NAME> --data=@-`.
+
+<Warning>
+`agentsfleet secrets update` replaces the entire value. Deletion has no dry run and permanently removes the value. Fleets that need the secret fail the next time they use it.
+</Warning>
+
 | Command | Effect |
 |---|---|
-| `agentsfleet secrets create <NAME> --data=@-` | Reads a JSON object with `--data=@-` from standard input and saves it under the name. An existing name is skipped. |
-| `agentsfleet secrets create <NAME> --provider <ID> --api-key <KEY> --model <MODEL>` | Stores a model-provider credential. `--provider` and `--model` are both checked against the model catalogue your server serves — run `agentsfleet models list` to list it. `--provider openai-compatible` adds a required `https` `--base-url`, makes `--api-key` optional, and accepts any `--model`. |
+| `agentsfleet secrets create <NAME> --data=@-` | Reads a JSON object from standard input. If the name already exists, the client skips it. |
+| `agentsfleet secrets create <NAME> --provider <ID> --api-key <KEY> --model <MODEL>` | Stores a model provider credential. Choose a provider and model from `agentsfleet models list`. The client checks both against the catalogue when available. |
+| `agentsfleet secrets create <NAME> --provider openai-compatible --base-url <URL> --model <MODEL> [--api-key <KEY>]` | Stores a custom provider endpoint. Use an `https://` URL from your provider. The key is optional and the client accepts any model name. |
 | `agentsfleet secrets update <NAME>` | Replaces the full value under the same name. It accepts the same data and provider options as `agentsfleet secrets create`. |
 | `agentsfleet secrets show <NAME>` | Confirms that a secret exists without showing its value. |
 | `agentsfleet secrets list` | Lists secret names, kinds, and creation times. Use `--json` for structured metadata. |
 | `agentsfleet secrets delete <NAME>` | Deletes a secret. Fleets using the secret fail on their next use. |
 | `agentsfleet fleet memory list --fleet <FLEET_ID>` | Lists memory entries newest first. |
 | `agentsfleet fleet memory search <QUERY> --fleet <FLEET_ID>` | Searches memory keys and content. |
-
-`agentsfleet secrets delete` has no dry-run option. The deleted secret value cannot be recovered.
 
 ### Model catalogue
 
@@ -420,15 +425,15 @@ Charges for the same fleet event group within each page. Every returned charge c
 | `1` | Authentication, session, or unexpected failure. |
 | `2` | Network failure or rate limit. |
 | `3` | The API returned a server failure. |
-| `4` | The invocation was rejected: a missing argument, a missing or unrecognized flag, a value that failed validation, or an unknown command. |
+| `4` | The client rejected an unknown command, a missing argument, a missing or unrecognized flag, or an invalid value. |
 | `5` | Local configuration is missing or invalid. |
 | `130` | You interrupted the command. |
 
 Login reports network and API sign-in failures with exit code `1`.
 
-A rejected invocation is answered before any request is sent. The form is always the same: what is wrong, then the command that puts it right. What is wrong may be an absent argument, a value that failed validation, or an unrecognized command.
+The client rejects invalid input before sending a request. Read the suggested command to check the required arguments.
 
-```
+```text
 $ agentsfleet fleet turns
 ✕ error: Missing required argument: fleet_id
   code          MISSING_ARGUMENT
@@ -436,7 +441,7 @@ $ agentsfleet fleet turns
   suggestion    run `agentsfleet fleet turns --help` for its arguments and flags
 ```
 
-Under `--json` the same rejection is a parseable envelope on standard error, carrying a stable `code` you can switch on:
+With `--json`, read `error.code` from standard error. Scripts can use this stable value to decide what to do next.
 
 ```json
 {

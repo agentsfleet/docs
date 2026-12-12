@@ -43,7 +43,7 @@ You need your teammate's email address. Your teammate accepts while signed in wi
    - **Email not sent** means the email failed. You can send it again or copy the link from the row menu.
    - **Email not set up** means this deployment cannot send email. Copy the invite link from the row menu and share it with your teammate.
 
-5. Your teammate opens the invite link and signs in with the invited address. On **Team**, they choose **Accept** beside your account under **Pending invitations**. Once Team confirms acceptance, they can choose one of your workspaces in the workspace switcher.
+5. Your teammate opens the invitation and signs in with the invited address. On **Team**, they choose **Accept** next to your account under **Pending invitations**.
 
 In the [API reference](/api-reference/introduction), **Users** covers accepting invitations. **Account management** covers sending invitations and removing members.
 
@@ -67,7 +67,7 @@ For a pending invite, copy its link from **Pending invitations** or revoke it be
 
 **Only the account owner can do this ([`UZ-AUTH-026`](/api-reference/error-codes#UZ-AUTH-026)).** A member tried to store a secret, connect an integration, or manage people. Ask the owner to make the change.
 
-**Your teammate's API key or command-line login does not reach your account.** API keys and command-line logins reach only their holder's own account. A member works in your account through the dashboard.
+**A teammate cannot open a workspace from the command line.** Ask them to sign in again and check `agentsfleet workspace list`. Their API key or command-line session can access joined accounts within their role and permissions.
 
 ## Remove or undo
 
@@ -81,7 +81,7 @@ The link stops working. You can invite the same address again.
 If your teammate already accepted the invite, revoking it returns [`UZ-INV-003`](/api-reference/error-codes#UZ-INV-003). Remove them from **Members** to end their access.
 
 <Warning>
-A removed member loses access to every workspace in your account as soon as the removal saves, including any page they have open. Your fleets, secrets, and workspaces stay as they are.
+Removing a member immediately ends their access to every workspace in your account, including open pages. Your fleets, secrets and workspaces stay in place.
 </Warning>
 
 To remove a member, open **Team**.

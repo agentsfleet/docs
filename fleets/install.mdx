@@ -9,7 +9,7 @@ executable: false
 
 ## What this does
 
-Send the fleet's first task from the terminal and use the returned identifier to follow up.
+Create a fleet with your first message. Use its name or identifier to send a follow-up.
 
 ## Before you begin
 
@@ -31,7 +31,9 @@ The workspace needs an available model and enough balance for a reply.
    Talk to it with: agentsfleet fleet steer <FLEET_ID>
    ```
 
-   The response includes the fleet ID and first turn ID. A disposition of `started` or `queued` confirms acceptance. The reply can arrive later.
+   The response gives you the fleet ID and the first turn ID. If you see `started` or `queued`, agentsfleet accepted your message. The reply may arrive later.
+
+   If you received no confirmation, run `agentsfleet fleet list` and look for `nightly-health` before trying again.
 
 2. Open its interactive chat or send a follow-up with the fleet name.
 
@@ -61,13 +63,13 @@ The list shows the newest turn first, with its sender and status. Open the fleet
 
 ## Common problems
 
-If the create command loses its response, run `agentsfleet fleet list` and look for the name before creating again. Choose a different name if another fleet already owns it.
+If another fleet already uses the name, choose a different one with `--name`.
 
 If the default model is unavailable, select an available model with [`--model`](/cli/agentsfleet#chat).
 
 ## Remove or undo
 
-Use `agentsfleet fleet archive <FLEET_ID>` to keep the history and stop future work. See [removing a fleet](/fleets/running#remove-or-undo) if you want to delete its history too.
+Archiving stops the fleet permanently and keeps its history. To archive it, run `agentsfleet fleet archive <FLEET_ID>`. See [removing a fleet](/fleets/running#remove-or-undo) if you want to delete its history too.
 
 ## Related pages
 

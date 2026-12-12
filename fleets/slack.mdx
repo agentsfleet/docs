@@ -22,13 +22,13 @@ Open the channel's details. Copy its identifier (ID) from **Channel ID** in the 
 1. Start a fleet or open an existing one in the workspace that owns the Slack connection.
 2. Send “Add a Slack mention trigger for channel `<CHANNEL_ID>`” in its chat. The fleet calls `trigger_add` with kind `mention` and that channel ID.
 3. Confirm the channel under **Wakes on**. A fleet subscribes to one Slack channel.
-4. Mention the app in that channel. Include the fleet's name when more than one fleet can answer.
+4. Mention the agentsfleet app in the channel. Include the fleet’s name if several fleets can answer. Always name a fleet with GitHub write access, even if it’s the only one.
 
    ```text
    @agentsfleet ci-responder why did the build fail?
    ```
 
-A named mention matches the fleet name without regard to case. A colon or comma can follow the name. A fleet with approved GitHub write access answers only when you name it.
+Put the fleet’s name immediately after the mention. Capitalization doesn’t matter. You can follow the name with a colon or comma.
 
 ## Verify it works
 

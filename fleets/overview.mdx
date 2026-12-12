@@ -32,7 +32,7 @@ Your first message creates the fleet. Select its name under **Your Fleets** in t
 Change the model beside the send button without losing your draft.
 
 Find **Summary** beside the conversation on a wide screen or within the conversation on a phone.
-Under **Background Tasks**, select a task to see its saved goal, progress, and completion checks.
+Under **Durable tasks**, select a task to see its saved goal, progress and completion checks.
 
 **Output** shows what the fleet produced. **Changes** lists the files it changed. **Can access** shows approved GitHub repositories with **Read only** or **Read and write** beside each grant.
 
@@ -90,11 +90,9 @@ Open the fleet's conversation to see when a schedule fired and what it produced.
 
 ### What a follow-up message keeps
 
-A dashboard message, a follow-up from the terminal, or a Slack mention can use the fleet's earlier finished turns and their tool calls.
-A turn is one incoming message or event and the fleet's response. History appears oldest first.
+A turn consists of one incoming message or event and the fleet’s response. A follow-up in the dashboard, terminal or Slack can use earlier completed turns and their tool calls. The model receives those turns in chronological order.
 
-Large conversations may lose older turns or tool output from the model's input to fit the run's size limit.
-The model can also summarize history to fit its context window. The saved chat remains available to you.
+You can still read your saved chat when the full conversation no longer fits in the model’s input. The model may summarize the history. To fit the size limit, agentsfleet may omit older turns or tool output.
 
 Waiting, running, and refused turns stay out of the model's history. If the fleet cannot read the history, it handles the new message on its own.
 
@@ -105,7 +103,7 @@ On a model that uses the Messages or Responses API, `agentsfleet` asks the provi
 After a successful chat run, the runner can keep its sandbox for up to 10 minutes by default.
 If the same fleet reuses it, the next run can read the previous run's files, installed packages, and repository changes.
 
-Do not rely on a running process. A background process ends when its command ends, and every `exec_command` session ends when the run ends. A fleet that declares no sandbox tool has no sandbox to keep.
+Save any results you need before the run ends. A later run can’t rely on a background process still running. A fleet without sandbox tools has no sandbox to reuse.
 
 The next run starts in a fresh sandbox when any of these is true:
 
