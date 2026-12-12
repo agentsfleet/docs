@@ -50,7 +50,7 @@ An API client with `fleet:read` can call `GET /v1/workspaces/{workspace_id}/flee
 
 Sharing starts off. Before you enable it, decide which fleets in this workspace should be able to read shared notes.
 
-If automatic memory extraction is on, a fleet can also save facts from successful conversations. Sharing applies to those facts if it was on when the fleet queued the conversation for processing.
+If automatic memory extraction is on, a fleet can also save facts from successful conversations. If sharing was on when the run finished, other fleets with read access can recall those facts.
 
 On the fleet that owns the note, open **Fleet actions** and enable **Share memories**.
 

@@ -15,7 +15,7 @@ Create a fleet that reviews each pull request (PR) in one GitHub repository. Giv
 
 [Install the command-line interface (CLI)](/cli/install) and sign in. Select a workspace with an available model and balance.
 
-Use **Connected apps** to connect GitHub to that workspace. Give the App access to the repository you want to review. [Connect a provider](/fleets/connectors) covers the installation.
+Ask the account owner to connect GitHub under **Connected apps**. The GitHub App needs access to the repository you want to review. [Connect a provider](/fleets/connectors) covers the installation.
 
 ## Steps
 
@@ -30,14 +30,14 @@ Use **Connected apps** to connect GitHub to that workspace. Give the App access 
    Talk to it with: agentsfleet fleet steer <FLEET_ID>
    ```
 
-2. In the dashboard, open the fleet. In **Summary**, check that **Wakes on** lists the repository and `pull_request`.
-3. Open a PR in the connected repository to start a run.
-4. If a request is pending, check the repository and **Read only** scope in chat before choosing **Approve**.
-5. Check the approved repository and scope in **Can access**. Read the findings in the fleet's chat after the turn finishes.
+2. Open the fleet in the dashboard. If a request is pending, check the repository and **Read only** scope before choosing **Approve**.
+3. Under **Can access**, confirm that the fleet can read the repository.
+4. In **Summary**, check that **Wakes on** lists the repository and `pull_request`.
+5. Open a PR in that repository. Read the findings in the fleet’s chat.
 
 ## Verify it works
 
-Replace `<FLEET_ID>` with the fleet identifier (ID) from step 1. Look for a turn from GitHub after you opened the pull request.
+Replace `<FLEET_ID>` with the fleet identifier (ID) from step 1. Look for a turn from GitHub after you opened the PR.
 
 ```bash
 agentsfleet fleet turns <FLEET_ID> --actor github-app
@@ -47,7 +47,7 @@ agentsfleet fleet turns <FLEET_ID> --actor github-app
 <varies>
 ```
 
-Open the chat and check that the review names the right pull request and describes your changes.
+Open the chat and check that the review names the right PR and describes your changes.
 
 If no turn appears, check the repository and event in **Wakes on**. If a turn starts but cannot read the changes, check **Can access** for the repository grant.
 

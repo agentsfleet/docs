@@ -71,10 +71,10 @@ To retry a message, use the same sender and send the same body with the same `op
 
 Call `POST /v1/workspaces/{workspace_id}/fleets` with `fleet:write`. Send `message` and a unique version 7 universally unique identifier (UUID) as `operation_id`.
 
-Save `fleet.id` and `accepted.turn_id` to read the reply. Retry the same create request to get the original fleet while it exists.
+Save `fleet.id` and `accepted.turn_id` to read the reply. To retry, use the same caller, request body and `operation_id`. The API returns the original fleet while it exists.
 
-If you change the request body and reuse the same key, the API returns [HTTP `409`](/api-reference/error-codes#UZ-FLEET-004).
-If someone deleted that fleet, the API returns [HTTP `410`](/api-reference/error-codes#UZ-FLEET-006). Use a new key only when you want to create a new fleet.
+If you change the request body and reuse the same `operation_id`, the API returns [HTTP `409`](/api-reference/error-codes#UZ-FLEET-004).
+If someone deleted that fleet, the API returns [HTTP `410`](/api-reference/error-codes#UZ-FLEET-006). Use a new `operation_id` only to create a new fleet.
 
 ### Read an error
 

@@ -336,7 +336,7 @@ In client version `0.95.0`, the API can accept a request even if the scheduler f
 | `--status <STATE>` | `update` | Sets whether the schedule fires. | Unset | `active` or `paused` |
 | `--workspace <WORKSPACE_ID>` | all six | Targets a workspace other than the active one. | Active workspace | Workspace identifier |
 
-A fleet holds at most 32 schedules. At that limit, delete a schedule before creating another.
+The default limit is 64 schedules per fleet, including up to 16 the fleet creates itself. If you reach a limit, check the server settings or remove an unused schedule.
 
 The `SCHEDULE` column describes when the fleet runs and includes the time zone, such as `At 9:00 AM (UTC)`.
 

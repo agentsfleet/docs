@@ -11,7 +11,7 @@ executable: false
 
 Run `agentsfleet whoami` to check your identity, credential source, and API address. The client uses these settings and your selected workspace to send requests.
 
-The client checks `--api` first, then `AGENTSFLEET_API_URL`, then the server saved at login. If none applies, it uses the public API.
+The client checks `--api` first, then `AGENTSFLEET_API_URL`, then the server saved at login. Without a saved login or a server override, the client defaults to the public API. A saved login missing its server stops the request with `DEPLOYMENT_UNKNOWN`.
 
 `AGENTSFLEET_API_KEY` overrides the saved login credential. For unattended commands, supply the key through your secret manager to keep it out of command history.
 
