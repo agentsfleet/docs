@@ -12,14 +12,16 @@ description: "Product changes and upgrade notes."
 
   `agentsfleet login` now uses standard OAuth 2.0 browser authorization and device approval. Tenant API keys now start with `ak_`. [Read the command reference](/cli/agentsfleet#login-options).
 
+  ## Upgrading
+
+  - **Sign in again** — Upgrade the command-line interface (CLI) with the server, run `agentsfleet login --force`, and replace saved `agt_t` keys with fresh `ak_` keys.
+  - **Removed flags and routes** — `--token-name` on `agentsfleet login`, `/v1/auth/sessions*`, and `/v1/cli-credentials*` are gone; the CLI reads `/v1/auth/cli-config`.
+
+  ## What's new
+
   - **Browser sign-in** — `agentsfleet login` saves a short-lived identity token with a rotating refresh token instead of an `afc_` credential.
   - **Remote terminals** — `agentsfleet login --no-open` prints a `verification_url` and `user_code` to approve in any browser.
   - **API keys** — Newly created tenant API keys start with `ak_` instead of `agt_t` through the identity provider.
-
-  ## Upgrading
-
-  - **Sign in again** — Upgrade the CLI with the server, run `agentsfleet login --force`, and replace saved `agt_t` keys with fresh `ak_` keys.
-  - **Removed flags and routes** — `--token-name` on `agentsfleet login`, `--all` on `agentsfleet logout`, `/v1/auth/sessions*`, and `/v1/cli-credentials*` are gone; the CLI reads `/v1/auth/cli-config`.
 </Update>
 
 <Update label="Dec 10, 2026" tags={["What's new", "API reference"]}>

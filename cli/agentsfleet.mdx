@@ -121,19 +121,18 @@ Write these after `login`. Only `agentsfleet login` reads them.
    ```
 
 2. Review the requested access in your browser.
-3. Choose **Authorize** only if you started the sign-in. Otherwise, choose **Deny**.
+3. Choose **Allow** only if you started the sign-in. Otherwise, choose **Deny**.
 
 After approval, the client saves this computer's tokens and checks your identity. The terminal then shows your name and account.
 
 The browser confirms that sign-in succeeded. You can close that tab and return to your terminal.
 
-Press **Esc** or **Ctrl+C** while waiting to cancel. The waiting request expires after five minutes.
+Press **Esc** or **Ctrl+C** while waiting to cancel.
 
-Once **Finalizing sign-in…** appears, cancellation is disabled until sign-in finishes. Keep the terminal open until it reports the result.
+Once **Finalizing sign-in…** appears, **Esc** no longer cancels sign-in, though **Ctrl+C** still aborts the token exchange. Keep the terminal open until it reports the result.
 
 If the browser does not open, open the printed `login_url` on this computer.
 If the browser cannot reach your terminal, cancel while waiting and restart with `--no-open`.
-Start a new sign-in if the request expires.
 
 #### Browser on another device
 
@@ -157,7 +156,7 @@ Use device authorization for a remote terminal, such as a Secure Shell (SSH) ses
 2. Open the printed `verification_url` in any browser.
 3. Confirm the printed `user_code` matches what your browser shows, then approve sign-in.
 
-The terminal polls until you approve or deny the code, then reports **signed in as** with your name and account.
+The terminal polls until you approve, deny, or cancel the request. After approval, it reports **signed in as** with your name and account.
 
 ### Account and diagnosis
 
@@ -168,7 +167,7 @@ The terminal polls until you approve or deny the code, then reports **signed in 
 | `agentsfleet whoami` | Shows who this terminal is signed in as, the credential's source (`environment` or `file`), and the server it talks to. |
 | `agentsfleet doctor` | Checks client settings, authentication, and API access. |
 
-If logout warns that the refresh token could not be revoked, revoke the authorized application from your dashboard security settings.
+If logout warns that the refresh token could not be revoked, it stays live until revoked at the identity provider.
 
 In machine-readable output, treat the refresh token as live if `credential_revoke` is `"failed"`.
 

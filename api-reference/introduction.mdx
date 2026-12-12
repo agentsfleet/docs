@@ -27,7 +27,8 @@ Send the key as `Authorization: Bearer <API_KEY>`. The key uses the permissions 
 
 To check a key, call `GET /v1/users/me`. It returns your identity, account, credential type, and scopes.
 
-For interactive use, `agentsfleet login` signs in through your browser and saves a short-lived identity token with a rotating refresh token. The client refreshes the token automatically when it expires.
+For interactive use, `agentsfleet login` signs in through your browser and saves a short-lived identity token with a rotating refresh token.
+Before an authenticated command runs, the client refreshes tokens with 60 seconds or less left and saves the rotated tokens locally.
 
 `agentsfleet logout` revokes this computer's refresh token at the identity provider and clears the local copy. If revocation fails, [follow the sign-out recovery steps](/cli/agentsfleet#account-and-diagnosis).
 
