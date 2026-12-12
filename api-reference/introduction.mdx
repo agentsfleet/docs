@@ -56,10 +56,6 @@ Read the fleet's `id` from `items`. If `next_cursor` has a value, pass it unchan
 
 ### Send a job and read the reply
 
-<Frame>
-  <img src="/images/dispatch.webp" alt="" width="144" height="144" />
-</Frame>
-
 Use the same workspace and fleet identifiers for the message and the reply.
 
 1. Send `POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` with the bearer key and `Content-Type: application/json`. Sending needs `fleet:write`.
