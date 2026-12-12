@@ -8,17 +8,17 @@
 
 # Documentation for agentsfleet
 
-A fleet is a personal agent with an ongoing job. It can run when you send a message, on a schedule, or when a connected app sends an event.
+Give a fleet a job once. It can review each new pull request or check a service on a schedule. You can read the results and change the job in the same chat.
 
 [Create your first fleet](https://docs.agentsfleet.net/quickstart) or [send work through the API](https://docs.agentsfleet.net/api-reference/introduction).
-In the dashboard, [review tool access](https://docs.agentsfleet.net/fleets/approvals) in the fleet's conversation and [see spending by fleet](https://docs.agentsfleet.net/billing/budgets) under **Usage**.
+In the dashboard, [review access requests](https://docs.agentsfleet.net/fleets/approvals) in chat. Open [Usage](https://docs.agentsfleet.net/billing/budgets) to see what each fleet costs.
 
 <img src="images/guffy.webp" alt="Guffy, the ivory bird with mint wings and a headset." width="220" height="220" />
 
 Meet Guffy, the agentsfleet mascot.
 
 [![Docs](https://img.shields.io/badge/agentsfleet-Docs-B8F0CE?style=for-the-badge)](https://docs.agentsfleet.net)
-[![Sign up for early access](https://img.shields.io/badge/agentsfleet-Sign_up_for_early_access-B8F0CE?style=for-the-badge&labelColor=151716)](https://accounts.agentsfleet.net/waitlist)
+[![Try agentsfleet](https://img.shields.io/badge/agentsfleet-Try_agentsfleet-B8F0CE?style=for-the-badge&labelColor=151716)](https://accounts.agentsfleet.net/waitlist)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 </div>
@@ -30,7 +30,7 @@ Meet Guffy, the agentsfleet mascot.
 Open the [Markdown index](https://docs.agentsfleet.net/llms.txt) to find a guide by title and read that page on its own.
 The [full Markdown guide](https://docs.agentsfleet.net/llms-full.txt) includes the guides and API reference in one file.
 
-If your client cannot open those links, use the [public navigation file](https://raw.githubusercontent.com/agentsfleet/docs/main/docs.json). Its guide paths correspond to `.mdx` files in [the docs repository](https://github.com/agentsfleet/docs). The API tab links to the OpenAPI file.
+If those links fail, open the [navigation file](https://raw.githubusercontent.com/agentsfleet/docs/main/docs.json). Each guide path matches an `.mdx` file in [this repository](https://github.com/agentsfleet/docs). The API tab links to the OpenAPI file.
 
 ## Development
 
@@ -82,7 +82,7 @@ bun run orly gate verify
   🟢 cmd.verify.docs: <varies>
 ```
 
-Orly keeps the writing rules in this checkout, at the version `package.json` pins. Reinstall dependencies after cloning; `make install-hooks` enables checks at commit and push.
+After cloning, install the dependencies and enable the hooks. The hooks check your changes before you commit and push.
 
 ## Publishing
 

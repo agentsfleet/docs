@@ -52,11 +52,13 @@ For an API problem response, look up its `error_code` in the [error reference](/
    Find the failed item in the output. Give your workspace administrator its `turn_id`, `failure_label`, and `failure_detail` when present.
    In the dashboard, open **View details** on the failed reply when available.
 
-3. Apply the fix named by the stable error identifier.
+3. Look up the error code and follow the instructions for that failure.
 
    `UZ-FLEET-005` means the selected or default model is unavailable. Choose an available model or ask the workspace owner to check the default.
 
-   `UZ-WH-010` points to a signature mismatch. `UZ-AGT-012` points to a fleet that cannot accept work.
+   `UZ-WH-010` means the webhook signature failed verification. Check that the sender and the trigger use the same signing secret and signature scheme.
+
+   `UZ-AGT-012` means the fleet is inactive. Check its state with `agentsfleet fleet show <FLEET_ID>`. If you archived the fleet, create another one to continue the work.
 
 4. When a connected GitHub App sends nothing, check the subscription.
 

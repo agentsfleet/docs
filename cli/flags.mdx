@@ -15,16 +15,18 @@ Place a global option before or after an `agentsfleet` command.
 agentsfleet [GLOBAL_OPTIONS] <COMMAND>
 ```
 
-Run `agentsfleet --help` to find the command. The table lists the global options you can use with it.
+Run `agentsfleet --help` to find a command.
 
 ## Example with output
+
+Check your installed client version. This example shows the output without color.
 
 ```bash
 agentsfleet --version
 ```
 
 ```text
-<varies>
+agentsfleet v<varies>
 ```
 
 ## Options
@@ -44,17 +46,15 @@ agentsfleet --version
 
 ## Errors
 
-The client returns exit code `0` after success. Authentication and unexpected failures return `1`.
-
-Most commands return `2` for network failures and `3` for API failures.
-Login returns `1` for those sign-in failures.
-
-Invalid command input returns `4`. Local configuration failures return `5`.
-
-An interrupted browser login returns `130`.
-
-A command group without a subcommand prints its help and exits `0`.
-For example, `agentsfleet workspace` shows the same help as `agentsfleet workspace --help`.
+| Exit code | What happened |
+|---|---|
+| `0` | The command succeeded. A group without a subcommand, such as `agentsfleet workspace`, prints help and also exits successfully. |
+| `1` | Authentication failed or the client encountered an unexpected error. `agentsfleet login` also uses this code for network and API failures. |
+| `2` | Most commands use this code for a network failure or rate limit. |
+| `3` | Most commands use this code for an API failure. |
+| `4` | The client rejected the command or its arguments. |
+| `5` | Local configuration is missing or invalid. |
+| `130` | You interrupted browser sign-in. |
 
 JSON errors include the stable product error identifier when the API supplies one. See the [error registry](/api-reference/error-codes).
 

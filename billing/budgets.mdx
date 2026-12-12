@@ -13,25 +13,25 @@ import { STARTER_CREDIT, EVENT_RATE } from "/snippets/rates.mdx";
 
 Your account has one credit balance for all its workspaces. New accounts receive {STARTER_CREDIT} in starter credit.
 
-Receiving a message is {EVENT_RATE}. Charges start when a fleet runs.
+Receiving a message is {EVENT_RATE}. A run spends credit while it works.
 
 ## Why it exists
 
-Open **Account menu → Usage** to see where your credits went. On desktop, the **Credits** link in the sidebar opens the same page.
+Open **Account menu → Usage** to see your balance and spending. On desktop, you can also choose **Credits** in the sidebar.
 
 ## How it behaves
 
 ### How a run is charged
 
-The server checks the account balance before assigning a run and checks it again during the run. It records model requests and runtime as separate charge lines.
+The server checks your account balance before and during a run. It lists model usage and runtime as separate charges.
 
-When you use the platform model, agentsfleet charges for model usage and runtime. When you use your own provider key, the provider bills its tokens and agentsfleet charges for runtime.
+When you use the platform model, agentsfleet charges for model usage and runtime. If you use your own provider key, your provider bills for tokens and agentsfleet charges for runtime.
 
-Stopping a run ends its remaining work. Your account still pays for usage already recorded.
+Stopping a run ends its remaining work. You still pay for usage the run already incurred.
 
 ### Review your spending
 
-Choose a month and fleet in **Usage**. **By fleet** groups charges across your workspaces. **Daily spend** shows daily totals.
+Choose a month and fleet in **Usage**. **By fleet** groups charges across your workspaces. **Daily spend** shows the total for each day.
 
 After you sign in, this command shows the balance and recent charges.
 
@@ -48,31 +48,29 @@ Balance  <varies>
 
 | Request | Result |
 |---|---|
-| `GET /v1/tenants/me/billing` | `balance_nanos` and `is_exhausted` for the account |
+| `GET /v1/tenants/me/billing` | Account balance in `balance_nanos` and whether it has reached zero or less in `is_exhausted` |
 | `GET /v1/tenants/me/billing/reports/current` | Totals, groups by fleet, and daily amounts |
 | `GET /v1/tenants/me/billing/charges` | Individual recorded charges, newest first |
 
-Send your bearer token with the `billing:read` scope. The balance response is a single record.
+All three requests need a bearer token with `billing:read`. The balance response is a single record.
 
 On the charges list, `limit` sets the page size. Pass its `next_cursor` as `cursor` to read older charges.
 Each charge keeps the fleet name recorded at the time.
 
-The report defaults to `period=month`. Choose `today` for one day or `week` for the most recent seven calendar days.
+The report defaults to `period=month`. Use `today` for one day or `week` for seven calendar days ending on the last included day.
 
-To narrow the report, supply a `fleet_id`. The only supported `activity_type` is `runtime`.
+Use `fleet_id` to report on one fleet.
 
 The report groups settled charges by whole days in Coordinated Universal Time (UTC).
-`through_at` selects the last included UTC day. The timestamp must be at or before the current time.
+Use `through_at` to select the last UTC day to include. The timestamp defaults to the current time and must be at or before now.
 
-Amounts are whole nanodollars sent as decimal strings. One United States dollar equals 1,000,000,000 nanodollars.
+The API returns amounts as whole nanodollars in decimal strings. One United States dollar equals 1,000,000,000 nanodollars.
 
 ## Limits
 
-Spending by fleet is a report. The spending limit applies to the account as a whole.
-Runs that start together can take the balance below zero before the next check.
+All fleets share the account spending limit. Runs that start together can spend more than the available credit before the next balance check.
 
-If a run reports `balance_exhausted`, read the balance and ask your account owner about adding credit before sending the job again.
-New credit first repays any amount owed.
+If a run reports `balance_exhausted`, open **Usage** to check the balance. Ask the account owner to add credit before sending the job again. New credit pays off any amount owed first.
 
 ## Related pages
 

@@ -48,11 +48,11 @@ Each fleet has its own memory. Sharing selected notes requires workspace permiss
 
 ### Model limits
 
-Models measure input and output in tokens. Choose a model with enough context for your task. Its configured context window and output cap bound each request.
+Models measure text in tokens. The context window limits how much the model can consider at once. A separate limit controls how long its reply can be.
 
 ## Limits
 
-A summary can miss details. The original messages remain available in the chat.
+A summary can miss details. You can still read the original messages in chat. Repeat a critical instruction if the fleet overlooks it.
 
 If summarizing fails or is cancelled, the current turn stops.
 The last complete summary stays available.

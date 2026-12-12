@@ -9,7 +9,7 @@ executable: false
 
 ## What it is
 
-Ask your fleet to remember a preference, decision, or instruction in chat. The fleet saves the note under a name called a key. It can use the note on later runs.
+Ask your fleet to remember a decision or instruction. It stores the note under a name called a key. Later runs can look it up.
 
 ## Why it exists
 
@@ -26,10 +26,10 @@ Open **Fleet actions** and choose **Saved memories** to read notes and see when 
 | Category | What happens on later runs |
 |---|---|
 | `core` | Pinned notes load first. |
-| `daily` | The next memory update removes notes older than 72 hours. |
+| `daily` | These notes stay until you replace or delete them. |
 | `note` (default), `conversation`, and other categories | Recent notes load first after pinned notes. Older notes remain searchable. |
 
-The fleet uses `memory_store` to save a note and `memory_list` to find its keys. Use `memory_recall` to find matching keys or content.
+The fleet saves a note with `memory_store`. It can list keys with `memory_list` or search for a note with `memory_recall`.
 
 To inspect notes from a terminal, use the fleet identifier from `agentsfleet fleet list`.
 
@@ -48,7 +48,11 @@ An API client with `fleet:read` can call `GET /v1/workspaces/{workspace_id}/flee
 
 ### Share with another fleet
 
-Each fleet keeps its own notes by default. To share a note, open **Fleet actions** on the fleet that owns it and enable **Share memories**.
+Sharing starts off. Before you enable it, decide which fleets in this workspace should be able to read shared notes.
+
+If automatic memory extraction is on, a fleet can also save facts from successful conversations. If sharing was on when the run finished, other fleets with read access can recall those facts.
+
+On the fleet that owns the note, open **Fleet actions** and enable **Share memories**.
 
 Ask that fleet to share the note. Its `memory_store` tool uses `visibility: shared` for this.
 
@@ -58,17 +62,17 @@ Changing either setting requires `fleet:write`. API clients can set `publish` or
 
 ### Remove a note
 
-Open **Saved memories** on the fleet that wrote the note. Choose **Forget** for that entry and confirm. You need `fleet:write` to delete it.
+**Forget** permanently deletes the stored note. You need `fleet:write`.
+
+Open **Saved memories** on the fleet that wrote the note. Choose **Forget** for the entry and confirm.
 
 The equivalent API call is `DELETE /v1/workspaces/{workspace_id}/fleets/{fleet_id}/memories/{key}`. It returns `204` on deletion or `404` with `UZ-MEM-004` if the key is absent.
 
-The fleet tool `memory_forget` hides a note for the rest of the current run. Its stored copy remains available to later runs.
+The `memory_forget` tool only hides a note for the current run. Later runs can still read it.
 
 ## Limits
 
 A run starts with a 256 KiB window for its own notes. Pinned notes take priority. Notes that fall outside the window remain available through search.
-
-Deleting a stored note is permanent.
 
 ## Related pages
 

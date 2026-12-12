@@ -11,15 +11,13 @@ executable: false
 
 Install `agentsfleet-runner` when you operate your own Linux host. Hosted fleets can use platform runners. The runner receives work from `agentsfleetd` and runs tools in a Firecracker microVM.
 
-A runner needs three things from the same release. The first is the runner binary, a single static file. The second is the toolbox, a read-only disk image that becomes the root of every sandbox.
+Use the same release for the daemon, runner, toolbox, and guest files. At startup, the runner verifies the toolbox manifest's signature with its built-in key. It checks that the release matches the host architecture and runner version.
 
-The third is the guest set: the `firecracker` monitor, its `jailer`, the `vmlinux` guest kernel and the `guest.cpio` initial file system.
-
-At start, the runner checks the toolbox's release manifest against a signing key built into the binary. It also checks that the release is for this host's architecture and this runner's version. Only then does it copy the image under `toolbox/images` in its storage home and mount it read-only.
+If those checks pass, the runner copies the toolbox image into `toolbox/images` under its storage home. Each sandbox uses that image as its read-only root filesystem.
 
 ## Before you begin
 
-You need a host with these:
+Check that your host meets these requirements.
 
 - Linux on `x86_64`, also called amd64. Each release ships an amd64 runner only.
 - systemd 254 or later, which can hand the runner a control group (cgroup) subtree of its own.
@@ -31,9 +29,9 @@ You need a host with these:
 - `nf_tables` in the kernel and `net.ipv4.ip_forward=1`, which hold each microVM to its network policy.
 - The packages `nftables`, `iproute2`, `ca-certificates`, `curl` and `jq`.
 
-The microVM isolates each run. You can install the host service without Git.
+Run the installation commands as root. You can install the host service without Git.
 
-Load `kvm`, your processor's module and `tun` at every boot, for example from a file in `/etc/modules-load.d/`. The shipped service unit loads `erofs` at each start. Run `modprobe erofs` yourself before you run `probe` by hand.
+Load `kvm`, your processor's module, and `tun` at every boot, for example from a file in `/etc/modules-load.d/`. The shipped service unit loads `erofs` at each start.
 
 On Debian or Ubuntu, install the packages with this command.
 
@@ -48,7 +46,6 @@ apt-get install -y --no-install-recommends nftables iproute2 ca-certificates cur
 A development runner reaches its control plane over a WireGuard peer. It also needs `wireguard-tools` and `openssl`.
 
 You also need a runner token. [Runners](/runners#enrolling-a-host) shows how to create one.
-Run every step below as root.
 
 Your service operator supplies the private listener's Hypertext Transfer Protocol Secure (HTTPS) origin.
 They also supply a network route to it.
@@ -62,7 +59,7 @@ The certificate must match the listener's hostname or address.
 
 1. Obtain the bundle matching your daemon version. Use its [published release files](https://github.com/agentsfleet/agentsfleet/releases) when available, or request that version's signed bundle from your service operator.
 
-   You need the `agentsfleet-runner-linux-amd64.tar.gz` archive, toolbox image, manifest, and signature. Also obtain the guest files `firecracker`, `jailer`, `vmlinux`, and `guest.cpio`.
+   Download the `agentsfleet-runner-linux-amd64.tar.gz` archive, toolbox image, manifest, and signature. Obtain the `firecracker` monitor, its `jailer`, the `vmlinux` guest kernel, and the `guest.cpio` initial filesystem.
 
 2. Make a private scratch directory for the release files, and keep its path in `BUNDLE_DIR`. Keep the same shell open. Run the archive command from the directory containing your downloads.
 
@@ -200,7 +197,7 @@ The certificate must match the listener's hostname or address.
     AGENTSFLEET_RUNNER_TOKEN=<RUNNER_TOKEN>
     ```
 
-    For a private issuer, add the public bundle's local path as `<CA_CERT_FILE>`:
+    For a private issuer, replace `<CA_CERT_FILE>` with the local path to its public certificate bundle.
 
     ```ini
     AGENTSFLEET_RUNNER_STREAM_TLS_CA_CERT_FILE=<CA_CERT_FILE>
@@ -229,7 +226,47 @@ The certificate must match the listener's hostname or address.
     ReadWritePaths=<RUNNER_STORAGE_HOME>
     ```
 
-13. Load the service and start it.
+13. Check that the installed version matches the daemon.
+
+    ```bash
+    agentsfleet-runner --version
+    ```
+
+    ```text
+    agentsfleet-runner <varies>
+    ```
+
+14. Check the host before starting the service. If your kernel loads EROFS as a module, run `modprobe erofs` first.
+
+    ```bash
+    agentsfleet-runner probe
+    ```
+
+    ```text
+    {
+      "capability_report": {
+        "durable_tasks_v1": true,
+        <varies>
+        "engine": "firecracker",
+        "isolation": "hardware_vm",
+        "kvm": "usable"
+      },
+      "checks": [
+        {
+          "name": "cgroup_controllers",
+          "ok": true,
+          "detail": "The cpu and memory controllers are delegated to this runner."
+        },
+        <varies>
+      ]
+    }
+    ```
+
+    Exit code `0` means the kernel checks passed for your current process. If the probe exits with `1`, read the first failed check and see [Common problems](#common-problems).
+
+    The `kvm` check tests whether the runner can open the Kernel-based Virtual Machine (KVM) device at `/dev/kvm`. A failed `kvm`, `cgroup_controllers`, `nftables`, or `toolbox_filesystem` check stops the runner at startup.
+
+15. Reload the service definitions.
 
     ```bash
     systemctl daemon-reload
@@ -238,6 +275,8 @@ The certificate must match the listener's hostname or address.
     ```text
     (no output)
     ```
+
+16. Enable and start the runner.
 
     ```bash
     systemctl enable --now agentsfleet-runner
@@ -249,45 +288,10 @@ The certificate must match the listener's hostname or address.
 
 ## Verify it works
 
-Check which version you installed.
+The running service also checks its storage filesystem. After its first heartbeat, a healthy, idle host shows `online` under **Connection** and `Ready` under **Health**.
 
-```bash
-agentsfleet-runner --version
-```
-
-```text
-agentsfleet-runner <varies>
-```
-
-Check the host capabilities visible to your current process. Exit code 0 means the kernel checks passed. The running service also checks its storage filesystem.
-
-```bash
-agentsfleet-runner probe
-```
-
-```text
-{
-  "capability_report": {
-    "durable_tasks_v1": true,
-    <varies>
-    "engine": "firecracker",
-    "isolation": "hardware_vm",
-    "kvm": "usable"
-  },
-  "checks": [
-    {
-      "name": "cgroup_controllers",
-      "ok": true,
-      "detail": "The cpu and memory controllers are delegated to this runner."
-    },
-    <varies>
-  ]
-}
-```
-
-The `kvm` check reports whether `/dev/kvm`, the Kernel-based Virtual Machine (KVM) device, opens. A failed `kvm`, `cgroup_controllers`, `nftables` or `toolbox_filesystem` check stops the runner at start.
-
-Use `agentsfleet platform runners show <RUNNER_ID>` to check a platform host, or `agentsfleet runners show <RUNNER_ID>` for your account's host. Read the identifier from the corresponding `list` command. A healthy, idle host reports `online` and `Ready` after its first heartbeat.
+- For a platform runner, copy `<RUNNER_ID>` from `agentsfleet platform runners list`. Run `agentsfleet platform runners show <RUNNER_ID>`.
+- For an account runner, copy `<RUNNER_ID>` from `agentsfleet runners list`. Run `agentsfleet runners show <RUNNER_ID>`.
 
 ## Common problems
 
@@ -302,7 +306,9 @@ Use `agentsfleet platform runners show <RUNNER_ID>` to check a platform host, or
 
 ## Remove or undo
 
-Let active runs finish before stopping the service. If a run is interrupted, its next steps depend on [runner recovery](/runners/recovery).
+Let active runs finish and confirm that the daemon accepted their results. Stopping the service sooner can lose unreported results. See [runner recovery](/runners/recovery) for interrupted runs.
+
+Stop and disable the service before rolling back a release or retiring the runner.
 
 ```bash
 systemctl disable --now agentsfleet-runner
@@ -314,11 +320,11 @@ Removed <varies>
 
 ### Roll back to a previous release
 
-First clear the current release's toolbox from `toolbox/incoming`.
+[Stop the service](#remove-or-undo) before clearing the current release's toolbox from `toolbox/incoming`.
 The runner refuses that directory while it holds two releases' manifests.
 
 <Warning>
-This deletes the staged toolbox files.
+This deletes the toolbox files in `toolbox/incoming`.
 Keep the rest of the storage home to retain repository mirrors and recovery data.
 If you set `RUNNER_STORAGE_HOME`, use `toolbox/incoming` under that directory instead.
 </Warning>
@@ -338,7 +344,7 @@ Install the runner binary and signed toolbox from the release you are restoring.
 
 ### Retire a runner
 
-Use a credential with `runner:write` for a platform runner or `runner:tenant` for your account's runner.
+[Stop the service](#remove-or-undo) before revoking its token. Use a credential with `runner:write` for a platform runner or `runner:tenant` for your account's runner.
 
 <Warning>
 Revoking a runner permanently blocks its token. Deleting the runner record also removes its event history. Completed fleet runs retain their records without a link to that host.
@@ -348,13 +354,13 @@ Revoking a runner permanently blocks its token. Deleting the runner record also 
 2. Wait for the runner's last run to finish or expire and for billing to settle.
 3. To delete the record, use `agentsfleet platform runners delete <RUNNER_ID>` for a platform runner or `agentsfleet runners delete <RUNNER_ID>` for an account runner.
 
-Removing `/var/lib/agentsfleet-runner` also deletes the local toolbox, repository mirrors, and sandbox files. A process that stops before the daemon accepts a result can lose that result.
+Removing `/var/lib/agentsfleet-runner` also deletes the local toolbox, repository mirrors, and sandbox files.
 
 ## Runner-local settings
 
 The managed host deploy installs `/etc/agentsfleet/agentsfleet-runner.toml` and selects it through `AGENTSFLEET_RUNNER_CONFIG_FILE`.
 
-For a manually installed service:
+If you installed the service yourself, follow these steps.
 
 1. Create `/etc/agentsfleet/agentsfleet-runner.toml` using the settings below. The shipped service unit already selects this path.
 2. If you use a different file, set `AGENTSFLEET_RUNNER_CONFIG_FILE` to its path in `/etc/default/agentsfleet-runner`.

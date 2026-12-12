@@ -28,10 +28,19 @@ Install Git and [Bun](https://bun.sh) 1.4.5 or later. Choose a directory where y
    <varies>
    ```
 
-2. Check out the source for version `0.95.0` and open the client directory.
+2. Check out the source for version `0.95.0`. If Git reports an error, stop before installing dependencies.
 
    ```bash
    git -C agentsfleet checkout --quiet --detach 880540a10fe06d0beb046a352f0391ed56d9955d
+   ```
+
+   ```text
+   (no output)
+   ```
+
+3. Open the client directory. Run the remaining installation commands there.
+
+   ```bash
    cd agentsfleet/cli
    ```
 
@@ -39,7 +48,7 @@ Install Git and [Bun](https://bun.sh) 1.4.5 or later. Choose a directory where y
    (no output)
    ```
 
-3. Install the dependencies from the lockfile.
+4. Install the dependencies from the lockfile.
 
    ```bash
    bun install --frozen-lockfile
@@ -50,7 +59,7 @@ Install Git and [Bun](https://bun.sh) 1.4.5 or later. Choose a directory where y
    <varies>
    ```
 
-4. Build the client.
+5. Build the client.
 
    ```bash
    bun run build
@@ -60,7 +69,7 @@ Install Git and [Bun](https://bun.sh) 1.4.5 or later. Choose a directory where y
    $ bun run --bun tsrs -p tsconfig.build.json && bun scripts/stamp-build.ts
    ```
 
-5. Link the built command into Bun's global binary directory.
+6. Link the built command into Bun's global binary directory.
 
    ```bash
    bun link
@@ -84,7 +93,9 @@ agentsfleet --version
 agentsfleet v0.95.0
 ```
 
-To connect to your account, run `agentsfleet login` and approve the request in your browser. Follow the [quickstart](/quickstart) to start a fleet.
+Run `agentsfleet login` on the computer with your browser. Choose **Authorize** only if you started sign-in and the browser and terminal show the same check code. Otherwise, choose **Deny**.
+
+For a remote terminal, follow [sign-in on another device](/cli/agentsfleet#browser-on-another-device). After sign-in, follow the [quickstart](/quickstart) to start a fleet.
 
 ## Common problems
 

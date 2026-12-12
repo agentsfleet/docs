@@ -13,7 +13,7 @@ These commands create a remote workspace and manage the client's local workspace
 
 ## Before you begin
 
-[Install the command-line client](/cli/install) and sign in with `agentsfleet login`. Signing in loads the workspaces in your own account onto this computer.
+[Install the command-line client](/cli/install) and run `agentsfleet login`. Signing in refreshes the workspace list on this computer.
 
 ## Steps
 
@@ -69,7 +69,7 @@ Workspace
 
 ## Common problems
 
-If an ID is missing from the local list, sign in again to refresh it. Use the dashboard for workspaces in an account you joined.
+If a workspace is missing, sign in again to refresh the list. For a shared account, check that you accepted the invitation with the right email address.
 
 If you create a workspace with an existing name, the client can select the matching workspace. Check its ID before continuing.
 
@@ -77,7 +77,7 @@ The dashboard and client keep separate active-workspace choices. Changing one do
 
 ## Remove or undo
 
-This command removes the workspace from this computer's list. Its remote fleets, secrets, events, and workspace record stay available.
+This command removes the workspace from this computer’s list. The workspace, fleets, secrets and events stay on the server.
 
 `<WORKSPACE_ID>` comes from `agentsfleet workspace list`.
 

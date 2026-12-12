@@ -9,13 +9,11 @@ executable: false
 
 ## What this does
 
-Store your provider credential, then select it as your account's default model.
-Each fleet keeps its own model reference.
+Save your provider key in a workspace you own. Choose the model that uses that key and make it your account default. Your provider bills you for model use.
 
-Each configured model names the workspace that owns its provider key.
-Switching workspaces does not move that key or change the model's saved reference.
+**New fleet** offers the platform default and eligible models the workspace owner configured. New fleets use the owner’s default unless you choose another model. Existing fleets keep their saved model.
 
-Your provider bills model usage. The New fleet picker offers eligible models configured for the workspace owner and the platform default.
+Each model records which workspace owns its key. Switching workspaces leaves the key and that record in place.
 
 ## Before you begin
 
@@ -33,8 +31,7 @@ MODEL     NAME      PROVIDER  CONTEXT  IN/MTOK  CACHED/MTOK  OUT/MTOK
 Copy `<PROVIDER_ID>` from `PROVIDER` and `<MODEL_ID>` from `MODEL`.
 The example uses a fake key. To keep a real key out of shell history, use **Add new key** in the dashboard.
 
-Add `--advanced` to include advanced models. Rates and context limits are exact;
-`--json` also includes price tiers, effective dates, and source evidence.
+Add `--advanced` to include advanced models. The list shows exact rates and context limits. Use `--json` for price tiers, effective dates and sources.
 
 Choose a model already in the catalogue. If it is missing, ask a platform administrator to add it with `agentsfleet platform models`.
 Its settings define the API format, secure HTTP (HTTPS) endpoint, context window, and maximum output tokens.
@@ -93,10 +90,7 @@ To use the command-line interface (CLI), follow these steps.
    secret_ref          my-model
    ```
 
-New fleets use the workspace owner's default when you send the first message without choosing a different model.
-
-Changing the account default does not replace an existing fleet's saved model reference.
-Use the model picker on the fleet's conversation to switch the model for later runs.
+To change an existing fleet’s model for later runs, use the model picker in its conversation.
 
 ## Point at your own endpoint
 
@@ -146,7 +140,7 @@ must also be configured in the catalogue before it can be activated.
 
 ## Remove or undo
 
-Return to the platform default:
+Run the following command to restore the platform default for new fleets. Your saved key stays in its workspace.
 
 ```bash
 agentsfleet models reset
@@ -156,7 +150,7 @@ agentsfleet models reset
 Custom LLM provider removed — events will now run on agentsfleet's platform default.
 ```
 
-The stored credential stays in its workspace. In **Models**, open the inactive model's menu and choose **Remove model**. Repeat for any other entry that uses the same secret.
+In **Models**, open the inactive model’s menu and choose **Remove model**. Repeat for any other entry that uses the same secret.
 
 Then run `agentsfleet secrets delete my-model` if you also want to delete the key. `UZ-VAULT-004` means a model entry still uses it.
 

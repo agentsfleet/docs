@@ -104,14 +104,11 @@ Registration success says **registered with the scheduler**.
 A failed sync shows its stored reason and says it will retry on the next sync.
 Use **Retry registration** or **Retry sync** in the current schedule controls to retry sooner.
 
-Each fire shows its message, followed by the recorded run outcome.
-Queued fires stay visible while waiting for a runner.
-Expand grouped fires and select **Run details** to inspect each run.
+Each time a schedule runs, chat shows the saved message and the outcome. You can also see runs waiting for a runner. Expand a group and choose **Run details** to inspect one run.
 
-A removal request precedes confirmed removal.
-A missed one-time schedule says it expired without firing.
+When you remove a schedule, chat shows your request first and confirms removal later. If a one-time schedule expires before it runs, chat shows that too.
 
-History keeps the message from that occurrence. Current controls show the latest schedule state and next run when available.
+History keeps the message each run received. The schedule controls show the latest status and the next run when available.
 
 ## Verify it works
 
@@ -149,12 +146,11 @@ If a model change fails, read the message beneath the picker. Reload the fleet t
 
 A run with no reply may be waiting for approval. Run `agentsfleet fleet approvals list` to review the request.
 
-If the browser cannot confirm a send within 30 seconds, it shows **Sending was interrupted**. Choose **Try again** on the unsent message. The browser reuses its `operation_id`, so an accepted message does not run twice.
+**Sending was interrupted** means the browser couldn’t confirm delivery within 30 seconds. Choose **Try again** on the unsent message. The browser reuses the same `operation_id`, so an accepted message won’t run twice.
 
-A failed reply keeps any partial text in the conversation. Choose **Try again** when available to send the original request again.
-A retry creates another run and can incur another charge.
+**If a reply failed**, check whether the fleet already changed anything in an outside service. A new run can repeat the action and incur another charge.
 
-Before retrying a request that changes an outside service, check whether the action already completed. A new run can repeat completed actions.
+Any partial reply stays in chat. When available, choose **Try again** on the failed reply to start a new run with the original request.
 
 Open **View details** on a failed reply when available. For the turn identifier and recorded cause, see [Troubleshoot a fleet](/fleets/troubleshooting#how-to-fix-it).
 

@@ -9,10 +9,9 @@ executable: false
 
 ## Synopsis
 
-When the API refuses a request, it returns JSON Problem Details as `application/problem+json`. The `error_code` and `docs_uri` fields identify the problem.
-Requests rejected before they reach the API, such as oversized headers, can have a different response.
+Most API failures return a JSON Problem Details body as `application/problem+json`. Use `error_code` in your client to choose a recovery step. Follow `docs_uri` for help with that error.
 
-Use the error code for program logic. Use the request identifier when you contact support.
+Include `request_id` when you contact support. A request rejected before it reaches the API, such as one with oversized headers, can have a different response.
 
 ## Example with output
 
@@ -47,10 +46,9 @@ The first five fields appear in every Problem Details response. Additional field
 
 ## Errors
 
-Find the code shown in your response. Each row gives the cause and next action.
+Find the code shown in your response. An app webhook can return HTTP `200` with a code in `ignored` when the delivery starts no run.
 
-Retired entries preserve old links. Their HTTP column shows the former status.
-Use the current response or event details when diagnosing a new failure.
+A code marked **Retired** appears in older records. Its HTTP column shows the original status. Use the latest response or event details to troubleshoot current work.
 
 ### Identifiers
 
@@ -70,8 +68,8 @@ Use the current response or event details when diagnosing a new failure.
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-REQ-001"></span>`UZ-REQ-001` | 400 | Invalid request | That request wasn't valid. Double-check the values you entered and try again. |
-| <span id="UZ-REQ-002"></span>`UZ-REQ-002` | 413 | Payload too large | Request body exceeds the maximum allowed size. |
+| <span id="UZ-REQ-001"></span>`UZ-REQ-001` | 400 | Invalid request | Check `detail` and correct the request before retrying. |
+| <span id="UZ-REQ-002"></span>`UZ-REQ-002` | 413 | Payload too large | The request body exceeds the size limit. Reduce it before retrying. |
 | <span id="UZ-REQ-003"></span>`UZ-REQ-003` | 410 | Endpoint removed | Use the current route listed in the API reference. |
 | <span id="UZ-REQ-004"></span>`UZ-REQ-004` | 400 | Input too long | Shorten the input to at most 1,048,576 characters. |
 
@@ -85,23 +83,23 @@ Use the current response or event details when diagnosing a new failure.
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-AUTH-001"></span>`UZ-AUTH-001` | 403 | Forbidden | You need operator access for that. Ask a tenant operator or admin to manage API keys. |
-| <span id="UZ-AUTH-002"></span>`UZ-AUTH-002` | 401 | Unauthorized | Authentication required. Provide a valid Bearer token. |
-| <span id="UZ-AUTH-003"></span>`UZ-AUTH-003` | 401 | Token expired | Your authentication token has expired. Re-authenticate. |
+| <span id="UZ-AUTH-001"></span>`UZ-AUTH-001` | 403 | Forbidden | Your credential cannot perform this action. Check `detail` and confirm that you have access to the workspace or resource. |
+| <span id="UZ-AUTH-002"></span>`UZ-AUTH-002` | 401 | Unauthorized | Send a valid token in `Authorization: Bearer <TOKEN>`. |
+| <span id="UZ-AUTH-003"></span>`UZ-AUTH-003` | 401 | Token expired | Your token expired. Sign in again to get a new one. |
 | <span id="UZ-AUTH-004"></span>`UZ-AUTH-004` | 503 | Authentication service unavailable | Authentication service is temporarily unavailable. Retry shortly. |
 | <span id="UZ-AUTH-005"></span>`UZ-AUTH-005` | 404 | Session not found | Session was not found. It may have expired or been invalidated. |
 | <span id="UZ-AUTH-006"></span>`UZ-AUTH-006` | 401 | Session expired | Your session has expired. Please sign in again. |
 | <span id="UZ-AUTH-011"></span>`UZ-AUTH-011` | 400 | Verification code did not match | The 6-digit code does not match the one shown in your browser. Re-enter it and try again. |
-| <span id="UZ-AUTH-012"></span>`UZ-AUTH-012` | 410 | Login session already consumed | This login session has already been consumed. Start over with `agentsfleet login`. |
-| <span id="UZ-AUTH-013"></span>`UZ-AUTH-013` | 410 | Login session aborted | This login session was aborted: too many wrong codes, a cancel, or a newer session. Start over with `agentsfleet login`. |
+| <span id="UZ-AUTH-012"></span>`UZ-AUTH-012` | 410 | Login session already consumed | This sign-in session already finished. If you still need to sign in, run `agentsfleet login` again. |
+| <span id="UZ-AUTH-013"></span>`UZ-AUTH-013` | 410 | Login session aborted | Too many incorrect codes, cancellation, or a newer attempt closed this sign-in session. Run `agentsfleet login` again. |
 | <span id="UZ-AUTH-014"></span>`UZ-AUTH-014` | 409 | Login session not approved | This login session is not approved yet. Approve it in your browser, then submit the code. |
-| <span id="UZ-AUTH-015"></span>`UZ-AUTH-015` | 409 | Login session already approved | This login session has already been approved. Do not call /approve a second time. |
+| <span id="UZ-AUTH-015"></span>`UZ-AUTH-015` | 409 | Login session already approved | The browser has already approved this sign-in. Instead of calling `/approve` again, continue with the code shown in the browser. |
 | <span id="UZ-AUTH-016"></span>`UZ-AUTH-016` | 400 | Invalid command-line public key | The supplied public_key is malformed. Expect base64url-encoded P-256 SubjectPublicKeyInfo. |
 | <span id="UZ-AUTH-017"></span>`UZ-AUTH-017` | 400 | Invalid token name | token_name must contain 1 to 64 characters from space through tilde. |
 | <span id="UZ-AUTH-018"></span>`UZ-AUTH-018` | 400 | Invalid verification code shape | verification_code must contain exactly 6 decimal digits. |
 | <span id="UZ-AUTH-019"></span>`UZ-AUTH-019` | 400 | Invalid ciphertext | ciphertext is missing or empty. Expect a base64url-encoded AES-256-GCM output. |
 | <span id="UZ-AUTH-020"></span>`UZ-AUTH-020` | 400 | Invalid nonce | nonce is missing, empty, or the wrong length. Expect a base64url-encoded 12-byte value. |
-| <span id="UZ-AUTH-022"></span>`UZ-AUTH-022` | 403 | Insufficient scope | You need an additional scope for that. Ask an agentsfleet admin to grant the scope this action requires. |
+| <span id="UZ-AUTH-022"></span>`UZ-AUTH-022` | 403 | Insufficient scope | Read the required scope in `detail`. Use a credential with that scope and access to the resource. |
 | <span id="UZ-AUTH-023"></span>`UZ-AUTH-023` | 401 | Command-line credential revoked | This credential was revoked by a logout or by a newer login from this machine. Run `agentsfleet login` to get a new one. |
 | <span id="UZ-AUTH-024"></span>`UZ-AUTH-024` | 404 | Command-line credential not found | You have no live credential with that identifier. It may be revoked, or it may not be yours. |
 | <span id="UZ-AUTH-025"></span>`UZ-AUTH-025` | 401 | Credential exchange failed | Login could not exchange the browser session for a durable credential, so nothing was saved. The session likely expired. Run `agentsfleet login` again. |
@@ -113,9 +111,9 @@ Use the current response or event details when diagnosing a new failure.
 |---|---|---|---|
 | <span id="UZ-INV-001"></span>`UZ-INV-001` | 404 | Invite not found | The invite expired after 7 days, was revoked, or was already accepted. Ask the owner for a new invite if it expired or was revoked. Someone who already joined is a member; the owner must remove them before inviting them again. |
 | <span id="UZ-INV-002"></span>`UZ-INV-002` | 403 | Invite is for another address | Sign in with the email address the invite was sent to, then open the invite again. |
-| <span id="UZ-INV-003"></span>`UZ-INV-003` | 409 | Already invited or a member | The address has a pending invite or already belongs to the account. Revoke the pending invite to send a new one, or remove the member. |
+| <span id="UZ-INV-003"></span>`UZ-INV-003` | 409 | Already invited or a member | If the invite is pending, copy its link from **Pending invitations** or revoke it before sending a new one. People listed under **Members** already have access. |
 | <span id="UZ-INV-004"></span>`UZ-INV-004` | 409 | Account needs an owner | An account keeps at least one owner. The last owner cannot be removed. |
-| <span id="UZ-INV-005"></span>`UZ-INV-005` | 503 | Invite email could not be sent | Email is not set up, or the mail relay refused or did not answer. The invite is still valid. Copy the invite link and send it yourself, or send again later. |
+| <span id="UZ-INV-005"></span>`UZ-INV-005` | 503 | Invite email could not be sent | Email delivery is unavailable. The invite still works. Copy its link and send it yourself, or try sending the email again later. |
 
 ### API
 
@@ -133,8 +131,8 @@ Use the current response or event details when diagnosing a new failure.
 | <span id="UZ-WH-010"></span>`UZ-WH-010` | 401 | Invalid webhook signature | The webhook signature did not verify. The stored signing secret must match the one configured upstream. |
 | <span id="UZ-WH-011"></span>`UZ-WH-011` | 401 | Stale webhook timestamp | The signed timestamp differs by more than 5 minutes. Correct the sender clock before retrying. |
 | <span id="UZ-WH-020"></span>`UZ-WH-020` | 401 | Webhook credential not configured | The trigger has no usable signing secret. Store the sender's signing value in the named JSON secret's `webhook_secret` field. Svix uses its `whsec_` value in that field too; see [webhooks](/fleets/webhooks#before-you-begin). |
-| <span id="UZ-WH-021"></span>`UZ-WH-021` | 200 | Connector installation is not mapped | The App installation has no workspace connection. Reconnect it, then redeliver. App deliveries return HTTP `200` with this code in `ignored`. |
-| <span id="UZ-WH-022"></span>`UZ-WH-022` | 200 | No fleet subscription matched | No active fleet matched the repository and event with an approved integration grant. Fix its subscription or grant. App deliveries return HTTP `200` with this code in `ignored`. |
+| <span id="UZ-WH-021"></span>`UZ-WH-021` | 200 | Connector installation is not mapped | The delivery reached agentsfleet, but no workspace is connected to that app installation. Reconnect the app, then redeliver. Find this code in `ignored`. |
+| <span id="UZ-WH-022"></span>`UZ-WH-022` | 200 | No fleet subscription matched | No active fleet had both a matching subscription and an approved integration grant. Check the trigger's repository and event, then check the grant. Find this code in `ignored`. |
 | <span id="UZ-WH-030"></span>`UZ-WH-030` | 413 | Webhook payload too large | **Retired.** Current oversized deliveries return HTTP `413`. Reduce the body to fit the deployment's request limit. |
 
 ### Slack
@@ -176,13 +174,13 @@ Use the current response or event details when diagnosing a new failure.
 | <span id="UZ-AGT-004"></span>`UZ-AGT-004` | 500 | Fleet unavailable | **Retired.** Check the fleet state and the event details for the current failure. |
 | <span id="UZ-AGT-006"></span>`UZ-AGT-006` | 409 | Fleet name already exists | A fleet already uses this name. Choose a different `name` and send the request again. |
 | <span id="UZ-AGT-008"></span>`UZ-AGT-008` | 400 | Invalid fleet config | Check the runtime model and provider settings before trying again. |
-| <span id="UZ-AGT-009"></span>`UZ-AGT-009` | 404 | Fleet not found | The fleet is missing from this workspace. |
+| <span id="UZ-AGT-009"></span>`UZ-AGT-009` | 404 | Fleet not found | Check that the fleet identifier (ID) appears in this workspace's fleet list. |
 | <span id="UZ-AGT-010"></span>`UZ-AGT-010` | 409 | Fleet state transition not allowed | **Retired.** Delete now works in any status, and archive works on any fleet that is not archived. |
 | <span id="UZ-AGT-012"></span>`UZ-AGT-012` | 409 | Fleet is not active | This fleet is inactive. Check its state with `agentsfleet fleet show <FLEET_ID>`. |
 | <span id="UZ-AGT-013"></span>`UZ-AGT-013` | 500 | Fleet install rolled back | **Retired.** A former install failed. List your fleets before creating a new one. |
 | <span id="UZ-AGT-014"></span>`UZ-AGT-014` | 412 | Fleet source is stale | **Retired.** For a stale fleet version, see [`UZ-FLEET-002`](#UZ-FLEET-002). |
-| <span id="UZ-AGT-015"></span>`UZ-AGT-015` | 404 | Event not found | We couldn't find that event. It may have aged out, or the identifier doesn't match one on this Fleet. |
-| <span id="UZ-AGT-016"></span>`UZ-AGT-016` | 409 | Operation already used | This `operation_id` was used with a different message or sender; workspace API keys count as one sender. Retry the original request unchanged, or use a new `operation_id` for a new message. The response carries `current_state: "admitted"`. |
+| <span id="UZ-AGT-015"></span>`UZ-AGT-015` | 404 | Event not found | Check the event ID against the fleet's event list. Older events may have expired. |
+| <span id="UZ-AGT-016"></span>`UZ-AGT-016` | 409 | Operation already used | This fleet already accepted that `operation_id` with a different message or sender (`current_state: "admitted"`). Workspace API keys count as one sender. Retry the original request unchanged, or use a new ID for a new message. |
 | <span id="UZ-AGT-017"></span>`UZ-AGT-017` | 404 | Tool call not found | No full output was kept for this call on this event, or the call is outside this workspace. Use the call identifier shown in the thread. Its saved preview may still contain the first and last lines. |
 | <span id="UZ-AGT-020"></span>`UZ-AGT-020` | 409 | Fleet is archived | This Fleet is archived and can't change. Delete it, or set up a new Fleet. |
 | <span id="UZ-AGT-022"></span>`UZ-AGT-022` | 404 | Requested access not in workspace | Add the secret or connect the integration, then request access using its exact name. |
@@ -230,10 +228,10 @@ Use the current response or event details when diagnosing a new failure.
 |---|---|---|---|
 | <span id="UZ-SCHED-001"></span>`UZ-SCHED-001` | 422 | Invalid schedule | **Retired.** Invalid schedule fields now return [`UZ-REQ-001`](#UZ-REQ-001). Use a five-field cron expression and a supported timezone. |
 | <span id="UZ-SCHED-002"></span>`UZ-SCHED-002` | 404 | Schedule not found | No schedule matches this identifier for the selected Fleet. |
-| <span id="UZ-SCHED-003"></span>`UZ-SCHED-003` | 409 | Schedule limit reached | A Fleet can hold at most 32 schedules. Remove one before creating another. |
+| <span id="UZ-SCHED-003"></span>`UZ-SCHED-003` | 409 | Schedule limit reached | By default, a fleet can have 64 schedules and create up to 16 itself. Remove an unused schedule or check the configured limits. |
 | <span id="UZ-SCHED-004"></span>`UZ-SCHED-004` | 502 | Schedule provider unavailable | **Retired.** A saved schedule carries its synchronization state even when registration fails. Check the diagnostic, then run `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>`. |
 | <span id="UZ-SCHED-005"></span>`UZ-SCHED-005` | 401 | Invalid schedule signature | **Retired.** Use the authentication error in the current schedule-delivery response. |
-| <span id="UZ-SCHED-006"></span>`UZ-SCHED-006` | 409 | Schedule update busy | Another schedule mutation holds the synchronization lease. Retry after the reported delay. |
+| <span id="UZ-SCHED-006"></span>`UZ-SCHED-006` | 409 | Schedule update busy | Another request is updating this schedule. Retry after the reported delay. |
 | <span id="UZ-SCHED-007"></span>`UZ-SCHED-007` | 503 | Schedule service unavailable | **Retired.** Ask the operator to enable scheduling when the saved schedule reports missing service configuration. |
 | <span id="UZ-SCHED-008"></span>`UZ-SCHED-008` | 409 | Schedule source already exists | A schedule already uses this source key for the selected Fleet. Pick a different source or update the existing schedule. |
 | <span id="UZ-SCHED-009"></span>`UZ-SCHED-009` | 409 | Fleet schedule cap reached | A fleet can create at most 16 schedules itself. Remove one of its own schedules before creating another. |
@@ -288,7 +286,7 @@ These codes describe responses from the retired draft, setup, and Plugin APIs.
 | <span id="UZ-PROVIDER-007"></span>`UZ-PROVIDER-007` | 409 | Library model is in use | Change the platform default or runner decision-model assignments that still use this model before deleting it. |
 | <span id="UZ-PROVIDER-008"></span>`UZ-PROVIDER-008` | 409 | Library model already exists | That model is already in the library. Edit the existing entry instead of adding a duplicate. |
 | <span id="UZ-PROVIDER-009"></span>`UZ-PROVIDER-009` | 500 | Platform model key not configured | Platform defaults aren't set up on this deployment yet. Keep your current provider for now, or contact support. |
-| <span id="UZ-PROVIDER-010"></span>`UZ-PROVIDER-010` | 500 | Tenant has no primary workspace | Something's off with your account setup. Contact support with the request id below. |
+| <span id="UZ-PROVIDER-010"></span>`UZ-PROVIDER-010` | 500 | Tenant has no primary workspace | This account has no default workspace. Contact support and include `request_id`. |
 | <span id="UZ-PROVIDER-011"></span>`UZ-PROVIDER-011` | 400 | Source workspace not found | That workspace doesn't exist. Pick one from your workspace list and try again. |
 
 ### Tenant models
@@ -318,7 +316,7 @@ Start again from the first page after changing a filter.
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
 | <span id="UZ-LIBRARY-001"></span>`UZ-LIBRARY-001` | 400 | Pagination cursor is malformed | That page link is no longer valid. Go back to the first page and try again. |
-| <span id="UZ-LIBRARY-002"></span>`UZ-LIBRARY-002` | 400 | Pagination cursor does not match this request | The filters changed since that page was loaded. Start again from the first page. |
+| <span id="UZ-LIBRARY-002"></span>`UZ-LIBRARY-002` | 400 | Pagination cursor does not match this request | This cursor belongs to a different list request. Start again from the first page. Keep the caller, filters, and page size the same as you continue. |
 | <span id="UZ-LIBRARY-003"></span>`UZ-LIBRARY-003` | 400 | Pagination or filter input out of bounds | Use `limit` from 1 to 100 and filters no longer than 128 bytes. |
 | <span id="UZ-LIBRARY-004"></span>`UZ-LIBRARY-004` | 503 | Catalogue version unavailable | **Retired.** Retry the catalogue read and use the error code in the current response. |
 | <span id="UZ-LIBRARY-005"></span>`UZ-LIBRARY-005` | 500 | Response exceeded its size ceiling | **Retired.** Report the current response code and request identifier if a catalogue page cannot be built. |
@@ -402,11 +400,11 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
 | <span id="UZ-APPROVAL-001"></span>`UZ-APPROVAL-001` | 400 | Approval parse failed | **Retired.** The old approval rule could not be read. |
-| <span id="UZ-APPROVAL-002"></span>`UZ-APPROVAL-002` | 404 | Approval not found | That approval action wasn't found. It may have already timed out or been resolved elsewhere. |
+| <span id="UZ-APPROVAL-002"></span>`UZ-APPROVAL-002` | 404 | Approval not found | Refresh the approval list. The request may have expired or someone may already have answered it. |
 | <span id="UZ-APPROVAL-003"></span>`UZ-APPROVAL-003` | 401 | Approval invalid signature | **Retired.** Invalid callback signatures now use [`UZ-WH-010`](#UZ-WH-010). Check the signing secret. |
 | <span id="UZ-APPROVAL-004"></span>`UZ-APPROVAL-004` | 503 | Approval service unavailable | **Retired.** Report the current service error and request identifier when approvals are unavailable. |
 | <span id="UZ-APPROVAL-005"></span>`UZ-APPROVAL-005` | 400 | Approval condition invalid | **Retired.** The old approval rule had an invalid condition. |
-| <span id="UZ-APPROVAL-006"></span>`UZ-APPROVAL-006` | 409 | Approval already resolved | Someone already resolved this. Refresh to see the outcome and who resolved it. |
+| <span id="UZ-APPROVAL-006"></span>`UZ-APPROVAL-006` | 409 | Approval already resolved | Someone already answered this request. Refresh it to see the decision and who made it. |
 
 ### Memory
 
@@ -422,7 +420,7 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 |---|---|---|---|
 | <span id="UZ-APIKEY-001"></span>`UZ-APIKEY-001` | 401 | Invalid API key | **Retired.** Use the current authentication code. A revoked API key returns [`UZ-APIKEY-004`](#UZ-APIKEY-004). |
 | <span id="UZ-APIKEY-003"></span>`UZ-APIKEY-003` | 404 | API key not found | We couldn't find that API key. It may have already been deleted — refresh the list. |
-| <span id="UZ-APIKEY-004"></span>`UZ-APIKEY-004` | 401 | API key has been revoked | This key was revoked and can no longer authenticate. Mint a replacement with: POST /v1/api-keys |
+| <span id="UZ-APIKEY-004"></span>`UZ-APIKEY-004` | 401 | API key has been revoked | Create a replacement in **Account menu → Security** or with `POST /v1/api-keys`. Use the replacement in your client. |
 | <span id="UZ-APIKEY-005"></span>`UZ-APIKEY-005` | 409 | Key name already exists in this tenant | An API key with that name already exists. Pick a different name for this tenant. |
 | <span id="UZ-APIKEY-006"></span>`UZ-APIKEY-006` | 409 | API key is already revoked | That API key is already revoked. Refresh the list to see its current state. |
 | <span id="UZ-APIKEY-007"></span>`UZ-APIKEY-007` | 409 | active cannot be set to true; mint a new key instead | A revoked key can't be reactivated. Mint a new key instead. |
@@ -443,7 +441,7 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
 | <span id="UZ-GRANT-001"></span>`UZ-GRANT-001` | 403 | No integration grant for service | Check the fleet's grants with `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/integration-grants`. Open the fleet conversation to review the access request. |
-| <span id="UZ-GRANT-002"></span>`UZ-GRANT-002` | 404 | Integration grant not found | We couldn't find that grant request. It may have already been resolved — refresh the list. |
+| <span id="UZ-GRANT-002"></span>`UZ-GRANT-002` | 404 | Integration grant not found | The fleet has no grant with that ID. The grant may already be revoked. Refresh the fleet's grants before trying again. |
 | <span id="UZ-GRANT-003"></span>`UZ-GRANT-003` | 409 | Grant already resolved | **Retired.** An already-resolved approval uses [`UZ-APPROVAL-006`](#UZ-APPROVAL-006). Refresh to see the decision. |
 
 ### Credentials

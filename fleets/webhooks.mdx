@@ -9,7 +9,7 @@ executable: false
 
 ## What this does
 
-A webhook delivery wakes a fleet after the server verifies the request. A workspace GitHub App routes its deliveries to fleets subscribed to each repository.
+A webhook can start a run once agentsfleet verifies the sender’s signature. Use the workspace GitHub App for repository events or a fleet webhook URL for a custom sender.
 
 ## Before you begin
 
@@ -39,9 +39,11 @@ The body recipes use SHA-256 and a hash-based message authentication code (HMAC)
 2. Ask the fleet to add a GitHub event trigger for those repositories. Name the event types you want, such as `pull_request`.
 3. Check the trigger under **Wakes on**. If the fleet needs to call GitHub, check the repository grant under **Can access**. Review any pending request in chat.
 
-The App already sends deliveries to agentsfleet. The repository list on the trigger limits where the fleet receives events. It can receive `pull_request` events and completed `workflow_run` events with a conclusion of `failure`, `timed_out`, or `startup_failure`.
+The trigger limits which repositories the fleet watches. You can subscribe to `pull_request` events and new `issue_comment` events. The fleet can also investigate completed `workflow_run` events with a conclusion of `failure`, `timed_out` or `startup_failure`.
 
-The server skips new investigations on fleets' own repair branches. A durable task waiting for checks can still resume when a check finishes on its pull request's current commit.
+Pushing to an open pull request (PR) sends a `pull_request` event with the action `synchronize`. The App ignores plain `push` and `deployment_status` events.
+
+PR and workflow events on fleet repair branches don’t start fresh investigations. A durable task can still track checks on its PR’s current commit. A failing check wakes the task immediately, while a passing check can leave it waiting for other checks.
 
 ### A fleet URL
 
@@ -66,7 +68,9 @@ Give the fleet the saved secret's name (`secret_name`). Keep the signing value i
 
 ## Verify it works
 
-Check that the fleet received a turn in its chat. Use the fleet identifier from `agentsfleet fleet list` to check in the terminal.
+Check the fleet’s chat for a new turn. To check the last hour in the terminal, copy `<FLEET_ID>` from `agentsfleet fleet list`.
+
+For a fleet webhook URL, run the command below as shown. For a connected GitHub App, replace `--actor 'webhook:*'` with `--actor github-app`.
 
 ```bash
 agentsfleet fleet turns <FLEET_ID> --actor 'webhook:*' --since 1h
@@ -78,7 +82,7 @@ agentsfleet fleet turns <FLEET_ID> --actor 'webhook:*' --since 1h
 
 For a fleet URL, HTTP `202` includes a `turn_id`. A repeated delivery can return the same turn identifier with `replayed: true`.
 
-For the connected GitHub App, use `--actor github-app`. Its HTTP `202` response counts matched fleets and new turns.
+For the connected GitHub App, HTTP `202` reports how many fleets matched and how many new turns agentsfleet queued.
 A response with HTTP `200` and an `ignored` reason explains why the trigger did not fire.
 
 ## Common problems

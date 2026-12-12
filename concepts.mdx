@@ -9,7 +9,7 @@ executable: false
 
 ## What it is
 
-A fleet is one agent you give a recurring job. Its conversation keeps your requests and the results together.
+A fleet is one agent with an ongoing job. For example, it can review changes every time your team opens a pull request.
 
 | Term | Meaning |
 |---|---|
@@ -30,9 +30,9 @@ Members of the same account can read the fleet's conversation and send it messag
 
 ## How it behaves
 
-Describe a task in **New fleet** and send the message. It creates the fleet and starts its first turn.
+In **New fleet**, describe the job and send your message. This creates the fleet and starts its first run.
 
-A message or another declared trigger starts a run. The fleet uses its allowed tools and returns a result.
+An event starts a run. The fleet uses the tools it can access and reports the result.
 Memory can keep useful information for later runs.
 
 The runner uses [`guffbolt`](/runners#what-it-is), our open-source Rust harness, to manage the fleet's model and tool calls.
@@ -41,7 +41,7 @@ You can archive a fleet to stop it permanently and keep its history. Deleting a 
 
 ## Limits
 
-A fleet needs approval to use a stored secret. [Network restrictions](/fleets/tools#how-it-behaves) depend on the tool and runner settings.
+The account owner controls which services a fleet can use. [Network restrictions](/fleets/tools#how-it-behaves) also depend on the tool and runner settings.
 A low account balance or an unavailable model can block new work.
 
 ## Related pages

@@ -9,9 +9,9 @@ executable: false
 
 ## What this does
 
-A connector lets one workspace use a provider account. Use **Connected apps** to authorize a provider in your browser. Each fleet requests its own grant to use the connection.
+Open **Connected apps** to authorize a provider account for one workspace. Fleets in that workspace can use the connection unless you revoke their access. GitHub also requires a grant for specific repositories.
 
-Use a secret instead when you must paste a static API key yourself.
+If the provider asks you to paste a static API key, [store it as a secret](/fleets/secrets).
 
 ## Before you begin
 
@@ -19,13 +19,11 @@ You must own the account that holds the workspace.
 You also need permission to connect the provider account.
 Supported providers are GitHub, Slack, Zoho Desk, Jira, and Linear.
 
-**Connected apps** lists the providers offered by the platform. Opening this page creates no connection.
+**Connected apps** lists the providers the platform offers. Opening the page doesn’t connect any accounts.
 
-**Connected** means the workspace holds saved authorization. Each card shows its account label when available.
+**Connected** means the workspace saved your authorization. The card shows the account label when available. The page doesn’t check with the provider, so a request can still fail if access expired or someone revoked it.
 
-The page does not contact providers to check access. Provider calls can still fail if access expires or is revoked.
-
-A connection grants only the approved permissions. It does not add every action the provider offers; for example, the current Zoho Desk connection supports reading organization data.
+Each connection covers only the permissions you approved. For example, the Zoho Desk connection supports reading organization data.
 
 If a provider needs platform setup, choose **Request access** to register your interest. This does not connect the provider.
 
@@ -35,16 +33,17 @@ If a provider needs platform setup, choose **Request access** to register your i
 
 2. Choose a provider and click **Connect**.
 
-3. Approve the requested access on the provider's website. Complete the browser return while signed in as the person who started the connection.
+3. Approve the requested access on the provider’s website. Stay signed in to agentsfleet with the same account until the browser returns.
 
 4. Ask a fleet to use the provider. Check **Can access** in the fleet's **Summary** to see its approved access.
 
-The workspace connection approves a new grant using the consent you gave when you connected the provider. The fleet then resumes its work.
-If someone denied or revoked that grant, or another fleet started the work, [review the pending request](/fleets/approvals) in chat.
+The workspace can approve a new grant using the consent you gave when you connected the provider. The fleet then resumes its work.
+
+If someone denied or revoked the grant, [review the pending request](/fleets/approvals) in chat. You also need to review new requests when another fleet started the work.
 
 A connected Slack workspace also lets a fleet answer mentions in a channel. Posting that answer needs no grant, because `agentsfleet` posts it itself. See [Answer mentions in Slack](/fleets/slack).
 
-A fleet that answers in Slack and also calls another provider still needs that provider's approved grant. For example, it needs a GitHub grant to open a draft pull request.
+A Slack reply gives the fleet no extra access to other providers. For example, the fleet needs GitHub write access to open a draft pull request.
 
 ## Verify it works
 

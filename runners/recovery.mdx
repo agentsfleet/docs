@@ -9,7 +9,9 @@ executable: false
 
 ## What it is
 
-A checkpoint saves a run's progress. If a platform runner fails, an eligible replacement can restore the last complete checkpoint after the lease expires. Ordinary runs require the checkpoint resumption setting described below.
+A checkpoint saves a run's progress. A lease gives one runner temporary control of that run.
+
+By default, an interrupted ordinary run with a complete checkpoint waits after its lease expires. Enable [checkpoint resumption](#controlling-checkpoint-resumption) to let an eligible replacement restore the last complete checkpoint after a platform runner fails.
 
 The control plane saves ordinary API-only runs in encrypted PostgreSQL rows.
 Durable tasks and checkpoints with workspace files also require the configured private object store.
@@ -24,16 +26,15 @@ Checkpoints keep completed progress outside that host so another eligible runner
 
 ### Saving progress
 
-The runner saves at a safe boundary before a continuing model call.
-Running children, open sessions, active file work, or tenant processes prevent that boundary from being saved.
+The runner can save a checkpoint before the next model call. It skips that checkpoint if child processes, sessions, file operations, or tenant processes are still active.
 
 When the runner is busy transferring checkpoints, it can skip a file checkpoint and keep the last complete one.
 An incomplete upload never replaces the last complete checkpoint.
 
 ### Replacing a failed runner
 
-The default lease expires 38 seconds after the last confirmed renewal.
-The deployment can configure the lease lifetime.
+In version `0.95.0`, the default lease expires 38 seconds after the last confirmed renewal.
+Your deployment can set a different lifetime.
 
 Capacity, permissions, funds, approval checks, and restore time can delay continuation.
 
@@ -43,30 +44,29 @@ It restores the saved files before its next model or tool action.
 
 ### Controlling checkpoint resumption
 
-The daemon deployment selects a Tom's Obvious Minimal Language (TOML) configuration file with
-`AGENTSFLEET_CONFIG_FILE` or `agentsfleetd --config <FILE> serve`.
+The runner saves checkpoints even when resumption is off. Resumption defaults to `false`, including when you configure the daemon through the environment alone.
+
+<Warning>
+A replacement can repeat work after the last complete checkpoint, including actions in other services.
+Make those actions safe to repeat before you enable resumption.
+</Warning>
+
+Test recovery with an eligible replacement runner first. Then choose how to configure each daemon replica.
+
+**Configuration file.** Select a Tom's Obvious Minimal Language (TOML) file with `AGENTSFLEET_CONFIG_FILE` or `agentsfleetd --config <FILE> serve`. Replace `<FILE>` with the path to your daemon configuration.
+
+Change the default below to `true` to enable resumption. A value in the selected file takes precedence over the environment.
 
 ```toml
 [runner.recovery]
 resume_from_checkpoint = false
 ```
 
-Resumption defaults to disabled, including environment-only startup.
-Enable it after testing recovery with an eligible replacement runner.
+**Environment only.** Set `AGENTSFLEET_RESUME_FROM_CHECKPOINT=true` on each daemon replica.
 
-For environment-only startup, set `AGENTSFLEET_RESUME_FROM_CHECKPOINT=true` on each daemon replica and restart it.
-When a selected TOML file supplies this setting, its value takes precedence over the environment.
+Restart each replica after the change. Check its `daemon_configuration_loaded` startup message for `resume_from_checkpoint`.
 
-With this setting disabled, an interrupted ordinary run with a complete checkpoint
-waits after its lease expires.
-Saving new checkpoints continues.
-
-Set the value to `true` and apply it to every daemon replica. After the lease expires, an eligible runner can resume the run from its checkpoint.
-Check the value on each replica after the change.
-
-Runs already holding a valid lease can continue.
-Ordinary runs without a complete checkpoint and durable task recovery keep their
-existing retry behavior.
+Runs with a valid lease can continue. The setting leaves retry behavior unchanged for durable tasks and ordinary runs without a complete checkpoint.
 
 ### Retry limits
 
@@ -94,18 +94,20 @@ A model change preserves the saved conversation and tool results. The new model 
 
 An unreadable checkpoint or missing required file stops recovery before the model or tools start.
 
-The chat shows **Run restarted** when it receives a restart notice or sees an attempt newer than the one already displayed.
-Opening a stream halfway through an attempt does not itself add that notice.
-The new attempt replaces the provisional reply; the final saved reply remains authoritative.
+The chat shows **Run restarted** when it receives a restart notice or detects a newer attempt.
+Opening a stream halfway through an attempt does not trigger that notice.
+
+The new attempt replaces the provisional reply. Rely on the final saved reply.
 
 ### Reading quarantine status
 
-By default, the daemon marks a disconnected runner offline 114 seconds after its last heartbeat. An active runner that misses this deadline enters quarantine.
+In version `0.95.0`, the daemon marks a disconnected runner offline 114 seconds after its last heartbeat by default. An active runner that misses this deadline enters quarantine.
 
-Quarantine stops new assignments and preserves the operator status.
-By default, 30 seconds of continuous valid, healthy heartbeats clears automatic quarantine. Runner detail responses return the deployment's configured threshold in `healthy_before_uncordon_seconds`.
+Quarantine stops new assignments. The runner can still show `active` because the operator's setting stays in place.
 
-A gap of two heartbeat intervals or a degraded heartbeat restarts the uncordon wait.
+The default wait in that release is 30 seconds of uninterrupted healthy heartbeats. To check the configured wait, look for `healthy_before_uncordon_seconds` under `[runner.health]` in the daemon's configuration.
+
+A gap of two heartbeat intervals or a degraded heartbeat restarts the wait.
 Clearing automatic quarantine preserves an operator's cordon, drain, or revocation.
 
 Use credentials with `runner:read` permission.
@@ -116,7 +118,7 @@ Install `jq` for this filtered JSON example.
 agentsfleet platform runners show <RUNNER_ID> --json | jq '{id, status, liveness, cordon}'
 ```
 
-For an automatically quarantined host, the output resembles:
+This example shows a host in automatic quarantine.
 
 ```text
 {
@@ -139,15 +141,13 @@ The filter above then shows `"cordon": null`.
 
 ## Limits
 
-Work after the last complete checkpoint can repeat, including external actions.
-Make those actions safe to repeat.
 Checkpoints do not restore process memory or files outside the recovery workspace.
 
 Workspace recovery requires a snapshot-capable Linux sandbox and configured private file storage.
 A workspace still being built cannot publish a history-only checkpoint.
 
+Let running tasks finish before upgrading. This release cannot resume tasks from older checkpoint formats.
 Upgrade the server, runners, dashboard, and command-line interface (CLI) together.
-Finish running tasks before upgrading; older task checkpoint formats cannot resume under this release.
 
 ## Related pages
 
