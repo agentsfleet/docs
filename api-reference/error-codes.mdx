@@ -3,7 +3,7 @@ title: Error codes
 description: API error response fields and stable error codes.
 type: reference
 audience: user
-verified: 2026-12-03
+verified: 2026-12-12
 executable: false
 ---
 
@@ -87,22 +87,22 @@ A code marked **Retired** appears in older records. Its HTTP column shows the or
 | <span id="UZ-AUTH-002"></span>`UZ-AUTH-002` | 401 | Unauthorized | Send a valid token in `Authorization: Bearer <TOKEN>`. |
 | <span id="UZ-AUTH-003"></span>`UZ-AUTH-003` | 401 | Token expired | Your token expired. Sign in again to get a new one. |
 | <span id="UZ-AUTH-004"></span>`UZ-AUTH-004` | 503 | Authentication service unavailable | Authentication service is temporarily unavailable. Retry shortly. |
-| <span id="UZ-AUTH-005"></span>`UZ-AUTH-005` | 404 | Session not found | Session was not found. It may have expired or been invalidated. |
-| <span id="UZ-AUTH-006"></span>`UZ-AUTH-006` | 401 | Session expired | Your session has expired. Please sign in again. |
-| <span id="UZ-AUTH-011"></span>`UZ-AUTH-011` | 400 | Verification code did not match | The 6-digit code does not match the one shown in your browser. Re-enter it and try again. |
-| <span id="UZ-AUTH-012"></span>`UZ-AUTH-012` | 410 | Login session already consumed | This sign-in session already finished. If you still need to sign in, run `agentsfleet login` again. |
-| <span id="UZ-AUTH-013"></span>`UZ-AUTH-013` | 410 | Login session aborted | Too many incorrect codes, cancellation, or a newer attempt closed this sign-in session. Run `agentsfleet login` again. |
-| <span id="UZ-AUTH-014"></span>`UZ-AUTH-014` | 409 | Login session not approved | This login session is not approved yet. Approve it in your browser, then submit the code. |
-| <span id="UZ-AUTH-015"></span>`UZ-AUTH-015` | 409 | Login session already approved | The browser has already approved this sign-in. Instead of calling `/approve` again, continue with the code shown in the browser. |
-| <span id="UZ-AUTH-016"></span>`UZ-AUTH-016` | 400 | Invalid command-line public key | The supplied public_key is malformed. Expect base64url-encoded P-256 SubjectPublicKeyInfo. |
-| <span id="UZ-AUTH-017"></span>`UZ-AUTH-017` | 400 | Invalid token name | token_name must contain 1 to 64 characters from space through tilde. |
-| <span id="UZ-AUTH-018"></span>`UZ-AUTH-018` | 400 | Invalid verification code shape | verification_code must contain exactly 6 decimal digits. |
-| <span id="UZ-AUTH-019"></span>`UZ-AUTH-019` | 400 | Invalid ciphertext | ciphertext is missing or empty. Expect a base64url-encoded AES-256-GCM output. |
-| <span id="UZ-AUTH-020"></span>`UZ-AUTH-020` | 400 | Invalid nonce | nonce is missing, empty, or the wrong length. Expect a base64url-encoded 12-byte value. |
+| <span id="UZ-AUTH-005"></span>`UZ-AUTH-005` | 404 | Session not found | **Retired.** The former login session route was removed. Sign in again with `agentsfleet login`. |
+| <span id="UZ-AUTH-006"></span>`UZ-AUTH-006` | 401 | Session expired | **Retired.** The former login session route was removed. Sign in again with `agentsfleet login`. |
+| <span id="UZ-AUTH-011"></span>`UZ-AUTH-011` | 400 | Verification code did not match | **Retired.** The former login session route was removed. Sign in with `agentsfleet login`. |
+| <span id="UZ-AUTH-012"></span>`UZ-AUTH-012` | 410 | Login session already consumed | **Retired.** The former login session route was removed. Sign in with `agentsfleet login`. |
+| <span id="UZ-AUTH-013"></span>`UZ-AUTH-013` | 410 | Login session aborted | **Retired.** The former login session route was removed. Sign in with `agentsfleet login`. |
+| <span id="UZ-AUTH-014"></span>`UZ-AUTH-014` | 409 | Login session not approved | **Retired.** The former login session route was removed. Sign in with `agentsfleet login`. |
+| <span id="UZ-AUTH-015"></span>`UZ-AUTH-015` | 409 | Login session already approved | **Retired.** The former login session route was removed. Sign in with `agentsfleet login`. |
+| <span id="UZ-AUTH-016"></span>`UZ-AUTH-016` | 400 | Invalid command-line public key | **Retired.** The former login session route was removed. Sign in with `agentsfleet login`. |
+| <span id="UZ-AUTH-017"></span>`UZ-AUTH-017` | 400 | Invalid token name | **Retired.** The former login session route was removed. Sign in with `agentsfleet login`. |
+| <span id="UZ-AUTH-018"></span>`UZ-AUTH-018` | 400 | Invalid verification code shape | **Retired.** The former login session route was removed. Sign in with `agentsfleet login`. |
+| <span id="UZ-AUTH-019"></span>`UZ-AUTH-019` | 400 | Invalid ciphertext | **Retired.** The former login session route was removed. Sign in with `agentsfleet login`. |
+| <span id="UZ-AUTH-020"></span>`UZ-AUTH-020` | 400 | Invalid nonce | **Retired.** The former login session route was removed. Sign in with `agentsfleet login`. |
 | <span id="UZ-AUTH-022"></span>`UZ-AUTH-022` | 403 | Insufficient scope | Read the required scope in `detail`. Use a credential with that scope and access to the resource. |
-| <span id="UZ-AUTH-023"></span>`UZ-AUTH-023` | 401 | Command-line credential revoked | This credential was revoked by a logout or by a newer login from this machine. Run `agentsfleet login` to get a new one. |
-| <span id="UZ-AUTH-024"></span>`UZ-AUTH-024` | 404 | Command-line credential not found | You have no live credential with that identifier. It may be revoked, or it may not be yours. |
-| <span id="UZ-AUTH-025"></span>`UZ-AUTH-025` | 401 | Credential exchange failed | Login could not exchange the browser session for a durable credential, so nothing was saved. The session likely expired. Run `agentsfleet login` again. |
+| <span id="UZ-AUTH-023"></span>`UZ-AUTH-023` | 401 | Command-line credential revoked | **Retired.** Command-line login now uses OAuth tokens and API keys. Run `agentsfleet login` to sign in again. |
+| <span id="UZ-AUTH-024"></span>`UZ-AUTH-024` | 404 | Command-line credential not found | **Retired.** Command-line login now uses OAuth tokens and API keys. Run `agentsfleet login` to sign in again. |
+| <span id="UZ-AUTH-025"></span>`UZ-AUTH-025` | 401 | Credential exchange failed | The command-line OAuth token exchange or refresh failed, or the local session changed during refresh. Run `agentsfleet login` again. |
 | <span id="UZ-AUTH-026"></span>`UZ-AUTH-026` | 403 | Owner only | Only the account owner can store secrets, connect integrations, or manage members. Ask the owner to make this change. |
 
 ### Invites and members
