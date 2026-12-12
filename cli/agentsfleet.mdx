@@ -7,6 +7,8 @@ verified: 2026-12-12
 executable: false
 ---
 
+import { SUPPORT_EMAIL } from "/snippets/contact.mdx";
+
 ## Synopsis
 
 The command-line interface (CLI) manages workspaces, fleets, access, secrets, and memory.
@@ -167,7 +169,9 @@ The terminal polls until you approve, deny, or cancel the request, or the code e
 | `agentsfleet whoami` | Shows who this terminal is signed in as, the credential's source (`environment` or `file`), and the server it talks to. |
 | `agentsfleet doctor` | Checks client settings, authentication, and API access. |
 
-If logout warns that the client could not revoke your refresh token, the token stays live until you revoke it at the identity provider.
+If logout warns that the client could not revoke your refresh token, the token stays live until revoked at the identity provider.
+For hosted `agentsfleet`, email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> from your account address to ask support to revoke the grant.
+For self-hosted deployments, ask your identity-provider administrator to revoke the application grant for your account.
 
 In machine-readable output, treat the refresh token as live if `credential_revoke` is `"failed"`.
 
