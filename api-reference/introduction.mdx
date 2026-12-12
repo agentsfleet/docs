@@ -3,7 +3,7 @@ title: API introduction
 description: Send a message to a fleet and read its reply.
 type: explanation
 audience: user
-verified: 2026-12-03
+verified: 2026-12-12
 executable: false
 ---
 
@@ -20,16 +20,17 @@ A script can reuse a fleet's instructions and tools. For example, it can ask the
 ### Authenticate
 
 In the dashboard, open **Account menu → Security → Create API key**.
-Save the full key starting with `agt_t` now because it appears only once.
+Save the full key starting with `ak_` now because it appears only once.
 The key list shows the last four characters when available.
 
 Send the key as `Authorization: Bearer <API_KEY>`. The key uses the permissions of the person who created it.
 
 To check a key, call `GET /v1/users/me`. It returns your identity, account, credential type, and scopes.
 
-For interactive use, `agentsfleet login` saves a personal command-line credential starting with `afc_`. Signing in to the same server with the same account and machine name replaces the old credential.
+For interactive use, `agentsfleet login` signs in through your browser and saves a short-lived identity token with a rotating refresh token.
+Before an authenticated command runs, the client refreshes tokens with 60 seconds or less left and saves the rotated tokens locally.
 
-`agentsfleet logout` asks the server to revoke the credential and clears the local copy. If the server cannot revoke it, [follow the sign-out recovery steps](/cli/agentsfleet#account-and-diagnosis). If you know the credential's identifier, you can also revoke it with your personal session using `DELETE /v1/cli-credentials/{id}`.
+`agentsfleet logout` revokes this computer's refresh token at the identity provider and clears the local copy. If revocation fails, [check the sign-out notes](/cli/agentsfleet#account-and-diagnosis).
 
 Browser session tokens use the identity provider’s published signing keys. Keys refresh after six hours. If the provider is unavailable, previously confirmed keys remain usable for at most fifteen more minutes.
 

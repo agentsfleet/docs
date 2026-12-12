@@ -3,7 +3,7 @@ title: Client configuration
 description: Check which server and credential the agentsfleet client uses.
 type: reference
 audience: user
-verified: 2026-12-03
+verified: 2026-12-12
 executable: false
 ---
 
@@ -15,10 +15,10 @@ The client checks `--api` first, then `AGENTSFLEET_API_URL`, then the server sav
 
 `AGENTSFLEET_API_KEY` overrides the saved login credential. For unattended commands, supply the key through your secret manager to keep it out of command history.
 
-Run `agentsfleet login` with a browser on the same computer. Compare the check code in both places before choosing **Authorize**. The terminal completes sign-in after approval.
+Run `agentsfleet login` with a browser on the same computer. Choose **Allow** after confirming you started sign-in. The terminal completes sign-in after approval.
 
-For a remote terminal or another device, use `agentsfleet login --no-open` with manual code entry.
-See [terminal sign-in](/cli/agentsfleet#browser-on-this-computer) for cancellation, browser launch failures, and manual steps.
+For a remote terminal or another device, use `agentsfleet login --no-open` and approve the code in any browser.
+See [terminal sign-in](/cli/agentsfleet#browser-on-this-computer) for cancellation, browser launch failures, and device sign-in steps.
 
 `agentsfleet login` accepts no token on the command line or from piped input.
 
@@ -43,8 +43,8 @@ If `source` reads `environment`, the client used `AGENTSFLEET_API_KEY`. To use y
 | Name | Effect | Default | Valid range |
 |---|---|---|---|
 | `AGENTSFLEET_API_URL` | Sets the API base URL. | Server saved at login, then `https://api.agentsfleet.net` | URL beginning with `http://` or `https://` |
-| `AGENTSFLEET_DASHBOARD_URL` | Sets the dashboard origin for browser sign-in. Set it when you host your own dashboard. | `https://app.agentsfleet.net` for the public API | `http://` or `https://` origin without an extra path, query, fragment, or credentials |
-| `AGENTSFLEET_API_KEY` | Uses a service key for authenticated requests. The client leaves this key in the environment. | None | Valid tenant API key starting with `agt_t` |
+| `AGENTSFLEET_DASHBOARD_URL` | Optional dashboard base URL normalized at startup (trailing slashes removed); sign-in does not read it and reads `app_url` from `GET /v1/auth/cli-config`. | `https://app.agentsfleet.net` for the public API | Any nonempty string (not validated at startup) |
+| `AGENTSFLEET_API_KEY` | Uses a service key for authenticated requests. The client leaves this key in the environment. | None | Valid tenant API key starting with `ak_` |
 | `AGENTSFLEET_STATE_DIR` | Stores local credentials, settings, and telemetry consent. | `~/.config/agentsfleet` | Writable directory path |
 | `NO_COLOR` | Disables color when set to a nonempty value. | Unset | Any nonempty text |
 | `AGENTSFLEET_REDUCED_MOTION` | Uses a static request status when set to a nonempty value. | Unset | Any nonempty text |
@@ -60,7 +60,7 @@ If your saved login has no server and you haven't specified one, the client repo
 
 Use the issuing server's address with `--api <API_URL>` or `AGENTSFLEET_API_URL`. You can also run `agentsfleet login` again.
 
-Run `agentsfleet doctor` to see why the client stopped, or `agentsfleet logout` to sign out. If logout warns that the server could not revoke your credential, [recover from a failed sign-out](/cli/agentsfleet#account-and-diagnosis).
+Run `agentsfleet doctor` to see why the client stopped, or `agentsfleet logout` to sign out. If logout warns that the identity provider could not revoke your refresh token, [check the sign-out notes](/cli/agentsfleet#account-and-diagnosis).
 
 For other failures, see the [exit codes](/cli/flags#errors).
 

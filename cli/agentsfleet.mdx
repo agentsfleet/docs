@@ -3,9 +3,11 @@ title: Command reference
 description: Commands available in the agentsfleet command-line client.
 type: reference
 audience: user
-verified: 2026-12-03
+verified: 2026-12-12
 executable: false
 ---
+
+import { SUPPORT_EMAIL } from "/snippets/contact.mdx";
 
 ## Synopsis
 
@@ -96,10 +98,9 @@ Write these after `login`. Only `agentsfleet login` reads them.
 
 | Option | Effect | Default | Unit or range |
 |---|---|---|---|
-| `--no-open` | Uses manual code entry and prints a URL you can open on another device. | `false` | Boolean |
+| `--no-open` | Uses device authorization and prints a link and code to approve on another device. | `false` | Boolean |
 | `--no-input` | Returns an error instead of asking a question. | `false` | Boolean |
 | `--force` | Signs in again even when this computer already holds a credential. | `false` | Boolean |
-| `--token-name <LABEL>` | Sets a label on this sign-in request. | The platform family name | 1 to 64 characters from space through tilde |
 
 #### Browser on this computer
 
@@ -114,8 +115,6 @@ Write these after `login`. Only `agentsfleet login` reads them.
    ──────────────────────────────
    Open this link in a browser on this computer.
      login_url  ·  <varies>
-   Check code: <varies>
-   Confirm the code matches before you authorize.
    Waiting for authorization… (Esc to cancel)
    browser: opened
    <varies>
@@ -123,27 +122,25 @@ Write these after `login`. Only `agentsfleet login` reads them.
    ✓ signed in as <varies> — <varies>
    ```
 
-2. Compare the check code in your browser with the code in your terminal.
-3. Choose **Authorize** only if you started the sign-in and both codes match. Otherwise, choose **Deny**.
+2. Review the requested access in your browser.
+3. Choose **Allow** only if you started the sign-in. Otherwise, choose **Deny**.
 
-After approval, the client saves this computer's credential and checks your identity. The terminal then shows your name and account.
+After approval, the client saves this computer's tokens and checks your identity. The terminal then shows your name and account.
 
-The browser shows **Authorization granted** after sign-in succeeds. You can close that tab and return to your terminal.
+The browser confirms that sign-in succeeded. You can close that tab and return to your terminal.
 
-Press **Esc** or **Ctrl+C** while waiting to cancel. The waiting request expires after five minutes.
+Press **Esc** or **Ctrl+C** while waiting to cancel.
 
-Once **Finalizing sign-in…** appears, cancellation is disabled until sign-in finishes. Keep the terminal open until it reports the result.
+Once **Finalizing sign-in…** appears, **Esc** no longer cancels sign-in, though **Ctrl+C** still aborts the token exchange. Keep the terminal open until it reports the result.
 
 If the browser does not open, open the printed `login_url` on this computer.
 If the browser cannot reach your terminal, cancel while waiting and restart with `--no-open`.
-Start a new sign-in if the request expires.
 
 #### Browser on another device
 
-Use manual code entry for a remote terminal, such as a Secure Shell (SSH) session, or a browser on another device.
-Manual sign-in requires terminal input, so omit `--no-input`.
+Use device authorization for a remote terminal, such as a Secure Shell (SSH) session, or a browser on another device.
 
-1. Start manual sign-in in your interactive terminal.
+1. Start device sign-in in your interactive terminal.
 
    ```bash
    agentsfleet login --no-open
@@ -152,33 +149,31 @@ Manual sign-in requires terminal input, so omit `--no-input`.
    ```text
    Sign in to the agentsfleet CLI
    ──────────────────────────────
-     session_id  ·  <varies>
-     login_url   ·  <varies>
-   browser: not opened (open URL manually)
-   Enter the 6-digit verification code shown in your browser: <varies>
+     verification_url  ·  <varies>
+     user_code         ·  <varies>
+   Open the link above in any browser and approve the code.
+   ✓ signed in as <varies> — <varies>
    ```
 
-2. Open the printed `login_url` in your browser.
-3. Choose **Authorize** only if you started this sign-in.
-4. Enter the browser's six-digit verification code in the terminal that started sign-in.
+2. Open the printed `verification_url` in any browser.
+3. Confirm the printed `user_code` matches what your browser shows, then approve sign-in.
 
-The terminal reports **signed in as** with your name and account after sign-in succeeds.
-After the terminal verifies your code, the browser replaces the code with **Authorization granted**.
+The terminal polls until you approve, deny, or cancel the request, or the code expires. After approval, the terminal reports **signed in as** with your name and account.
 
 ### Account and diagnosis
 
 | Command | Effect |
 |---|---|
 | `agentsfleet login` | Opens same-computer browser authorization and saves a credential after approval. |
-| `agentsfleet logout` | Asks the server to revoke this computer's credential and cancel unfinished sign-ins. It clears the local credential file. Browser sessions stay signed in. |
+| `agentsfleet logout` | Revokes this computer's refresh token at the identity provider and clears local state. Browser sessions stay signed in. |
 | `agentsfleet whoami` | Shows who this terminal is signed in as, the credential's source (`environment` or `file`), and the server it talks to. |
 | `agentsfleet doctor` | Checks client settings, authentication, and API access. |
 
-If logout warns that the machine credential is still live, sign in to the server that issued it. Run `agentsfleet login --api <API_URL>` with that server's address, the same account, and the same machine name. This replaces the old credential.
+If logout warns that the client could not revoke your refresh token, the token stays live until revoked at the identity provider.
+For hosted `agentsfleet`, email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> from your account address to ask support to revoke the grant.
+For self-hosted deployments, ask your identity-provider administrator to revoke the application grant for your account.
 
-Run `agentsfleet logout` again to revoke the new credential.
-
-In machine-readable output, treat the credential as live if `credential_revoke` is `"failed"`. If `server_revoke` is `"failed"`, cancellation of unfinished sign-ins is unconfirmed.
+In machine-readable output, treat the refresh token as live if `credential_revoke` is `"failed"`.
 
 ### Terminal pet
 
