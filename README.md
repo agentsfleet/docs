@@ -13,12 +13,12 @@ A fleet is a personal agent with an ongoing job. It can run when you send a mess
 [Create your first fleet](https://docs.agentsfleet.net/quickstart) or [send work through the API](https://docs.agentsfleet.net/api-reference/introduction).
 In the dashboard, [review tool access](https://docs.agentsfleet.net/fleets/approvals) in the fleet's conversation and [see spending by fleet](https://docs.agentsfleet.net/billing/budgets) under **Usage**.
 
-<img src="images/guffy.webp" alt="Guffy, an ivory desk bird with mint wings." width="220" />
+<img src="images/guffy.webp" alt="Guffy, an ivory bird with mint wings and a signal badge." width="220" height="220" />
 
 Meet Guffy, the agentsfleet mascot.
 
 [![Docs](https://img.shields.io/badge/agentsfleet-Docs-B8F0CE?style=for-the-badge)](https://docs.agentsfleet.net)
-[![Get in touch with the team](https://img.shields.io/badge/agentsfleet-Get_in_touch_with_the_team-B8F0CE?style=for-the-badge)](https://accounts.agentsfleet.net/waitlist)
+[![Sign up for early access](https://img.shields.io/badge/agentsfleet-Sign_up_for_early_access-B8F0CE?style=for-the-badge&labelColor=151716)](https://accounts.agentsfleet.net/waitlist)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 </div>
