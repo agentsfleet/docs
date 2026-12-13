@@ -3,7 +3,7 @@ title: Run and control a fleet
 description: Inspect a fleet, send a message, stop a reply, or retire the fleet.
 type: how-to
 audience: user
-verified: 2026-12-03
+verified: 2026-12-13
 executable: false
 ---
 
@@ -11,7 +11,8 @@ executable: false
 
 Use the dashboard or command line to check a fleet's work and decide what happens next. The commands below use your active workspace.
 
-In the dashboard, select a fleet by name under **Your Fleets** to return to its conversation.
+Choose a name under **Your Fleets**, or open **Search** with **Ctrl+K** or **Command+K**.
+Type the fleet name. Choose **Load more fleets** if the result is missing.
 
 ## Before you begin
 
@@ -70,6 +71,16 @@ In the dashboard, select a fleet by name under **Your Fleets** to return to its 
 4. To interrupt a running reply, choose **Stop** in the message field. The turn reads **Stopped** if the request succeeds. You can send another message to the same fleet.
 
 ### Inspect current work in chat
+
+On a large screen, **Summary** shows or hides the panel beside chat. On a phone, it takes you to the details above the messages.
+
+| To do this | Choose |
+| --- | --- |
+| See the latest plan, when available | **Show plan** |
+| Go to a question in chat | **Review question** |
+| Return to the newest reply | **Jump to latest** |
+
+A suggested reply fills the message field. Edit the text before you choose **Send**.
 
 To start a durable background task, describe the goal and how to tell when it is done in a message to your fleet.
 Task support requires a runner configured for tasks and a decision model.

@@ -1,15 +1,25 @@
 ---
-title: Connect a provider
+title: Connect an app
 description: Connect a workspace to GitHub, Slack, Zoho Desk, Jira, or Linear.
 type: how-to
 audience: user
-verified: 2026-12-03
+verified: 2026-12-13
 executable: false
 ---
 
 ## What this does
 
-Open **Connected apps** to authorize a provider account for one workspace. Fleets in that workspace can use the connection unless you revoke their access. GitHub also requires a grant for specific repositories.
+Connect a service once for your workspace. Fleets in that workspace can use the connection unless you revoke their access. For GitHub, you also choose which repositories each fleet can use.
+
+| App | Example task |
+| --- | --- |
+| GitHub | Review a pull request in a selected repository. |
+| Slack | Answer a mention in a channel. |
+| Linear | Check an issue and post an update. |
+| Jira | Read a ticket and reply to a comment. |
+| Zoho Desk | Look up a support ticket. |
+
+These apps connect directly. The same page lists Model Context Protocol (MCP) servers separately.
 
 If the provider asks you to paste a static API key, [store it as a secret](/fleets/secrets).
 
@@ -17,11 +27,8 @@ If the provider asks you to paste a static API key, [store it as a secret](/flee
 
 You must own the account that holds the workspace.
 You also need permission to connect the provider account.
-Supported providers are GitHub, Slack, Zoho Desk, Jira, and Linear.
 
-**Connected apps** lists the providers the platform offers. Opening the page doesn’t connect any accounts.
-
-**Connected** means the workspace saved your authorization. The card shows the account label when available. The page doesn’t check with the provider, so a request can still fail if access expired or someone revoked it.
+**Connected** means the workspace saved your authorization. The card shows the account label when available. The provider can still reject a request if access expires.
 
 Each connection covers only the permissions you approved. For example, the Zoho Desk connection supports reading organization data.
 
@@ -29,9 +36,9 @@ If a provider needs platform setup, choose **Request access** to register your i
 
 ## Steps
 
-1. Open **Connected apps** in the dashboard sidebar.
+1. Open **Apps & tools** in the dashboard sidebar.
 
-2. Choose a provider and click **Connect**.
+2. Under **App connections**, choose **Connect** beside the service.
 
 3. Approve the requested access on the provider’s website. Stay signed in to agentsfleet with the same account until the browser returns.
 
@@ -63,7 +70,7 @@ A client with `connector:read` can check `GET /v1/workspaces/{workspace_id}/conn
 
 `not_connected` means the workspace has no saved connection. Choose **Connect**. For `unconfigured`, ask the platform administrator to configure the provider first.
 
-If the browser return fails or exceeds 25 seconds, return to **Connected apps** from the recovery page. Check its status, then start a fresh attempt if needed.
+If the connection fails, return to the dashboard. Open **Apps & tools** and check the connection before trying again.
 
 Never reuse a previous callback URL.
 
@@ -75,7 +82,7 @@ One GitHub App installation can belong to only one workspace. Another workspace 
 
 ## Remove or undo
 
-Choose **Disconnect** in **Connected apps**. This removes the saved connection and stops routing that provider's events to the workspace. Deleting the connector's secret, such as `github`, has the same effect.
+Choose **Disconnect** in **Apps & tools**. This removes the saved connection and stops routing that provider's events to the workspace. Deleting the connector's secret, such as `github`, has the same effect.
 
 To withdraw the provider's own authorization too, revoke the application in the provider's account settings. If disconnect returns `UZ-VAULT-004`, remove the model entries that still use the credential and try again.
 

@@ -8,14 +8,15 @@
 
 # Documentation for agentsfleet
 
-Give a fleet a job once. It can review each new pull request or check a service on a schedule. You can read the results and change the job in the same chat.
+Give a fleet a task in chat. Return to the same conversation to check the result or change the task.
 
 [Create your first fleet](https://docs.agentsfleet.net/quickstart) or [send work through the API](https://docs.agentsfleet.net/api-reference/introduction).
-In the dashboard, [review access requests](https://docs.agentsfleet.net/fleets/approvals) in chat. Open [Usage](https://docs.agentsfleet.net/billing/budgets) to see what each fleet costs.
 
-<img src="images/guffy.webp" alt="Guffy, the ivory bird with mint wings and a headset." width="220" height="220" />
+[Connect an app](https://docs.agentsfleet.net/fleets/connectors) · [Review access requests](https://docs.agentsfleet.net/fleets/approvals) · [Check costs](https://docs.agentsfleet.net/billing/budgets)
 
-Meet Guffy, the agentsfleet mascot.
+<img src="images/guffy.webp" alt="Guffy, the ivory bird with mint wings and a headset." width="148" height="148" />
+
+Meet Guffy, your fleet coordinator. In the [release demo](https://agentsfleet.net/#how-it-works), Guffy asks one agent to fix a failed export and another to test it.
 
 [![Docs](https://img.shields.io/badge/agentsfleet-Docs-B8F0CE?style=for-the-badge)](https://docs.agentsfleet.net)
 [![Try agentsfleet](https://img.shields.io/badge/agentsfleet-Try_agentsfleet-B8F0CE?style=for-the-badge&labelColor=151716)](https://accounts.agentsfleet.net/waitlist)

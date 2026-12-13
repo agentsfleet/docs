@@ -3,7 +3,7 @@ title: Error codes
 description: API error response fields and stable error codes.
 type: reference
 audience: user
-verified: 2026-12-12
+verified: 2026-12-13
 executable: false
 ---
 
@@ -141,7 +141,7 @@ A code marked **Retired** appears in older records. Its HTTP column shows the or
 |---|---|---|---|
 | <span id="UZ-SLK-010"></span>`UZ-SLK-010` | 401 | Invalid Slack signature | **Retired.** A Slack delivery whose signature does not verify now returns [`UZ-WH-010`](#UZ-WH-010), like every other signed delivery. |
 | <span id="UZ-SLK-011"></span>`UZ-SLK-011` | 401 | Stale Slack timestamp | **Retired.** A Slack delivery more than 5 minutes old now returns [`UZ-WH-011`](#UZ-WH-011). |
-| <span id="UZ-SLK-020"></span>`UZ-SLK-020` | 200 | Slack team not installed | **Retired.** A mention from a Slack team with no connector install returns `200` with `{"ignored": "team_not_mapped"}` and starts no run. Connect Slack again from **Connected apps**. |
+| <span id="UZ-SLK-020"></span>`UZ-SLK-020` | 200 | Slack team not installed | **Retired.** A mention from a Slack team with no connector install returns `200` with `{"ignored": "team_not_mapped"}` and starts no run. Connect Slack again from **Apps & tools**. |
 | <span id="UZ-SLK-022"></span>`UZ-SLK-022` | 502 | Slack token exchange failed | **Retired.** Slack connection failures use [`UZ-CONN-006`](#UZ-CONN-006). Restart the connection from the dashboard. |
 | <span id="UZ-SLK-030"></span>`UZ-SLK-030` | 502 | Slack answer post failed | **Retired.** Inspect event details and the Slack connection when an answer cannot be posted. |
 
@@ -448,7 +448,7 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-CRED-001"></span>`UZ-CRED-001` | 404 | Integration not connected | That integration isn't connected. Connect it from **Connected apps**, then try again. |
+| <span id="UZ-CRED-001"></span>`UZ-CRED-001` | 404 | Integration not connected | That integration isn't connected. Connect it from **Apps & tools**, then try again. |
 | <span id="UZ-CRED-002"></span>`UZ-CRED-002` | 503 | Credential broker not configured | The on-demand credential broker is not configured on this deployment. An operator must set it up before runners can mint credentials. |
 
 ### GitHub
