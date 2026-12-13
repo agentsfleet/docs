@@ -95,3 +95,64 @@ code, pre, kbd, samp {
   color: var(--docs-text);
   line-height: 1.7;
 }
+
+/* Leave enough room for an example and a short next step at phone widths. */
+:root {
+  --docs-panel: #ffffff;
+  --docs-divider: #e5e9e0;
+}
+.dark {
+  --docs-panel: #1c1f1d;
+  --docs-divider: #303631;
+}
+#content-area .fleet-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  margin-block: 1.5rem;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  background: var(--docs-panel);
+  border: 1px solid var(--docs-divider);
+  border-radius: 1.25rem;
+}
+#content-area .fleet-intro img {
+  margin: 0 auto;
+  width: clamp(6rem, 18vw, 9.25rem);
+  height: auto;
+}
+#content-area .fleet-intro > div {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+#content-area .fleet-intro p {
+  margin: 0;
+}
+#content-area .fleet-intro p + p {
+  margin-top: .55rem;
+}
+#content-area .fleet-intro strong {
+  color: var(--docs-text-primary);
+  font-size: 1.125rem;
+  letter-spacing: -.02em;
+}
+#content-area .fleet-intro a {
+  color: var(--docs-link);
+  font-weight: 700;
+  text-underline-offset: .2em;
+}
+#content-area .fleet-intro a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+#content-area :is(h2, h3) {
+  letter-spacing: -.02em;
+  line-height: 1.35;
+}
+#content-area :is(td, th) {
+  line-height: 1.55;
+  vertical-align: top;
+}
+#content-area :is(kbd, :not(pre) > code) {
+  overflow-wrap: anywhere;
+}

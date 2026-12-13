@@ -3,7 +3,7 @@ title: Command reference
 description: Commands available in the agentsfleet command-line client.
 type: reference
 audience: user
-verified: 2026-12-12
+verified: 2026-12-13
 executable: false
 ---
 
@@ -125,9 +125,9 @@ Write these after `login`. Only `agentsfleet login` reads them.
 2. Review the requested access in your browser.
 3. Choose **Allow** only if you started the sign-in. Otherwise, choose **Deny**.
 
-After approval, the client saves this computer's tokens and checks your identity. The terminal then shows your name and account.
-
-The browser confirms that sign-in succeeded. You can close that tab and return to your terminal.
+When the browser shows **Authorization granted**, close the tab and return to the terminal.
+The client saves the tokens on this computer and checks your identity.
+Wait for `signed in as` or `login complete` in the terminal.
 
 Press **Esc** or **Ctrl+C** while waiting to cancel.
 
@@ -177,7 +177,9 @@ In machine-readable output, treat the refresh token as live if `credential_revok
 
 ### Terminal pet
 
-Run Orbit, a local paddle game, in an interactive terminal. [Watch a round of Orbit (GIF)](/images/orbit-native.gif).
+Open the account menu in the dashboard and choose **Play Orbit**. The paddle game opens in a new tab and leaves your chat in place.
+
+To play in an interactive terminal, run the command below. [Watch a round of Orbit (GIF)](/images/orbit-native.gif).
 
 ```bash
 agentsfleet pet

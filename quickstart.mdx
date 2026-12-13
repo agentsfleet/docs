@@ -3,19 +3,17 @@ title: Your first fleet
 description: Create a fleet in the dashboard and give it a task.
 type: tutorial
 audience: user
-verified: 2026-12-03
+verified: 2026-12-13
 executable: false
 ---
 
 ## What you will build
 
-Create a fleet that turns team updates into three short bullets. It works with text you paste into chat and needs no external app connection.
+Turn a team update into three bullets. You can use the sample below without connecting an app.
 
 ## Before you begin
 
-You need a workspace with a model and an account with credit. If you already have access, open the dashboard below.
-
-[Try agentsfleet](https://accounts.agentsfleet.net/waitlist)
+You need a workspace with a model and an account with credit. [Request access](https://accounts.agentsfleet.net/waitlist) if you need an account.
 
 ## Steps
 
@@ -25,7 +23,7 @@ You need a workspace with a model and an account with credit. If you already hav
 
    ```text
    Summarize this update in three bullets: progress, blockers, and next actions.
-   Use only the text I send. Flag missing information rather than guessing.
+   Use only the text I send. Tell me what is missing.
 
    The signup page is ready for review.
    The welcome email still needs copy from Maya.
@@ -36,16 +34,22 @@ You need a workspace with a model and an account with credit. If you already hav
 
 ## Verify it works
 
-Look for three bullets. The first should mention the signup page. The second should name Maya’s email copy as the blocker.
+Check the reply against the update.
 
-Check that the last bullet covers tomorrow’s review and the email. Ask for a shorter version in the same chat.
+| Look for | What the reply should say |
+| --- | --- |
+| Progress | The signup page is ready for review. |
+| Blocker | Maya still needs to write the welcome email. |
+| Next steps | Review the page and finish the email tomorrow. |
+
+Ask for a shorter version in the same chat.
 
 If no model is available, ask the account owner to check [model settings](/fleets/model-providers).
 If the first send stops, choose **Resend** to retry the same message. For a failed follow-up, read the notice in [the fleet’s chat](/fleets/running).
 
 ## What you learned
 
-You created a fleet by sending a message and refined its answer in the same chat.
+Your first message created the fleet. To find it again, open **Search** and type its name.
 
 ## Related pages
 

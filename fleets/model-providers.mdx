@@ -3,7 +3,7 @@ title: Use your own model provider
 description: Store a model-provider credential and run fleets on it instead of the platform default.
 type: how-to
 audience: user
-verified: 2026-12-03
+verified: 2026-12-13
 executable: false
 ---
 
@@ -42,11 +42,14 @@ Output tokens must be positive and fit within the context window.
 
 ## Steps
 
-In the dashboard's account menu, open **Models** and choose **Create model**.
-Choose a provider and model, then **Add new key** or **Use saved key**.
-The saved-key list includes compatible credentials from this workspace, with values hidden.
+1. Open the account menu and choose **Models**.
+2. Look for **Active** beside the default for new work.
+3. Choose **Create model**.
+4. Choose a provider and model. For a custom provider, enter an HTTPS **Base URL**.
+5. Choose **Add new key** and enter a unique **Key name** and your **API key**. To reuse a key, choose **Use saved key** and select a compatible name under **Saved key**.
+6. Select **Make active** if you want this model as your account default.
+7. Choose **Create model**.
 
-Enable **Make active** to select this model as your account default, then choose **Create model**.
 If registration or activation fails after saving the key, use the offered retry or status check.
 The form retains completed work and avoids saving the same key again.
 

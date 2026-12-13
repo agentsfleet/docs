@@ -1,45 +1,62 @@
 ---
 title: Welcome to agentsfleet
-description: Create a fleet, give it a task, and review the result.
+description: Give a fleet a task. Follow its work in chat and decide what happens next.
 type: explanation
 audience: user
-verified: 2026-12-03
+verified: 2026-12-13
 executable: false
 ---
 
 ## What it is
 
-A **fleet** is an agent you give an ongoing job. Send a message to create one. You can come back to the same chat to read the results or change the job.
+A **fleet** is an agent with its own conversation. Send a message to start a task. Return to the same chat to change direction or read the result.
 
-[Try agentsfleet](https://accounts.agentsfleet.net/waitlist) or [create your first fleet](/quickstart).
+<div className="fleet-intro">
+  <img src="/images/guffy.webp" alt="Guffy, an ivory bird wearing a headset" width="148" height="148" />
+  <div>
+    <p><strong>Meet Guffy, your fleet coordinator.</strong></p>
 
-<Frame caption="Meet Guffy, the agentsfleet mascot.">
-  <img src="/images/guffy.webp" alt="Guffy, the ivory bird with mint wings and a headset." width="220" height="220" />
-</Frame>
+    <p>An export fails before a release. Guffy can ask one agent to fix it and another to test the fix.</p>
+
+    <p><a href="/quickstart">Create your first fleet</a></p>
+  </div>
+</div>
 
 ## Why it exists
 
-Suppose you want a second pair of eyes on every pull request (PR). [Connect GitHub and choose a repository](/tutorials/github-pr-reviewer). Your fleet can review each new PR without a fresh prompt.
+You can give a fleet a job that repeats. For example, [connect GitHub](/tutorials/github-pr-reviewer) and ask for a review whenever someone opens a pull request. The fleet posts its review on GitHub.
 
 ## How it behaves
 
-Send a follow-up, set a schedule, or let a connected app start the next run. For example, after a deployment you can ask for six checks, five minutes apart.
+Send a follow-up in chat, set a schedule or let an event start the next run.
 
-- [Connect an app](/fleets/connectors) for access to another service.
-- [Add a webhook](/fleets/webhooks) to start work when an event arrives.
-- [Use memory](/memory) to keep useful information between runs.
-- [Manage your workspaces](/workspaces/managing) to group fleets and their connections.
-- [Use the workspace API](/api-reference/introduction) to send work from another application.
+<CardGroup cols={2}>
+  <Card title="Follow a task" icon="comments" href="/fleets/running">
+    Find your fleet, check progress and answer a question.
+  </Card>
+  <Card title="Connect an app" icon="plug" href="/fleets/connectors">
+    Give a workspace access to an issue tracker, a repository or a support desk.
+  </Card>
+  <Card title="Respond to events" icon="bolt" href="/fleets/webhooks">
+    Start a run when a service sends a webhook.
+  </Card>
+  <Card title="Remember a decision" icon="bookmark" href="/memory">
+    Save a decision for the next run.
+  </Card>
+</CardGroup>
 
 ## Limits
 
-Your fleet needs access to the service it checks. Review [access requests](/fleets/approvals) in chat. Fleets in the same account share a [balance](/billing/budgets).
+A fleet needs permission to use each service. [Review access requests](/fleets/approvals) in chat. Fleets on the same account share a [balance](/billing/budgets).
 
 ## Related pages
 
+- [Request access to agentsfleet](https://accounts.agentsfleet.net/waitlist)
 - [How agentsfleet works](/concepts)
+- [Manage workspaces](/workspaces/managing)
 - [Command reference](/cli/agentsfleet)
+- [Send work through the API](/api-reference/introduction)
 - [Troubleshooting](/fleets/troubleshooting)
 - [Documentation index for agents](https://docs.agentsfleet.net/llms.txt)
 - [Full documentation in Markdown](https://docs.agentsfleet.net/llms-full.txt)
-- [Open-source guide files on GitHub](https://github.com/agentsfleet/docs)
+- [Guide source on GitHub](https://github.com/agentsfleet/docs)

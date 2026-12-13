@@ -3,7 +3,7 @@ title: Manage runners
 description: Register Linux runner hosts, set their policies, and read their state.
 type: explanation
 audience: operator
-verified: 2026-12-03
+verified: 2026-12-13
 executable: false
 ---
 
@@ -11,9 +11,11 @@ executable: false
 
 A runner is a process on a Linux host. The daemon assigns the work and keeps the result. Local tools run in an isolated Firecracker microVM.
 
-The runner uses [`guffbolt`](https://github.com/agentsfleet/agentsfleet/tree/main/rustd/guffbolt), our open-source Rust agent harness. `guffbolt` calls the model. When the model asks to use a tool, `guffbolt` sends the result back.
+The runner uses [`guffbolt`](https://github.com/agentsfleet/agentsfleet/tree/main/rustd/guffbolt), our open-source Rust agent harness. It runs tools and sends the results back to the model.
 
-<Frame caption="Guffy, the agentsfleet mascot.">
+[`guffbolt-ai`](https://github.com/agentsfleet/agentsfleet/tree/main/rustd/guffbolt-ai) connects the harness to model providers.
+
+<Frame caption="Guffy, your fleet coordinator, asks an agent to check a build. The runner gives the agent a place to work.">
   <img src="/images/guffy.webp" alt="Guffy, the ivory bird with mint wings and a headset." width="156" height="156" />
 </Frame>
 
