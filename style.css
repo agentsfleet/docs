@@ -1,8 +1,5 @@
-/* agentsfleet docs: signal branding.
- * Colors mirror ui/packages/design-system/src/tokens.css in the product repo.
- * docs.json owns the palette, page background, and heading/body font sources.
- * Custom CSS supplies variable weights, technical type, and reading rhythm.
- */
+/* Night Watch matches the agentsfleet homepage. Mintlify sets the root
+   theme class and uses docs.json for navigation, page backgrounds and fonts. */
 @font-face {
   font-family: "Manrope Variable";
   src: url("/fonts/Manrope-Variable.woff2") format("woff2");
@@ -21,21 +18,25 @@
 
 :root {
   --font-mono: "Commit Mono", ui-monospace, monospace;
-  --docs-bg: #f8f6f0;
-  --docs-text-primary: #14251f;
-  --docs-text: #435d52;
-  --docs-link: #06695e;
-  --docs-cta: #17211f;
+  --docs-bg: #e3eef3;
+  --docs-text-primary: #20242b;
+  --docs-text: #495361;
+  --docs-link: #006b63;
+  --docs-landscape: url("/images/lookout.svg#day");
+  --docs-panel: #f5fafc;
+  --docs-divider: #b7cbd7;
   --docs-cta-text: #ffffff;
 }
 
 .dark {
-  --docs-bg: #151716;
-  --docs-text-primary: #f2f0e9;
-  --docs-text: #c0c5bc;
-  --docs-link: #b8f0ce;
-  --docs-cta: #b8f0ce;
-  --docs-cta-text: #15221a;
+  --docs-bg: #08121f;
+  --docs-text-primary: #f5f6f8;
+  --docs-text: #c2c7d0;
+  --docs-link: #8aeacf;
+  --docs-landscape: url("/images/lookout.svg");
+  --docs-panel: #0e1c2d;
+  --docs-divider: #334b64;
+  --docs-cta-text: #092c2b;
 }
 
 body {
@@ -49,9 +50,9 @@ body {
 
 /* The navbar button has an inset fill; its text remains above that layer. */
 #topbar-cta-button > a {
-  background-color: var(--docs-cta);
+  background-color: var(--docs-link);
   color: var(--docs-cta-text);
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 #topbar-cta-button > a * {
@@ -59,7 +60,7 @@ body {
 }
 
 #topbar-cta-button > a > span {
-  background-color: var(--docs-cta);
+  background-color: var(--docs-link);
   border-radius: inherit;
 }
 
@@ -96,34 +97,37 @@ code, pre, kbd, samp {
   line-height: 1.7;
 }
 
-/* Leave enough room for an example and a short next step at phone widths. */
-:root {
-  --docs-panel: #ffffff;
-  --docs-divider: #e5e9e0;
-}
-.dark {
-  --docs-panel: #1c1f1d;
-  --docs-divider: #303631;
-}
+/* The landscape only loads on the welcome page. */
 #content-area .fleet-intro {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1rem;
   margin-block: 1.5rem;
-  padding: clamp(1rem, 4vw, 1.75rem);
+  overflow: hidden;
   background: var(--docs-panel);
   border: 1px solid var(--docs-divider);
   border-radius: 1.25rem;
 }
-#content-area .fleet-intro img {
-  margin: 0 auto;
-  width: clamp(6rem, 18vw, 9.25rem);
-  height: auto;
+#content-area .fleet-intro > div:first-child {
+  flex: 1 1 18rem;
+  padding: clamp(1.25rem, 3vw, 2rem) 0 clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2rem);
 }
-#content-area .fleet-intro > div {
+#content-area .fleet-lookout {
   flex: 1 1 15rem;
-  min-width: 0;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(90deg, var(--docs-panel), transparent 28%),
+    var(--docs-landscape) center / cover no-repeat;
+}
+#content-area .fleet-lookout img {
+  margin: 0;
+  width: min(58%, 11rem);
+  height: auto;
+  filter: drop-shadow(0 .5rem .6rem #06162c45);
 }
 #content-area .fleet-intro p {
   margin: 0;
@@ -133,16 +137,24 @@ code, pre, kbd, samp {
 }
 #content-area .fleet-intro strong {
   color: var(--docs-text-primary);
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   letter-spacing: -.02em;
 }
 #content-area .fleet-intro a {
-  color: var(--docs-link);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: .5rem;
+  padding-inline: 1rem;
+  background: var(--docs-link);
+  color: var(--docs-cta-text);
+  border: none;
+  border-radius: .75rem;
   font-weight: 700;
-  text-underline-offset: .2em;
+  text-decoration: none;
 }
 #content-area .fleet-intro a:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--docs-link);
   outline-offset: 4px;
 }
 #content-area :is(h2, h3) {
@@ -155,4 +167,21 @@ code, pre, kbd, samp {
 }
 #content-area :is(kbd, :not(pre) > code) {
   overflow-wrap: anywhere;
+}
+
+#content-area .fleet-intro a:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+@container (max-width: 35rem) {
+  #content-area .fleet-intro > div:first-child {
+    flex-basis: 100%;
+    padding: 1.25rem 1.25rem 0;
+    text-align: center;
+  }
+  #content-area .fleet-lookout {
+    min-height: 13rem;
+    background: var(--docs-landscape) center 58% / cover no-repeat;
+    mask-image: linear-gradient(transparent, black 18%);
+  }
 }

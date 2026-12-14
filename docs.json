@@ -6,9 +6,9 @@
     "default": "dark"
   },
   "colors": {
-    "primary": "#06695e",
-    "light": "#b8f0ce",
-    "dark": "#06695e"
+    "primary": "#006b63",
+    "light": "#8aeacf",
+    "dark": "#006b63"
   },
   "fonts": {
     "heading": {
@@ -493,8 +493,8 @@
   },
   "background": {
     "color": {
-      "light": "#f8f6f0",
-      "dark": "#151716"
+      "light": "#e3eef3",
+      "dark": "#08121f"
     }
   }
 }
