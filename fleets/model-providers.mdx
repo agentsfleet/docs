@@ -40,7 +40,9 @@ Supported formats are OpenAI-compatible chat, OpenAI Responses, Anthropic Messag
 Google Gemini, and Ollama.
 Output tokens must be positive and fit within the context window.
 
-Each model entry also declares its `inputs` capability list (for example `image`, `pdf`, `audio`, or `video`), which selects which file kinds travel directly to the model API. Attached files are never rejected because of the active model's `inputs` list. Every file lands in the fleet's sandbox so the model can inspect or convert it with sandbox tools.
+Each model entry declares an `inputs` capability list (such as `image`, `pdf`, `audio`, or `video`). Listed kinds travel directly to the model API.
+
+Attached files are never rejected because of the active model's `inputs` list. Every file lands in the fleet's sandbox so the model can inspect or convert it with sandbox tools.
 
 ## Steps
 
