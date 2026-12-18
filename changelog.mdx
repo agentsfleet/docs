@@ -7,6 +7,26 @@ description: "Product changes and upgrade notes."
   [Try agentsfleet](https://accounts.agentsfleet.net/waitlist)
 </Tip>
 
+<Update label="Dec 18, 2026" tags={["What's new", "CLI", "API reference"]}>
+  ## Send any file to a fleet on any model
+
+  Attach pictures, Portable Document Format (PDF) files, text, and Office documents up to 20 mebibytes (MiB) per file in **New fleet**, fleet chat, the command-line interface (CLI), or the API — with or without message text. [Read how to attach files](/fleets/running#attach-files-to-a-message).
+
+  ## What's new
+
+  - **Unified file attachments** — Browser file sends travel directly to the API in one multipart request, keep your draft and files if delivery fails, and show saved filename and size chips across reloads.
+  - **Every model reads every file** — Model catalogue entries declare their `inputs` media kinds for direct inline delivery, and the runner places every attached file in `/workspace/.agentsfleet/uploads/` alongside `poppler-utils` (`pdftotext`, `pdftoppm`, `pdfinfo`) and `pandoc` so open-weight and hosted models alike can read documents and spreadsheets.
+
+  ## CLI
+
+  - **`--attach <PATH>`** — Repeatable on `agentsfleet fleet create` and `agentsfleet fleet steer`, replacing `--image`. Message text is optional when `--attach` is supplied.
+
+  ## API reference
+
+  - **Multipart messages and fleet creation** — `POST /v1/workspaces/{workspace_id}/fleets` and `POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` accept `multipart/form-data` (`request` JSON + `file` parts up to 20 MiB each), and `TurnDetail` returns `uploads` metadata.
+  - **Error codes** — `UZ-AGT-026` and `UZ-AGT-027` are removed; `UZ-AGT-028` (`503`) reports unconfigured upload storage. [Read the error codes](/api-reference/error-codes#UZ-AGT-028).
+</Update>
+
 <Update label="Dec 13, 2026" tags={["What's new", "CLI"]}>
   ## Find a fleet and pick up where you left off
 

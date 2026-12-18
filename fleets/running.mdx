@@ -3,7 +3,7 @@ title: Run and control a fleet
 description: Inspect a fleet, send a message, stop a reply, or retire the fleet.
 type: how-to
 audience: user
-verified: 2026-12-13
+verified: 2026-12-18
 executable: false
 ---
 
@@ -69,6 +69,25 @@ Type the fleet name. Choose **Load more fleets** if the result is missing.
    Choose **Run details** on a recorded turn to inspect its result and request. Press **Escape** to close the details.
 
 4. To interrupt a running reply, choose **Stop** in the message field. The turn reads **Stopped** if the request succeeds. You can send another message to the same fleet.
+
+### Attach files to a message
+
+Attach any file up to 20 mebibytes (MiB) per file when starting a fleet or replying in chat. You can send text, files, or both in a single request.
+
+- **Dashboard:** Select the paperclip button in **New fleet** or any fleet chat to attach one or more files. Browser file sends travel directly to the API over Cross-Origin Resource Sharing (CORS). Saved turns show file chips with each filename and size across reloads.
+- **Command line:** Pass `--attach <PATH>` one or more times to `agentsfleet fleet create` or `agentsfleet fleet steer`. When `--attach` is provided, the message text is optional and `fleet steer` sends the files directly without opening interactive chat.
+
+  ```bash
+  agentsfleet fleet steer <FLEET_ID> "Summarize these files" --attach report.pdf --attach numbers.xlsx
+  ```
+
+  ```text
+  <varies>
+  ```
+
+- **API:** Post `multipart/form-data` to `POST /v1/workspaces/{workspace_id}/fleets` or `POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` with a leading `request` JSON part followed by one `file` part per attachment.
+
+Every attached file is stored for the fleet and placed in the sandbox under `/workspace/.agentsfleet/uploads/`. When the active model accepts a file's media kind directly, the runner also sends it inline. For Portable Document Format (PDF) and Office files, the sandbox includes `pdftotext`, `pdftoppm`, `pdfinfo`, and `pandoc` so any model can read them.
 
 ### Inspect current work in chat
 

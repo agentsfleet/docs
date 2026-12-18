@@ -3,7 +3,7 @@ title: Command reference
 description: Commands available in the agentsfleet command-line client.
 type: reference
 audience: user
-verified: 2026-12-13
+verified: 2026-12-18
 executable: false
 ---
 
@@ -252,7 +252,7 @@ Talk to it with: agentsfleet fleet steer <FLEET_ID>
 |---|---|---|
 | `--name <NAME>` | Names the fleet. | A name based on the fleet identifier |
 | `--model <REF>` | Selects an eligible `items[].ref` from `GET /v1/workspaces/{workspace_id}/models?purpose=runtime`. | The workspace default model |
-| `--image <PATH>` | Attaches one image up to 5 mebibytes in `png`, `jpeg`, `gif`, or `webp` format. Also available on `fleet steer` with a message. | No image |
+| `--attach <PATH>` | Attaches a file up to 20 mebibytes (repeatable). Also available on `fleet steer`; when given, the message argument is optional. | No attachments |
 
 With `--json`, creation prints `fleet_id` and `turn_id`.
 Run `agentsfleet fleet steer @nightly-health` without a message to open an interactive chat with the fleet.
@@ -271,7 +271,7 @@ Archive a fleet to keep its history readable. Deleting the fleet also removes it
 
 | Command | Effect |
 |---|---|
-| `agentsfleet fleet create <MESSAGE>` | Creates the fleet and sends its first message. |
+| `agentsfleet fleet create [MESSAGE]` | Creates the fleet and sends its first message, attached files, or both. |
 | `agentsfleet fleet show <FLEET_ID>` | Shows one fleet. |
 | `agentsfleet fleet list` | Lists fleets in the active workspace. `--starting-after <CURSOR>` fetches the next page. With `--json`, it prints the server's page as returned. |
 | `agentsfleet fleet status` | Shows every fleet in the active workspace, including how many approvals each one is waiting on. It takes no identifier — use `agentsfleet fleet show <FLEET_ID>` for one fleet. |
@@ -279,7 +279,7 @@ Archive a fleet to keep its history readable. Deleting the fleet also removes it
 | `agentsfleet fleet delete <FLEET_ID>` | Permanently deletes a fleet in any status, including its history and stored data. |
 | `agentsfleet fleet logs <FLEET_ID>` | Shows recent activity for one fleet. Pass its identifier as an argument or with `--fleet`. |
 | `agentsfleet fleet turns <FLEET_ID>` | Lists the fleet's past messages and replies. |
-| `agentsfleet fleet steer <FLEET_ID> [MESSAGE]` | Sends a message and streams the reply. Omit the message in a terminal to open chat. Use the fleet identifier or `@NAME`. |
+| `agentsfleet fleet steer <FLEET_ID> [MESSAGE]` | Sends a message, attached files, or both and streams the reply. Omit both the message and `--attach` in a terminal to open chat. Use the fleet identifier or `@NAME`. |
 | `agentsfleet fleet triggers list <FLEET_ID>` | Lists the events that can wake a fleet. |
 | `agentsfleet fleet triggers delete <FLEET_ID> <TRIGGER_ID>` | Removes a trigger. Future events from it stop waking the fleet. |
 | `agentsfleet fleet model use <FLEET_ID> <MODEL_REF>` | Selects the model for future runs. Use a model reference from the workspace model list. |
