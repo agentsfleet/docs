@@ -37,14 +37,14 @@ If those links fail, open the [navigation file](https://raw.githubusercontent.co
 
 Before editing, read `AGENTS.md`, `.orly/standards/docs.md` and `.orly/standards/docs-pages.md`. For changelog edits, also read `.orly/standards/changelog.md`.
 
-1. Use Bun 1.4.5, then install the pinned documentation tools. Repository scripts run Mintlify with Bun.
+1. Use Bun 1.5.0, then install the pinned documentation tools. Repository scripts run Mintlify with Bun.
 
 ```bash
 bun install --frozen-lockfile
 ```
 
 ```text
-bun install v1.4.5 (<varies>)
+bun install v1.5.0 (<varies>)
 <varies>
 ```
 
