@@ -3,7 +3,7 @@ title: Configure a webhook
 description: Send signed provider events to a fleet.
 type: how-to
 audience: user
-verified: 2026-12-13
+verified: 2026-12-19
 executable: false
 ---
 
@@ -15,7 +15,7 @@ A webhook can start a run once agentsfleet verifies the sender’s signature. Us
 
 For a connected GitHub App, use the workspace installation.
 
-For a fleet webhook URL, save the sender's signing value in a workspace secret's `webhook_secret` field. For Svix, store the full `whsec_` value there. Use **Secrets** or [the secrets command](/fleets/secrets).
+For a fleet webhook URL, save the sender's signing value as a `webhook_secret` secret containing only `{"webhook_secret":"<VALUE>"}`. For Svix, store the full `whsec_` value there. Run `agentsfleet secrets create <NAME> --kind webhook_secret --data=@-` or see [Manage secrets](/fleets/secrets).
 
 A custom webhook source uses lowercase letters, digits, and hyphens. It must be unique within the fleet. The names `approval` and `github` are reserved.
 
@@ -92,7 +92,7 @@ A response with HTTP `200` and an `ignored` reason explains why the trigger did 
 | `UZ-WH-001` | The webhook URL is wrong, or the fleet or trigger was removed. | Copy the current URL from its trigger. |
 | `UZ-WH-010` | Signature verification failed. | Use the same signing secret and recipe on both sides. |
 | `UZ-WH-011` | The signed timestamp differs by more than five minutes. | Correct the sender clock. |
-| `UZ-WH-020` | The workspace has no usable signing credential. | Set `webhook_secret` in the workspace secret named by the trigger. |
+| `UZ-WH-020` | The workspace has no usable signing credential. | Save a `webhook_secret` secret containing only `{"webhook_secret":"<VALUE>"}` under the trigger's secret name. |
 | HTTP `413` | The request exceeds the server's body limit. | Reduce the body size. The default limit is 1 MiB. |
 
 For a rate-limited delivery, the sender should wait for the delay in the `Retry-After` response header before retrying.

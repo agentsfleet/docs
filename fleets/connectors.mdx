@@ -1,9 +1,9 @@
 ---
 title: Connect an app
-description: Connect a workspace to GitHub, Slack, Zoho Desk, Jira, or Linear.
+description: Connect a workspace to GitHub, Slack, Zoho Desk, Jira, Linear, or Pushover.
 type: how-to
 audience: user
-verified: 2026-12-13
+verified: 2026-12-19
 executable: false
 ---
 
@@ -18,6 +18,7 @@ Connect a service once for your workspace. Fleets in that workspace can use the 
 | Linear | Check an issue and post an update. |
 | Jira | Read a ticket and reply to a comment. |
 | Zoho Desk | Look up a support ticket. |
+| Pushover | Send a push notification to your phone with `notify`. |
 
 These apps connect directly. The same page lists Model Context Protocol (MCP) servers separately.
 
@@ -52,6 +53,8 @@ A connected Slack workspace also lets a fleet answer mentions in a channel. Post
 
 A Slack reply gives the fleet no extra access to other providers. For example, the fleet needs GitHub write access to open a draft pull request.
 
+For Pushover, **Connect** opens Pushover's subscription page and saves your validated Pushover user key for the workspace. Once connected, fleets can send alerts with `notify`. See [Fleet tools](/fleets/tools#notify-tool).
+
 ## Verify it works
 
 ```bash
@@ -79,6 +82,8 @@ If a provider rejects saved access, reconnect it and retry the fleet action. The
 When an expiring access token is rejected, the next connector call uses the saved refresh token. A revoked refresh token requires reconnection.
 
 One GitHub App installation can belong to only one workspace. Another workspace receives `403` and keeps no new connection.
+
+If a custom secret already holds the host a provider uses, connecting returns `409` with [`UZ-VAULT-007`](/api-reference/error-codes#UZ-VAULT-007). Delete or update that secret before connecting the app.
 
 ## Remove or undo
 

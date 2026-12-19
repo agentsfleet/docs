@@ -230,6 +230,7 @@
               "POST /v1/runners/me/stream",
               "POST /v1/runners/me/runs/{run_id}/items",
               "POST /v1/runners/me/runs/{run_id}/messages",
+              "POST /v1/runners/me/runs/{run_id}/notifications",
               "GET /v1/runners/me/runs/{run_id}/fleets",
               "GET /v1/runners/me/runs/{run_id}/fleets/{fleet_id}/turns",
               "POST /v1/runners/me/runs/{run_id}/steers",

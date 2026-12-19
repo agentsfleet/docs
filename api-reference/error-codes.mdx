@@ -3,7 +3,7 @@ title: Error codes
 description: API error response fields and stable error codes.
 type: reference
 audience: user
-verified: 2026-12-18
+verified: 2026-12-19
 executable: false
 ---
 
@@ -130,7 +130,7 @@ A code marked **Retired** appears in older records. Its HTTP column shows the or
 | <span id="UZ-WH-002"></span>`UZ-WH-002` | 400 | Malformed webhook | Webhook payload could not be parsed. Check Content-Type and body. |
 | <span id="UZ-WH-010"></span>`UZ-WH-010` | 401 | Invalid webhook signature | The webhook signature did not verify. The stored signing secret must match the one configured upstream. |
 | <span id="UZ-WH-011"></span>`UZ-WH-011` | 401 | Stale webhook timestamp | The signed timestamp differs by more than 5 minutes. Correct the sender clock before retrying. |
-| <span id="UZ-WH-020"></span>`UZ-WH-020` | 401 | Webhook credential not configured | The trigger has no usable signing secret. Store the sender's signing value in the named JSON secret's `webhook_secret` field. Svix uses its `whsec_` value in that field too; see [webhooks](/fleets/webhooks#before-you-begin). |
+| <span id="UZ-WH-020"></span>`UZ-WH-020` | 401 | Webhook credential not configured | The trigger has no usable signing secret. Store the sender's signing value in a `webhook_secret` secret's `webhook_secret` field. Svix uses its `whsec_` value there too; see [webhooks](/fleets/webhooks#before-you-begin). |
 | <span id="UZ-WH-021"></span>`UZ-WH-021` | 200 | Connector installation is not mapped | The delivery reached agentsfleet, but no workspace is connected to that app installation. Reconnect the app, then redeliver. Find this code in `ignored`. |
 | <span id="UZ-WH-022"></span>`UZ-WH-022` | 200 | No fleet subscription matched | No active fleet had both a matching subscription and an approved integration grant. Check the trigger's repository and event, then check the grant. Find this code in `ignored`. |
 | <span id="UZ-WH-030"></span>`UZ-WH-030` | 413 | Webhook payload too large | **Retired.** Current oversized deliveries return HTTP `413`. Reduce the body to fit the deployment's request limit. |
@@ -188,6 +188,7 @@ A code marked **Retired** appears in older records. Its HTTP column shows the or
 | <span id="UZ-AGT-024"></span>`UZ-AGT-024` | 409 | Trigger already exists | The fleet already has a trigger of this kind on this source. Keep it or remove it before adding another. |
 | <span id="UZ-AGT-025"></span>`UZ-AGT-025` | 404 | Trigger signing secret not in workspace | Store the webhook's signing secret under the named key, then add the trigger again. |
 | <span id="UZ-AGT-028"></span>`UZ-AGT-028` | 503 | Upload storage unavailable | This deployment does not have file upload storage configured. Send a text message without files, or ask the workspace operator to configure upload storage. |
+| <span id="UZ-AGT-029"></span>`UZ-AGT-029` | 403 | System workspace cannot run fleets | The system workspace holds platform keys only and cannot run fleets. Create the fleet in a tenant workspace instead. |
 | <span id="UZ-FLEET-001"></span>`UZ-FLEET-001` | 409 | Fleet state conflict | Wait for the current work to finish or stop it before changing the fleet. |
 | <span id="UZ-FLEET-002"></span>`UZ-FLEET-002` | 412 | Fleet version changed | Read the fleet again. Review its current version and send its `ETag` in the `If-Match` header. |
 | <span id="UZ-FLEET-003"></span>`UZ-FLEET-003` | 428 | Fleet version required | Read the fleet and send its `ETag` in the `If-Match` header. |
@@ -270,7 +271,8 @@ These codes describe responses from the retired draft, setup, and Plugin APIs.
 | <span id="UZ-VAULT-003"></span>`UZ-VAULT-003` | 404 | Secret not found | We couldn't find that secret. It may have already been deleted — refresh the list. |
 | <span id="UZ-VAULT-004"></span>`UZ-VAULT-004` | 409 | Secret still referenced by model entries | This key is used by one or more models in your registry. Remove those entries first, then delete the key. |
 | <span id="UZ-VAULT-005"></span>`UZ-VAULT-005` | 409 | Secret name already taken | A secret with that name already exists. Rename this one, or open the existing secret and replace its value. |
-| <span id="UZ-VAULT-006"></span>`UZ-VAULT-006` | 403 | Secret name reserved | The platform manages this secret. Choose a different name for a secret you want to create or change. |
+| <span id="UZ-VAULT-006"></span>`UZ-VAULT-006` | 403 | Secret name reserved | The platform manages this secret (`encryption-checkpoint`). Choose a different name for a secret you want to create or change. |
+| <span id="UZ-VAULT-007"></span>`UZ-VAULT-007` | 409 | Host sign-in already held | Each host has at most one sign-in per workspace (`current_state: "host_held"`). Pass `replaces` (`--replace`), update the existing holder, or disconnect the connected app first. |
 
 ### Model providers
 
@@ -331,7 +333,7 @@ Start again from the first page after changing a filter.
 | <span id="UZ-STARTUP-003"></span>`UZ-STARTUP-003` | 500 | Data service unavailable | The service cannot start because a required data service is unreachable. An operator must restore access before retrying startup. |
 | <span id="UZ-STARTUP-004"></span>`UZ-STARTUP-004` | 500 | Event service unavailable | The service cannot start because its event service is unreachable. An operator must restore access before retrying startup. |
 | <span id="UZ-STARTUP-005"></span>`UZ-STARTUP-005` | 500 | Stored data is not ready | The service cannot start because stored data is not ready. An operator must finish the data update before retrying startup. |
-| <span id="UZ-STARTUP-006"></span>`UZ-STARTUP-006` | 500 | Service could not start | **Retired.** Read the startup error and check available host memory before restarting. |
+| <span id="UZ-STARTUP-006"></span>`UZ-STARTUP-006` | 500 | System workspace configuration invalid | The service cannot start because the system workspace is misconfigured. An operator must remove fleets from it and source active platform defaults from it before retrying startup. |
 
 ### Runners
 
@@ -469,6 +471,11 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 | <span id="UZ-CONN-007"></span>`UZ-CONN-007` | 500 | Connector catalog lookup failed | **Retired.** Refresh the connector list. If it still fails, report the current error code and request identifier. |
 | <span id="UZ-CONN-008"></span>`UZ-CONN-008` | 403 | Connector installation ownership not verified | We couldn't verify that this GitHub installation belongs to you. Sign in with the owning GitHub account and try again. |
 | <span id="UZ-CONN-009"></span>`UZ-CONN-009` | 502 | Connector installation listing failed | GitHub wouldn't tell us which installations you can reach. Try connecting again from the dashboard. |
+| <span id="UZ-CONN-010"></span>`UZ-CONN-010` | 409 | Pushover not connected | Connect Pushover for this workspace on **Apps & tools** before sending notifications (`current_state: "not_connected"`). |
+| <span id="UZ-CONN-011"></span>`UZ-CONN-011` | 503 | Notifications unconfigured | This deployment does not have Pushover notifications configured. Ask an operator to enable Pushover notifications before retrying. |
+| <span id="UZ-CONN-012"></span>`UZ-CONN-012` | 502 | Notification vendor refusal | Pushover rejected the notification request. Check the masked vendor status and message. |
+| <span id="UZ-CONN-013"></span>`UZ-CONN-013` | 429 | Notification allowance exhausted | The deployment's shared Pushover monthly message allowance is exhausted. Wait for the monthly reset or upgrade the Pushover plan. |
+| <span id="UZ-CONN-014"></span>`UZ-CONN-014` | 502 | Notification vendor call timed out | The outbound call to Pushover timed out, returned a server error, or could not reach Pushover. Retry shortly. |
 
 ## Related pages
 

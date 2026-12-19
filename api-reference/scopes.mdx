@@ -3,7 +3,7 @@ title: API scopes
 description: Permissions that an agentsfleet access token can carry.
 type: reference
 audience: user
-verified: 2026-12-03
+verified: 2026-12-19
 executable: false
 ---
 
@@ -75,7 +75,7 @@ Platform operators use these scopes to manage shared models and runners. Registe
 | `model:read` | Reads the platform's model catalog through the administrator API. | `model:admin` |
 | `model:admin` | Adds, changes, and removes models in the platform catalog. | None |
 | `platform-key:read` | Reads the platform's default provider and model settings. | `platform-key:admin` |
-| `platform-key:admin` | Sets or removes the platform's default model credentials. Also authorizes workspace checkpoint key rotation. | None |
+| `platform-key:admin` | Sets or removes the platform's default model credentials. Also authorizes secret writes in the system workspace and workspace checkpoint key rotation. | None |
 | `runner:read` | Lists platform runners and reads their state, history, and runs. | `runner:write` |
 | `runner:write` | Changes an existing platform runner and can retire a revoked runner. | None |
 | `runner:register` | Registers a new platform runner and creates its first credential. | None |
