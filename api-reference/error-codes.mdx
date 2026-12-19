@@ -333,7 +333,7 @@ Start again from the first page after changing a filter.
 | <span id="UZ-STARTUP-003"></span>`UZ-STARTUP-003` | 500 | Data service unavailable | The service cannot start because a required data service is unreachable. An operator must restore access before retrying startup. |
 | <span id="UZ-STARTUP-004"></span>`UZ-STARTUP-004` | 500 | Event service unavailable | The service cannot start because its event service is unreachable. An operator must restore access before retrying startup. |
 | <span id="UZ-STARTUP-005"></span>`UZ-STARTUP-005` | 500 | Stored data is not ready | The service cannot start because stored data is not ready. An operator must finish the data update before retrying startup. |
-| <span id="UZ-STARTUP-006"></span>`UZ-STARTUP-006` | 500 | System workspace configuration invalid | The workspace named by `PLATFORM_ADMIN_WORKSPACE_ID` must hold no fleets, and every active platform default must source from it. |
+| <span id="UZ-STARTUP-006"></span>`UZ-STARTUP-006` | 500 | System workspace configuration invalid | The service cannot start because the system workspace is misconfigured. An operator must remove fleets from it and source active platform defaults from it before retrying startup. |
 
 ### Runners
 
@@ -472,7 +472,7 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 | <span id="UZ-CONN-008"></span>`UZ-CONN-008` | 403 | Connector installation ownership not verified | We couldn't verify that this GitHub installation belongs to you. Sign in with the owning GitHub account and try again. |
 | <span id="UZ-CONN-009"></span>`UZ-CONN-009` | 502 | Connector installation listing failed | GitHub wouldn't tell us which installations you can reach. Try connecting again from the dashboard. |
 | <span id="UZ-CONN-010"></span>`UZ-CONN-010` | 409 | Pushover not connected | Connect Pushover for this workspace on **Apps & tools** before sending notifications (`current_state: "not_connected"`). |
-| <span id="UZ-CONN-011"></span>`UZ-CONN-011` | 503 | Notifications unconfigured | Configure the `app-pushover` platform key in the system workspace with both `token` and `subscription_code`. |
+| <span id="UZ-CONN-011"></span>`UZ-CONN-011` | 503 | Notifications unconfigured | This deployment does not have Pushover notifications configured. Ask an operator to enable Pushover notifications before retrying. |
 | <span id="UZ-CONN-012"></span>`UZ-CONN-012` | 502 | Notification vendor refusal | Pushover rejected the notification request. Check the masked vendor status and message. |
 | <span id="UZ-CONN-013"></span>`UZ-CONN-013` | 429 | Notification allowance exhausted | The deployment's shared Pushover monthly message allowance is exhausted. Wait for the monthly reset or upgrade the Pushover plan. |
 | <span id="UZ-CONN-014"></span>`UZ-CONN-014` | 502 | Notification vendor call timed out | The outbound call to Pushover timed out, returned a server error, or could not reach Pushover. Retry shortly. |

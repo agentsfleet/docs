@@ -110,7 +110,7 @@ Apart from those replaced secrets, the line appears as plain text, as the fleet 
 
 `notify` sends a push notification through the workspace's connected Pushover integration. Pass a `message`, an optional `title`, and an optional `priority` (`low`, `normal`, or `high`, defaulting to `normal`).
 
-`agentsfleet` delivers the notification through the daemon using the platform application token and the workspace's Pushover user key. The fleet never sees either credential. Before sending, `agentsfleet` replaces any known secret value with `«secret:NAME»`.
+agentsfleet delivers the notification using the workspace's Pushover connection. The fleet never sees the Pushover credentials. Before sending, agentsfleet replaces any known secret value with `«secret:NAME»`.
 
 Delivery times out after 12 seconds. Retries of the same call replay the saved result without sending a duplicate notification.
 
@@ -163,7 +163,7 @@ If the run has no original Slack thread, `message` returns [`UZ-RUN-019`](/api-r
 If Slack refuses a line, or has not taken it within 12 seconds, `message` reports the line as not delivered.
 The run continues. Slack delivery of the final answer has its own retries.
 
-If Pushover is not connected, `notify` returns [`UZ-CONN-010`](/api-reference/error-codes#UZ-CONN-010). If the deployment has not configured Pushover, it returns [`UZ-CONN-011`](/api-reference/error-codes#UZ-CONN-011).
+If Pushover is not connected, `notify` returns [`UZ-CONN-010`](/api-reference/error-codes#UZ-CONN-010). If the deployment has not configured Pushover, `notify` returns [`UZ-CONN-011`](/api-reference/error-codes#UZ-CONN-011).
 
 Pushover rejections return [`UZ-CONN-012`](/api-reference/error-codes#UZ-CONN-012) and delivery timeouts return [`UZ-CONN-014`](/api-reference/error-codes#UZ-CONN-014). Reaching the deployment's shared monthly Pushover allowance returns [`UZ-CONN-013`](/api-reference/error-codes#UZ-CONN-013).
 

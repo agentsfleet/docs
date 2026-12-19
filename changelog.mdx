@@ -10,20 +10,20 @@ description: "Product changes and upgrade notes."
 <Update label="Dec 19, 2026" tags={["Upgrading", "What's new", "API reference", "CLI"]}>
   ## Host-bound sign-ins, explicit secret kinds, and Pushover notifications
 
-  Secrets now require an explicit `kind`, sign in to approved hosts automatically, and workspaces can connect Pushover for phone notifications. [Manage secrets](/fleets/secrets).
+  Secrets now require an explicit `kind`, the credential firewall attaches bound sign-ins on approved HTTP requests, and workspaces can connect Pushover for alerts. [Manage secrets](/fleets/secrets).
 
   ## Upgrading
 
-  - **Explicit kinds and shapes** — Secret creation requires `kind`. Custom secrets use `{token}`, `{username, password}`, or `{headers}` with optional `host`; webhooks use `webhook_secret`. The checkpoint key is `encryption-checkpoint`.
+  - **Upgrade together and migrate secret shapes** — Upgrade the command-line interface (CLI), runners, and server together. Pass `kind` on `POST /v1/workspaces/{workspace_id}/secrets` and rename `checkpoint_key` to `encryption-checkpoint`. Custom secrets use `{token}`, `{username, password}`, or `{headers}` with optional `host`; webhooks use `webhook_secret`.
 
   ## What's new
 
-  - **Sign in by host** — The egress guard attaches one approved secret per host and removes credentials on cross-origin redirects.
+  - **Sign in by host** — The credential firewall attaches one approved secret per host and removes credentials on cross-origin redirects.
   - **Pushover notifications** — Connect Pushover in **Apps & tools** so fleets send phone alerts via `notify`. [Connect an app](/fleets/connectors).
 
   ## API reference
 
-  - **Notifications and errors** — Added runner notifications, system-workspace fencing (`UZ-AGT-029`, `UZ-STARTUP-006`), `UZ-VAULT-007`, and `UZ-CONN-010` to `UZ-CONN-014`. [Error codes](/api-reference/error-codes#UZ-VAULT-007).
+  - **Notifications and errors** — `POST /v1/runners/me/runs/{run_id}/notifications` sends Pushover alerts. New errors cover system-workspace limits (`UZ-AGT-029`, `UZ-STARTUP-006`), host conflicts (`UZ-VAULT-007`), and Pushover failures (`UZ-CONN-010` to `UZ-CONN-014`). [Error codes](/api-reference/error-codes#UZ-VAULT-007).
 
   ## CLI
 
