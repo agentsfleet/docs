@@ -3,7 +3,7 @@ title: Use your own model provider
 description: Store a model-provider credential and run fleets on it instead of the platform default.
 type: how-to
 audience: user
-verified: 2026-12-13
+verified: 2026-12-18
 executable: false
 ---
 
@@ -39,6 +39,10 @@ Its settings define the API format, secure HTTP (HTTPS) endpoint, context window
 Supported formats are OpenAI-compatible chat, OpenAI Responses, Anthropic Messages,
 Google Gemini, and Ollama.
 Output tokens must be positive and fit within the context window.
+
+Each model entry declares an `inputs` capability list (such as `image`, `pdf`, `audio`, or `video`). Listed kinds travel directly to the model API.
+
+Attached files are never rejected because of the active model's `inputs` list. Every file lands in the fleet's sandbox so the model can inspect or convert it with sandbox tools.
 
 ## Steps
 
