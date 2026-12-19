@@ -3,7 +3,7 @@ title: Command reference
 description: Commands available in the agentsfleet command-line client.
 type: reference
 audience: user
-verified: 2026-12-18
+verified: 2026-12-19
 executable: false
 ---
 
@@ -368,12 +368,12 @@ To keep credentials out of shell history, pipe a JSON object from your secret ma
 
 | Command | Effect |
 |---|---|
-| `agentsfleet secrets create <NAME> --data=@-` | Reads a JSON object from standard input. If the name already exists, the client skips it. |
+| `agentsfleet secrets create <NAME> [--kind <KIND>] [--host <HOST>] [--replace <OLD>] --data=@-` | Reads a JSON object from standard input. `--kind` defaults to `custom_secret` (`custom_secret`, `provider_key`, `custom_endpoint`, `webhook_secret`, or `platform_key`). `--host` sets the destination host and `--replace` swaps an existing `custom_secret` holding that host. |
 | `agentsfleet secrets create <NAME> --provider <ID> --api-key <KEY> --model <MODEL>` | Stores a model provider credential. Choose a provider and model from `agentsfleet models list`. The client checks both against the catalogue when available. |
 | `agentsfleet secrets create <NAME> --provider openai-compatible --base-url <URL> --model <MODEL> [--api-key <KEY>]` | Stores a custom provider endpoint. Use an `https://` URL from your provider. The key is optional and the client accepts any model name. |
-| `agentsfleet secrets update <NAME>` | Replaces the full value under the same name. It accepts the same data and provider options as `agentsfleet secrets create`. |
+| `agentsfleet secrets update <NAME> [--host <HOST>]` | Replaces the full value under the same name while keeping its stored kind. Accepts `--data` (plus `--host` for `custom_secret`) or the provider options. |
 | `agentsfleet secrets show <NAME>` | Confirms that a secret exists without showing its value. |
-| `agentsfleet secrets list` | Lists secret names, kinds, and creation times. Use `--json` for structured metadata. |
+| `agentsfleet secrets list` | Lists secret names, kinds, bound hosts, and creation ages. Use `--json` for full metadata including `shape`. |
 | `agentsfleet secrets delete <NAME>` | Deletes a secret. Fleets using the secret fail on their next use. |
 | `agentsfleet fleet memory list --fleet <FLEET_ID>` | Lists memory entries newest first. |
 | `agentsfleet fleet memory search <QUERY> --fleet <FLEET_ID>` | Searches memory keys and content. |
