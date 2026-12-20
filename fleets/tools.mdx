@@ -3,7 +3,7 @@ title: Fleet tools
 description: Understand the tools that a fleet can call.
 type: explanation
 audience: user
-verified: 2026-12-19
+verified: 2026-12-20
 executable: false
 ---
 
@@ -20,6 +20,7 @@ A tool gives a fleet one action it can take. The tools available on a run depend
 | Triggers and schedules | `trigger_add`, `trigger_list`, `trigger_remove`, `schedule` |
 | Work and messages | `task_start`, `task_input`, `task_control`, `update_plan`, `message`, `fleet_activity`, `fleet_steer` |
 | Delegation | `define_subagent`, `invoke_subagent`, `send_message`, `manage_subagents` |
+| Remote tools | `tool_search`, plus enabled remote Model Context Protocol (MCP) tools (`mcp__<slug>__*`) |
 | Files and local work | `file_read`, `file_write`, `file_edit`, `apply_patch`, `run_command`, `manage_process`, `git`, `image` |
 
 Your fleet can ask another fleet in the workspace for help with `fleet_steer`. That fleet works under its own permissions and can use `fleet_steer` to reply. Your fleet can also check progress with `fleet_activity`.
@@ -46,22 +47,23 @@ The `git` tool accepts a timeout in milliseconds through `timeout_ms`. The defau
 
 If the runner can’t confirm how the command ended, the tool reports `interrupted` and returns the output it received. Check what changed before asking the fleet to repeat the command.
 
-### HTTP egress settings
+<span id="http-egress-settings"></span>
+### Internet access
 
-Open **Summary → Network** in the fleet's chat to change its internet access. A new fleet starts with both switches off.
+Open **Summary → Network** in the fleet's chat to change its internet access. A new fleet starts with **Public internet** on and **Packages** off.
 
 | Control | Effect |
 |---|---|
-| **Public internet** | Lets HTTP tools reach public destinations, including package registries. Private addresses still fail the network check. |
-| **Packages** | Allows the standard npm, Python, Rust, and Go package registries. |
+| **Public internet** | Starts on. Lets HTTP tools reach public sites, including package registries. Private addresses stay blocked. |
+| **Packages** | Starts off. When **Public internet** is off, allows only standard npm, Python, Rust, and Go package registries. |
 
-The terminal command is `agentsfleet fleet network use <FLEET_ID> <allow-all|private>`. Add `--packages` or `--no-packages` to change the package setting. You can address a fleet as `@NAME`.
+From the terminal, run `agentsfleet fleet network use <FLEET_ID> <allow-all|private>`. Add `--packages` or `--no-packages` to change package access. You can address a fleet as `@NAME`.
 
-The API accepts `http_egress` and `package_domains` on the fleet update route. Include the fleet's current `ETag` in `If-Match`.
+Turn **Public internet** off when you want to restrict a fleet to approved hosts or package registries. Only a signed-in person can open network access; API keys receive `403`.
 
 ### Search and read web pages
 
-Turn on **Public internet** to search the web with any fleet model. For example, ask “Find the latest release notes for PostgreSQL and read the upgrade instructions.”
+With **Public internet** on (the default for new fleets), any model can search the web. For example, ask “Find the latest release notes for PostgreSQL and read the upgrade instructions.”
 
 `web_search` sends the query to a search provider and returns links and excerpts. The platform supplies the search credentials.
 
@@ -75,7 +77,7 @@ After a redirect, Sources can also show the destination host when the runner ver
 
 ### Browse a public page
 
-On a hosted runner with browser access, turn on **Public internet** for the fleet. Ask it to open a public page and follow a link.
+On a hosted runner with browser access and **Public internet** on, ask the fleet to open a public page and follow a link.
 
 `browser_open` opens the page. `browser` can read, scroll, click, or type on it. If the selected model accepts images, `screenshot` lets the fleet inspect the rendered page.
 
@@ -98,9 +100,17 @@ Ask the fleet to list active timers or cancel one by identifier. The `list` acti
 
 For schedules you manage in the dashboard, see [schedule activity in chat](/fleets/running#read-schedule-activity).
 
+### Remote MCP tools
+
+When your workspace enables a remote MCP server and **Public internet** is on, the fleet can discover and call that server's tools.
+
+`tool_search` looks up matching remote MCP tool schemas on demand before calling them (`mcp__<slug>__*`). See [Connect an app](/fleets/connectors#remote-mcp-servers) to add or test an MCP server.
+
 ### Message tool
 
-`message` posts one line to the Slack thread that started the run, before the run answers. Use it for progress, such as "fix pushed, re-checking at 09:00".
+`message` posts one progress line to the Slack thread that started the run, before the final reply. For example, "fix pushed, re-checking at 09:00".
+
+Final replies still post back to GitHub, Linear, Jira, and Zoho Desk automatically. Only Slack supports mid-run `message` lines.
 
 `agentsfleet` posts the line with the workspace's Slack connection. The fleet never holds the Slack token. `agentsfleet` replaces any value from the fleet's secrets with `«secret:NAME»` before it posts.
 
@@ -140,7 +150,7 @@ The whole read shares one timeout, 30 seconds by default. The fleet receives the
 
 After a redirect, the final response shows its status and redirect count.
 A returned content type appears before the body.
-Temporary download paths and signatures stay private under the tool's known-target masking rules.
+Temporary download paths and signed URLs are masked before the response reaches the model.
 
 Truncation and replaced non-UTF-8 bytes appear before the response body. If your task requires complete text, instruct the fleet to stop when it sees either notice or an unusable content type. For a Continuous Integration (CI) investigation, require the exact run attempt, job metadata and usable log text before diagnosing the failure.
 

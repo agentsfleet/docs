@@ -3,7 +3,7 @@ title: Command reference
 description: Commands available in the agentsfleet command-line client.
 type: reference
 audience: user
-verified: 2026-12-19
+verified: 2026-12-20
 executable: false
 ---
 
@@ -32,11 +32,11 @@ Use `agentsfleet whoami` to see the scopes on your credential.
 | Command group | Purpose | Required scopes |
 |---|---|---|
 | `agentsfleet platform models default` | Inspect or set the platform default provider and model. Stored keys stay hidden. | `platform-key:read` to list, `platform-key:admin` to set or delete |
-| `agentsfleet platform models` | List, inspect and maintain the priced model catalogue. | `model:read` for reads, `model:admin` for writes |
+| `agentsfleet platform models` | List, inspect and maintain the priced model catalog. | `model:read` for reads, `model:admin` for writes |
 | `agentsfleet platform runners` | Inspect hosts, enroll them, update policy and manage their lifecycle. | `runner:read`, `runner:register` or `runner:write`, according to the operation |
 | `agentsfleet platform checkpoint-key rotate <WORKSPACE_ID>` | Replaces the workspace checkpoint key. This permanently retires its saved checkpoints. | `platform-key:admin` |
 
-Save the provider's key in the workspace before selecting a default. Get `<WORKSPACE_ID>` from `agentsfleet workspace list`. Choose `<PROVIDER_ID>` and `<MODEL_ID>` from the model catalogue.
+Save the provider's key in the workspace before selecting a default. Get `<WORKSPACE_ID>` from `agentsfleet workspace list`. Choose `<PROVIDER_ID>` and `<MODEL_ID>` from the model catalog.
 
 ```bash
 agentsfleet platform models default use --provider <PROVIDER_ID> --workspace <WORKSPACE_ID> --model <MODEL_ID> --json
@@ -228,12 +228,49 @@ Piped output returns the same JSON object.
 | `agentsfleet workspace use <WORKSPACE_ID>` | Selects a workspace from the local list. |
 | `agentsfleet workspace show [WORKSPACE_ID]` | Shows one workspace. |
 | `agentsfleet workspace delete <WORKSPACE_ID>` | Removes one workspace from local client state. Remote data remains. |
-| `agentsfleet api-keys create --name <NAME>` | Creates a tenant API key. `--name` is required, and the raw key appears once. |
-| `agentsfleet api-keys list` | Lists tenant API keys. |
-| `agentsfleet api-keys revoke <API_KEY_ID>` | Revokes a tenant API key. Calls using that key fail. |
-| `agentsfleet api-keys delete <API_KEY_ID>` | Deletes metadata for a revoked tenant API key. |
+| `agentsfleet api-keys create --name <NAME>` | Creates an account API key. `--name` is required, and the raw key appears once. |
+| `agentsfleet api-keys list` | Lists account API keys. |
+| `agentsfleet api-keys revoke <API_KEY_ID>` | Revokes an account API key. Calls using that key fail. |
+| `agentsfleet api-keys delete <API_KEY_ID>` | Deletes metadata for a revoked account API key. |
 | `agentsfleet connections list` | Lists connector setup and connection state. |
 | `agentsfleet connections show <PROVIDER>` | Shows one connector. |
+
+### Remote Model Context Protocol (MCP) servers
+
+| Command | Effect |
+|---|---|
+| `agentsfleet mcp list` | Lists remote Hypertext Transfer Protocol Secure (HTTPS) MCP servers in the workspace. |
+| `agentsfleet mcp add <SLUG> --url <URL>` | Connects a remote HTTPS MCP server. Accepts `--name`, `--auth-kind <none\|bearer_secret\|header_secret>`, `--secret`, `--header`, and `--disabled`. |
+| `agentsfleet mcp enable <SERVER>` | Enables a workspace MCP server for fleets. |
+| `agentsfleet mcp disable <SERVER>` | Disables a workspace MCP server without deleting it. |
+| `agentsfleet mcp probe <SERVER>` | Tests connectivity and lists tools advertised by the server. |
+| `agentsfleet mcp remove <SERVER>` | Removes a remote MCP server from the workspace. |
+
+Pass `--workspace <WORKSPACE_ID>` to target another workspace. `<SERVER>` accepts a server slug or identifier.
+
+### Members and invites
+
+| Command | Effect |
+|---|---|
+| `agentsfleet members list` | Lists the people in your account. |
+| `agentsfleet members show <MEMBER_ID>` | Shows one person in your account. |
+| `agentsfleet members invite <EMAIL>` | Invites someone to your account by email. |
+| `agentsfleet members delete <MEMBER_ID>` | Removes someone from your account. Their own account stays intact. |
+| `agentsfleet members accept <INVITE_ID>` | Accepts an invitation to join another person's account. |
+
+### Account runners
+
+Accounts with `runner:tenant` can enroll and operate their own Linux runner hosts.
+
+| Command | Effect |
+|---|---|
+| `agentsfleet runners register --host-id <HOST> --policy <FILE> --token-out <FILE>` | Registers an account runner and saves its token once. Accepts `--labels`. |
+| `agentsfleet runners list` | Lists your account runners. |
+| `agentsfleet runners show <RUNNER_ID>` | Shows settings, health, and recent activity for one runner. |
+| `agentsfleet runners update <RUNNER_ID>` | Updates a runner's `--policy` or `--labels`. |
+| `agentsfleet runners rotate-token <RUNNER_ID> --token-out <FILE>` | Issues a new runner token and invalidates the previous one. |
+| `agentsfleet runners cordon \| uncordon \| drain \| undrain \| revoke \| self-test <RUNNER_ID>` | Manages runner availability, token revocation, or runs a host self-test. |
+| `agentsfleet runners delete <RUNNER_ID>` | Deletes a revoked account runner and its history. |
 
 ### Chat
 
@@ -252,7 +289,7 @@ Talk to it with: agentsfleet fleet steer <FLEET_ID>
 |---|---|---|
 | `--name <NAME>` | Names the fleet. | A name based on the fleet identifier |
 | `--model <REF>` | Selects an eligible `items[].ref` from `GET /v1/workspaces/{workspace_id}/models?purpose=runtime`. | The workspace default model |
-| `--attach <PATH>` | Attaches a file up to 20 mebibytes (repeatable). Also available on `fleet steer`; when given, the message argument is optional. | No attachments |
+| `--attach <PATH>` | Attaches a file up to 20 MiB (repeatable). Also available on `fleet steer`; when given, the message argument is optional. | No attachments |
 
 With `--json`, creation prints `fleet_id` and `turn_id`.
 Run `agentsfleet fleet steer @nightly-health` without a message to open an interactive chat with the fleet.
@@ -274,7 +311,7 @@ Archive a fleet to keep its history readable. Deleting the fleet also removes it
 | `agentsfleet fleet create [MESSAGE]` | Creates the fleet and sends its first message, attached files, or both. |
 | `agentsfleet fleet show <FLEET_ID>` | Shows one fleet. |
 | `agentsfleet fleet list` | Lists fleets in the active workspace. `--starting-after <CURSOR>` fetches the next page. With `--json`, it prints the server's page as returned. |
-| `agentsfleet fleet status` | Shows every fleet in the active workspace, including how many approvals each one is waiting on. It takes no identifier — use `agentsfleet fleet show <FLEET_ID>` for one fleet. |
+| `agentsfleet fleet status` | Shows every fleet in the active workspace, including how many approvals each one is waiting on. Takes no identifier; use `agentsfleet fleet show <FLEET_ID>` for one fleet. |
 | `agentsfleet fleet archive <FLEET_ID>` | Permanently stops the fleet and keeps its history readable. |
 | `agentsfleet fleet delete <FLEET_ID>` | Permanently deletes a fleet in any status, including its history and stored data. |
 | `agentsfleet fleet logs <FLEET_ID>` | Shows recent activity for one fleet. Pass its identifier as an argument or with `--fleet`. |
@@ -283,8 +320,8 @@ Archive a fleet to keep its history readable. Deleting the fleet also removes it
 | `agentsfleet fleet triggers list <FLEET_ID>` | Lists the events that can wake a fleet. |
 | `agentsfleet fleet triggers delete <FLEET_ID> <TRIGGER_ID>` | Removes a trigger. Future events from it stop waking the fleet. |
 | `agentsfleet fleet model use <FLEET_ID> <MODEL_REF>` | Selects the model for future runs. Use a model reference from the workspace model list. |
-| `agentsfleet fleet network use <FLEET_ID> private` | Restricts network access to approved sites. Add `--packages` or `--no-packages` to change package downloads. |
-| `agentsfleet fleet network use <FLEET_ID> allow-all` | Lets the fleet reach public sites. Only a signed-in person can enable this mode. |
+| `agentsfleet fleet network use <FLEET_ID> private` | Restricts network access to approved sites. Add `--packages` or `--no-packages` to change package access (only a signed-in person can open network access). |
+| `agentsfleet fleet network use <FLEET_ID> allow-all` | Lets the fleet reach public sites (default for new fleets). Only a signed-in person can enable this mode. |
 | `agentsfleet fleet grants list --fleet <FLEET_ID>` | Lists integration grants for one fleet. |
 | `agentsfleet fleet grants revoke --fleet <FLEET_ID> <GRANT_ID>` | Revokes one grant. Later access through that grant fails. |
 
@@ -303,16 +340,15 @@ When checking for events, the client reports permanent access or request errors 
 | `agentsfleet fleet approvals approve <GATE_ID>` | Approves the gate. The parked run continues. |
 | `agentsfleet fleet approvals deny <GATE_ID>` | Denies the request. Work resumes without the requested access. |
 
-If the list reaches its page limit with more results available, the command reports an incomplete list.
-Narrow the request with `agentsfleet fleet approvals list --fleet <FLEET_ID>`.
+The client walks every page automatically. Pass `--fleet <FLEET_ID>` to narrow results to one fleet.
 
-A signed-in person can approve a hostname or credential. Host requests show `kind: host`. The `respond_by` field gives the deadline for your decision.
+A signed-in person can approve a hostname or credential. Host requests show `kind: host`. The `expires_at` field gives the deadline for your decision.
 
 See [Approvals](/fleets/approvals) for the scope of each decision and how to revoke a grant.
 
 ### Schedules
 
-Put `<FLEET_ID>` first. To update, delete, show, or sync an existing schedule, add `<SCHEDULE_ID>` after it. Find that identifier with `agentsfleet fleet schedule list <FLEET_ID>`.
+Put `<FLEET_ID>` first. To update, delete, or show an existing schedule, add `<SCHEDULE_ID>` after it. Find that identifier with `agentsfleet fleet schedule list <FLEET_ID>`.
 
 | Command | Effect |
 |---|---|
@@ -320,10 +356,9 @@ Put `<FLEET_ID>` first. To update, delete, show, or sync an existing schedule, a
 | `agentsfleet fleet schedule list <FLEET_ID>` | Lists the schedules a fleet holds. |
 | `agentsfleet fleet schedule update <FLEET_ID> <SCHEDULE_ID>` | Changes an existing schedule. |
 | `agentsfleet fleet schedule delete <FLEET_ID> <SCHEDULE_ID>` | Deletes one schedule. |
-| `agentsfleet fleet schedule show <FLEET_ID> <SCHEDULE_ID>` | Shows one schedule and its state at the upstream scheduler. |
-| `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>` | Re-sends the schedule to the upstream scheduler. |
+| `agentsfleet fleet schedule show <FLEET_ID> <SCHEDULE_ID>` | Shows one schedule and its next fire time. |
 
-In client version `0.95.0`, the API can accept a request even if the scheduler fails to register it. Check the returned schedule state and error message. If registration remains unconfirmed, run `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>`.
+Schedules run natively in agentsfleet as soon as you save them.
 
 | Option | Accepted by | Effect | Default | Unit or range |
 |---|---|---|---|---|
@@ -331,7 +366,7 @@ In client version `0.95.0`, the API can accept a request even if the scheduler f
 | `--message <TEXT>` | `create`, `update` | Sets the message the fleet receives on each fire. | Unset | Text |
 | `--timezone <TIMEZONE>` | `create`, `update` | Reads the cron expression in this zone. | `UTC` on `create` | Supported region name |
 | `--status <STATE>` | `update` | Sets whether the schedule fires. | Unset | `active` or `paused` |
-| `--workspace <WORKSPACE_ID>` | all six | Targets a workspace other than the active one. | Active workspace | Workspace identifier |
+| `--workspace <WORKSPACE_ID>` | all five | Targets a workspace other than the active one. | Active workspace | Workspace identifier |
 
 The default limit is 64 schedules per fleet, including up to 16 the fleet creates itself. If you reach a limit, check the server settings or remove an unused schedule.
 
@@ -346,9 +381,9 @@ SCHEDULE_ID   SCHEDULE            STATUS      NEXT RUN    MESSAGE     AGO
 <varies>
 ```
 
-`STATUS` reads `Scheduled`, `Paused`, `Activation pending`, or `Next run unavailable`. `NEXT RUN` is a Request for Comments (RFC) 3339 time only for a scheduled row, and `—` otherwise. The server computes both.
+`STATUS` reads `Scheduled`, `Paused`, or `Next run unavailable`. `NEXT RUN` is a Request for Comments (RFC) 3339 time only for a scheduled row, and `-` otherwise. The server computes both.
 
-`create`, `update`, `show`, and `sync` print one line in the same terms.
+`create`, `update`, and `show` print one line in the same terms.
 
 ```text
 ✓ created <SCHEDULE_ID>: At 9:00 AM (UTC) · Scheduled · Next run: <varies>
@@ -369,8 +404,8 @@ To keep credentials out of shell history, pipe a JSON object from your secret ma
 | Command | Effect |
 |---|---|
 | `agentsfleet secrets create <NAME> [--kind <KIND>] [--host <HOST>] [--replace <OLD>] --data=@-` | Reads a JSON object from standard input. `--kind` defaults to `custom_secret` (`custom_secret`, `provider_key`, `custom_endpoint`, `webhook_secret`, or `platform_key`). `--host` sets the destination host and `--replace` swaps an existing `custom_secret` holding that host. |
-| `agentsfleet secrets create <NAME> --provider <ID> --api-key <KEY> --model <MODEL>` | Stores a model provider credential. Choose a provider and model from `agentsfleet models list`. The client checks both against the catalogue when available. |
-| `agentsfleet secrets create <NAME> --provider openai-compatible --base-url <URL> --model <MODEL> [--api-key <KEY>]` | Stores a custom provider endpoint. Use an `https://` URL from your provider. The key is optional and the client accepts any model name. |
+| `agentsfleet secrets create <NAME> --provider <ID> --api-key <KEY> --model <MODEL>` | Stores a model provider credential. Choose a provider and model from `agentsfleet models list`. The client checks both against the catalog when available. |
+| `agentsfleet secrets create <NAME> --provider openai-compatible --base-url <URL> --model <MODEL> --api-key <KEY>` | Stores a custom provider endpoint. Use a public `https://` URL, an API key, and a model configured in the catalog. |
 | `agentsfleet secrets update <NAME> [--host <HOST>]` | Replaces the full value under the same name while keeping its stored kind. Accepts `--data` (plus `--host` for `custom_secret`) or the provider options. |
 | `agentsfleet secrets show <NAME>` | Confirms that a secret exists without showing its value. |
 | `agentsfleet secrets list` | Lists secret names, kinds, bound hosts, and creation ages. Use `--json` for full metadata including `shape`. |
@@ -378,7 +413,7 @@ To keep credentials out of shell history, pipe a JSON object from your secret ma
 | `agentsfleet fleet memory list --fleet <FLEET_ID>` | Lists memory entries newest first. |
 | `agentsfleet fleet memory search <QUERY> --fleet <FLEET_ID>` | Searches memory keys and content. |
 
-### Model catalogue
+### Model catalog
 
 | Command | Effect |
 |---|---|
@@ -390,27 +425,27 @@ The table prints `MODEL`, `NAME`, `PROVIDER`, `CONTEXT`, `IN/MTOK`, `CACHED/MTOK
 Context windows show exact token counts. Rates show exact dollars per million
 tokens, including zero and fractions of a cent.
 
-The client reads every catalogue page before printing. Use `--json` for each
+The client reads every catalog page before printing. Use `--json` for each
 model's full price schedule, context source, and verification time.
 
-The dashboard's model picker reads the same catalogue. Model rates apply when
+The dashboard's model picker reads the same catalog. Model rates apply when
 you use platform credentials. Your provider bills model usage when you supply
 your own credentials.
 
-If the catalogue is empty, ask an administrator to add models. During secret
-creation, an empty or unavailable catalogue skips the client's provider check.
+If the catalog is empty, ask an administrator to add models. During secret
+creation, an empty or unavailable catalog skips the client's provider check.
 The server still validates the credential.
 
-### Tenant settings
+### Account settings
 
 | Command | Effect |
 |---|---|
 | `agentsfleet models current` | Shows the active model provider. |
 | `agentsfleet models use --secret <NAME>` | Selects a self-managed provider secret. |
-| `agentsfleet models reset` | Returns the tenant to the platform provider. |
+| `agentsfleet models reset` | Returns the account to the platform default model. |
 | `agentsfleet usage show` | Shows the account balance and recorded fleet-run charges. |
 
-`--limit <COUNT>` reads 1 to 100 charge records per page, with a default of 10. Any value that is not a whole number in that range is refused with exit code `4`. Use the returned `next_cursor` as `<TOKEN>` in `--cursor <TOKEN>` to read the next page.
+`--limit <COUNT>` reads 1 to 200 charge records per page, defaulting to 50. Values below 1 fail locally with exit code `4`, and values above 200 fail at the API with exit code `3`. Pass `next_cursor` as `--cursor <TOKEN>` to read the next page.
 
 Charges for the same fleet event group within each page. Every returned charge contributes to the displayed totals, including a repeated charge and a category the client cannot label. Totals add exact nanodollar amounts, so no charge is rounded away.
 

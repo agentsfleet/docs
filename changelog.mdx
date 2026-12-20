@@ -7,6 +7,22 @@ description: "Product changes and upgrade notes."
   [Try agentsfleet](https://accounts.agentsfleet.net/waitlist)
 </Tip>
 
+<Update label="Dec 20, 2026" tags={["Bug fixes", "Security", "Performance", "API", "CLI"]}>
+  ## Pre-launch hardening across daemon, runners, and guest sandboxes
+
+  Tightened panic safety, sandbox isolation, database query performance, and documentation accuracy ahead of launch. See [Manage runners](/runners) and [Fleet tools](/fleets/tools).
+
+  ## Upgrading
+
+  - **Upgrade together and migrate** — Run the latest Postgres migrations and upgrade `agentsfleetd`, `agentsfleet-runner`, Firecracker guest files, and the CLI together.
+
+  ## Bug fixes
+
+  - **Sandbox and firewall teardown** — Runners now remove guest links before `nftables` rules, enforce `no_new_privs`, confine guest walks, and fix a shutdown stall.
+  - **Query indexes and validation** — Added composite indexes for approval sweeps, fleet timers, and runner history pages, plus positive iteration checks on schedules.
+  - **API and CLI docs parity** — Documented `agentsfleet mcp`, `agentsfleet members`, Slack direct messages, and new `UZ-MCP-*`, `UZ-MODELS-006`, and `UZ-SUBAGENT-*` codes.
+</Update>
+
 <Update label="Dec 19, 2026" tags={["Upgrading", "What's new", "API reference", "CLI"]}>
   ## Host-bound sign-ins, explicit secret kinds, and Pushover notifications
 

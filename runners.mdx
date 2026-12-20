@@ -3,7 +3,7 @@ title: Manage runners
 description: Register Linux runner hosts, set their policies, and read their state.
 type: explanation
 audience: operator
-verified: 2026-12-13
+verified: 2026-12-20
 executable: false
 ---
 
@@ -131,7 +131,7 @@ Both `list` and `show` display `unknown` until the runner reports its engine, th
 
 ### When a runner stops taking work
 
-Before planned maintenance, check **Active runs** with `agentsfleet platform runners show <RUNNER_ID>`. Let the runner report completed work first. A cordon or drain can block renewals and completion reports.
+Before planned maintenance, check **Active runs** with `agentsfleet platform runners show <RUNNER_ID>`. Let the runner report completed work first. A cordon or drain can block host heartbeats and completion reports.
 
 Use `agentsfleet platform runners cordon <RUNNER_ID>` or `agentsfleet platform runners drain <RUNNER_ID>` to stop new work.
 
@@ -141,11 +141,11 @@ If the service stopped with exit code 77, restart it on the host after lifting t
 
 Revocation permanently blocks the token. Use `agentsfleet platform runners revoke <RUNNER_ID>` only when you intend to [retire the runner](/runners/install#retire-a-runner). To use the host again, enroll it with a new token.
 
-If the host disappears, recovery depends on the lease, saved checkpoint, and available replacement. See [Recovery after a runner fails](/runners/recovery).
+If the host disappears, recovery depends on the run lifetime, saved checkpoint, and available replacement. See [Recovery after a runner fails](/runners/recovery).
 
-### Lease history
+### Run history
 
-A lease records which runner took a run. Use `agentsfleet platform runners runs <RUNNER_ID>` to read its runs. Use `agentsfleet platform runners history <RUNNER_ID>` to inspect events such as registration, cordon, and return.
+Run history records which runner took each run. Use `agentsfleet platform runners runs <RUNNER_ID>` to read its runs. Use `agentsfleet platform runners history <RUNNER_ID>` to inspect events such as registration, cordon, and return.
 
 The API exposes the same lists at `GET /v1/admin/runners/{runner_id}/runs` and `GET /v1/admin/runners/{runner_id}/history`.
 
@@ -153,7 +153,7 @@ The API exposes the same lists at `GET /v1/admin/runners/{runner_id}/runs` and `
 
 A host needs a usable `/dev/kvm` to run microVMs, and the runner refuses to start without it. Use `agentsfleet-runner probe` before starting the service. [Install a runner](/runners/install) lists every host requirement.
 
-Upgrade the runner and daemon together so they use the same protocol. A tenant runner handles only its account's work and cannot use the platform model credential.
+Upgrade the runner and daemon together so they use the same protocol. An account runner handles only its account's work and cannot use the platform model credential.
 
 ## Related pages
 

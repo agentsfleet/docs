@@ -3,7 +3,7 @@ title: Client configuration
 description: Check which server and credential the agentsfleet client uses.
 type: reference
 audience: user
-verified: 2026-12-12
+verified: 2026-12-20
 executable: false
 ---
 
@@ -43,8 +43,9 @@ If `source` reads `environment`, the client used `AGENTSFLEET_API_KEY`. To use y
 | Name | Effect | Default | Valid range |
 |---|---|---|---|
 | `AGENTSFLEET_API_URL` | Sets the API base URL. | Server saved at login, then `https://api.agentsfleet.net` | URL beginning with `http://` or `https://` |
-| `AGENTSFLEET_DASHBOARD_URL` | Optional dashboard base URL normalized at startup (trailing slashes removed); sign-in does not read it and reads `app_url` from `GET /v1/auth/cli-config`. | `https://app.agentsfleet.net` for the public API | Any nonempty string (not validated at startup) |
-| `AGENTSFLEET_API_KEY` | Uses a service key for authenticated requests. The client leaves this key in the environment. | None | Valid tenant API key starting with `ak_` |
+| `AGENTSFLEET_DASHBOARD_URL` | Overrides the dashboard base URL used for printed links. Sign-in reads `app_url` from the API instead. | `https://app.agentsfleet.net` for the public API | Any nonempty URL |
+| `AGENTSFLEET_API_KEY` | Uses an account API key for authenticated requests. The client leaves this key in the environment. | None | Valid account API key starting with `ak_` |
+| `AGENTSFLEET_HTTP_TIMEOUT_MS` | Sets the HTTP request timeout in milliseconds for API calls. | `30000` (30 seconds) | Positive integer in milliseconds |
 | `AGENTSFLEET_STATE_DIR` | Stores local credentials, settings, and telemetry consent. | `~/.config/agentsfleet` | Writable directory path |
 | `NO_COLOR` | Disables color when set to a nonempty value. | Unset | Any nonempty text |
 | `AGENTSFLEET_REDUCED_MOTION` | Uses a static request status when set to a nonempty value. | Unset | Any nonempty text |

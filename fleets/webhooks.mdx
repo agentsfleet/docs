@@ -3,13 +3,13 @@ title: Configure a webhook
 description: Send signed provider events to a fleet.
 type: how-to
 audience: user
-verified: 2026-12-19
+verified: 2026-12-20
 executable: false
 ---
 
 ## What this does
 
-A webhook can start a run once agentsfleet verifies the sender’s signature. Use the workspace GitHub App for repository events or a fleet webhook URL for a custom sender.
+A webhook or app event can start a run once agentsfleet verifies the sender’s signature. Use connected apps (GitHub, Linear, Jira, or Zoho Desk) for built-in events, or a fleet webhook URL for a custom sender.
 
 ## Before you begin
 
@@ -44,6 +44,14 @@ The trigger limits which repositories the fleet watches. You can subscribe to `p
 Pushing to an open pull request (PR) sends a `pull_request` event with the action `synchronize`. The App ignores plain `push` and `deployment_status` events.
 
 PR and workflow events on fleet repair branches don’t start fresh investigations. A durable task can still track checks on its PR’s current commit. A failing check wakes the task immediately, while a passing check can leave it waiting for other checks.
+
+### Connected Linear, Jira, and Zoho Desk events
+
+1. Open **Apps & tools** and connect **Linear**, **Jira**, or **Zoho Desk** to the workspace.
+2. Ask the fleet to add an `app_event` trigger for that provider. Linear accepts `Issue` or `Comment`, Jira accepts `issue_created` or `comment_created`, and Zoho Desk sends ticket events.
+3. Check the trigger under **Wakes on**.
+
+agentsfleet verifies signatures automatically using the workspace connection and delivers inbound events to matching fleets. When the fleet finishes, agentsfleet posts its reply back to the originating issue or ticket.
 
 ### A fleet URL
 

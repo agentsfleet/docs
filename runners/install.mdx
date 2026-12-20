@@ -3,7 +3,7 @@ title: Install a runner
 description: Put the runner binary and its signed toolbox on a Linux host, check the host, and start the runner as a service.
 type: how-to
 audience: operator
-verified: 2026-12-03
+verified: 2026-12-20
 executable: false
 ---
 
@@ -337,10 +337,7 @@ rm -f /var/lib/agentsfleet-runner/toolbox/incoming/toolbox-*
 (no output)
 ```
 
-Install the runner binary and signed toolbox from the release you are restoring. Use the same release on the daemon and runner.
-
-- **Firecracker releases** need the matching monitor, jailer, guest kernel, and initial file system. Install those files as in steps 8 to 10, then start the matching service unit.
-- **Bubblewrap releases** need `bubblewrap` 0.8.0 or later and a kernel with Landlock and seccomp enabled. Install that release's service unit. You can skip the Firecracker guest files.
+Install the runner binary, signed toolbox, and matching Firecracker guest files (`firecracker`, `jailer`, `vmlinux`, `guest.cpio`) as in steps 8 to 10. Use the same release on the daemon and runner, then start the matching service unit.
 
 ### Retire a runner
 
@@ -376,12 +373,16 @@ If you installed the service yourself, follow these steps.
 
 Repeat the restart after later file changes.
 
-Without a selected file, the runner uses built-in defaults. The following settings control inference, retries, file operations, and guest binaries.
+Without a selected file, the runner uses built-in defaults. This excerpt covers common inference, retry, tool, guest, and Firecracker settings.
 
 ```toml
 [inference]
 connect_timeout_seconds = 10
 stream_idle_timeout_seconds = 300
+
+[provider]
+decision_connect_timeout_seconds = 3
+decision_call_timeout_seconds = 12
 
 [provider_retries]
 max_attempts = 3
@@ -394,6 +395,13 @@ daemon_max_attempts = 5
 daemon_initial_backoff_ms = 250
 daemon_max_backoff_ms = 30_000
 max_concurrent_file_operations = 2
+
+[tools]
+max_file_read_mib = 8
+output_edge_kib = 512
+
+[guest]
+max_frame_mib = 64
 
 [firecracker]
 firecracker = "/usr/local/bin/firecracker"
@@ -427,7 +435,7 @@ Known spend, visible output, and single-attempt requests prevent automatic strea
 
 Daemon connection recovery and owed-report delivery retry until cancellation or their deadline.
 They use the configured backoff without a retry-count limit.
-Earlier lease and turn deadlines still stop work.
+Earlier heartbeat and turn deadlines still stop work.
 
 Jitter can extend a pause beyond `daemon_max_backoff_ms`.
 Connection recovery also applies a compiled 30-second final pause limit.
@@ -443,7 +451,7 @@ Use the following settings to adjust how much of the host each run can use. The 
 
 See the [complete runner configuration reference](https://github.com/agentsfleet/agentsfleet/blob/main/docs/architecture/config_reference.md#agentsfleet-runner-keys) for tool, network, and provider settings.
 
-Required file restores wait for a runner-wide admission slot while lease renewal continues.
+Required file restores wait for a runner-wide admission slot while host heartbeats continue.
 Optional captures skip a busy boundary and preserve the previous committed checkpoint.
 Each admitted operation retains the compiled four-transfer window.
 

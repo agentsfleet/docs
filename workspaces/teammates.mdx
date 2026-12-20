@@ -3,7 +3,7 @@ title: Invite teammates
 description: Invite people into your account so they can open and steer its fleets.
 type: how-to
 audience: user
-verified: 2026-12-03
+verified: 2026-12-20
 executable: false
 ---
 
@@ -19,7 +19,7 @@ Everyone who joins is a **member**. You stay the account's one **owner**.
 | Send messages to fleets and watch their replies | Yes | Yes |
 | Approve or deny a fleet's access request in the dashboard | Yes | Yes |
 | Store secrets | Yes | No |
-| Connect integrations | Yes | No |
+| Connect integrations and remote Model Context Protocol (MCP) servers | Yes | No |
 | Invite and remove people | Yes | No |
 
 A member who tries an owner action sees "Only the account owner can do this."
@@ -46,6 +46,23 @@ You need your teammate's email address. Your teammate accepts while signed in wi
 5. Your teammate opens the invitation and signs in with the invited address. On **Team**, they choose **Accept** next to your account under **Pending invitations**.
 
 In the [API reference](/api-reference/introduction), **Users** covers accepting invitations. **Account management** covers sending invitations and removing members.
+
+### Manage teammates from the terminal
+
+You can also list, invite, remove, and accept memberships from the command line.
+
+```bash
+agentsfleet members list
+agentsfleet members invite teammate@example.com
+agentsfleet members delete <MEMBER_ID>
+agentsfleet members accept <INVITE_ID>
+```
+
+```text
+<varies>
+```
+
+Use `agentsfleet members show <MEMBER_ID>` to inspect one member. See [Members and invites](/cli/agentsfleet#members-and-invites) for all options.
 
 ## Verify it works
 
