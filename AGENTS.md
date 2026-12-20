@@ -15,71 +15,56 @@
 
 ## Terminology
 
-- Use "agent" (lowercase) for the product noun — the always-on agent process. "agent" is legacy terminology; do not use it in new prose (brand/code tokens like `agentsfleet`, `agentsfleet`, `agentsfleetd`, `zmb_`, `agent_id`, and `/agents/` paths stay)
-- Use "workspace" not "project"
-- Use "skill" for a named capability an agent can invoke (agentmail, slack, github, ...)
-- Use "trigger" for how an agent receives events (today: webhook)
-- Use "credential firewall" for the network-layer proxy that injects secrets outside the sandbox
-- Use "activity stream" not "logs" or "audit log" for the append-only event record
-- Use "kill switch" for the immediate stop mechanism
-- Use "event" not "job" for a single webhook delivery; the agent's work on one event is a "run"
-- Use "run" for one end-to-end execution of the agent on one trigger — formerly "stage"
-- Use "execution" only as the general noun (e.g. "hosted execution"), not for the discrete unit
-- Use "runner" for the execution-plane process that sandboxes and runs an agent — not "executor"
-- Use "agent" not "bot" or "AI"
-- Use "PR" not "pull request" (except on first mention per page)
-- Use `agentsfleet` in code formatting when referring to CLI commands
-- Use `agentsfleetd` in code formatting when referring to server processes
-- Use "Dashboard" (capitalized in headings, lowercase "dashboard" in body prose) for the web app at `app.agentsfleet.net`. The earlier aspirational name for this surface is retired — do not reintroduce it.
+- Use "fleet" (lowercase) for the product noun: the long-lived agent in a workspace (`fleet_id`, `/fleets/`). Use "child agent" or "subagent" only for delegated helpers inside a fleet.
+- Use "account" in user prose and explain `tenant` only when naming API paths (`/v1/tenants/me/...`).
+- Use "workspace" not "project".
+- Use "tool" for a named action a fleet can invoke (`http_request`, `web_search`, `notify`, `schedule`, and enabled remote MCP tools).
+- Use "trigger" for how a fleet wakes on outside events (webhooks, connected app events, or Slack mentions).
+- Use "credential firewall" for the network-layer guard that attaches bound sign-ins outside the sandbox.
+- Use "run" for one fleet attempt on one turn, and "runner" for the Linux Firecracker host process.
+- Use "Dashboard" in headings and lowercase "dashboard" in body prose for the web app at `app.agentsfleet.net`.
+- Use `agentsfleet` in code formatting for CLI commands, `agentsfleetd` for the server, and `agentsfleet-runner` for the runner.
+- Use American English spelling (`catalog`, `authorization`, `color`) consistently across all pages.
 
-Forbidden terminology: `spec`, `stage`, `gate loop`, `scorecard`. These refer to a v1 product surface that has been removed. Do not introduce them into new pages. (`run`/`runs` are now the v2 execution unit — see Terminology above.)
+Forbidden terminology: `spec`, `stage`, `gate loop`, `scorecard`, `lease`, `bubblewrap`. These refer to retired terms. Do not introduce them into new pages.
 
 ## Style preferences
 
-- Use active voice and second person ("you")
-- Keep sentences concise — one idea per sentence
-- Before editing docs, read `.orly/standards/docs.md` and `.orly/standards/docs-pages.md`; for a changelog entry, also `.orly/standards/changelog.md`
-- Apply DOC-43 before review: answer first, remove repetition, and preserve required actions and precise facts
-- Keep new changelog entries within five bullets and 120 prose words by default
-- Keep necessary upgrade or safety instructions inline; explain any budget exception in PR review notes
-- Use sentence case for headings
-- Bold for UI elements: Click **Settings**
-- Code formatting for file names, commands, paths, and code references
-- Mermaid for all sequence and architecture diagrams
-- Do not use time estimates or effort ratings in user-facing docs
-- Mark future features with `<Note>` callout: "This feature is coming soon."
+- Use active voice, second person ("you"), and plain words with minimal jargon.
+- Keep sentences short and purposeful (at most 25 words per sentence and 3 sentences per paragraph).
+- Before editing docs, read `.orly/standards/docs.md` and `.orly/standards/docs-pages.md`. For changelog edits, also read `.orly/standards/changelog.md`.
+- Answer first, remove repetition, and keep required actions and exact facts.
+- Keep new changelog entries within five bullets and 120 prose words by default.
+- Keep necessary upgrade or safety instructions inline, and explain any budget exception in PR notes.
+- Use sentence case for headings, bold for UI elements, and code formatting for commands, paths, and identifiers.
+- Use Mermaid for sequence and architecture diagrams.
+- Do not use time estimates or effort ratings in user-facing docs.
 
 ## Content boundaries
 
-- Do not document internal deployment playbooks (those live in the main repo)
-- Do not expose credential values, vault paths, or 1Password references
-- Do not document internal agent pipeline internals (NullClaw config details, runner RPC protocol) — keep operator docs at the operational level
-- Do not reference specific cloud provider pricing or account details
+- Do not document internal deployment playbooks (those live in the main repo).
+- Do not expose credential values, vault paths, or 1Password references.
+- Do not document internal daemon or runner wire protocol details on user pages. Keep operator docs at the operational level.
+- Do not reference specific cloud provider pricing or account details.
 
-## When closing out a feature PR in the lead repo (companion docs flow)
+## Companion docs flow
 
-A landing PR in any lead repo (`agentsfleet`, `agentsfleet`, the website, the app) almost always drifts the docs site. Before the lead-repo PR flips ready-for-review:
+A change in the main `agentsfleet` repository often updates user-facing behavior. Before the main PR is ready for review:
 
-1. **Review the lead PR's changed files.** Every public-surface change is a candidate doc edit — HTTP request/response shape, CLI subcommand or flag, frontmatter schema, error code, env var, default value, response field, pricing / billing copy, dashboard flow.
-2. **Identify the `.mdx` pages that drift.** Grep this docs repo for the old field name, old YAML shape, old subcommand, old copy. Common candidates: `quickstart.mdx`, `cli/*.mdx`, `agents/*.mdx` (especially `authoring.mdx`, `webhooks.mdx`, `install.mdx`, `running.mdx`), `api-reference/*.mdx`, `billing/*.mdx`, `snippets/rates.mdx`, `concepts/*.mdx`.
-3. **Update the relevant pages.** Fix examples, tables, and prose. Preserve load-bearing detail (`UZ-XXX-NNN` error codes, endpoint paths, env var names, schema column names, money amounts). Don't rewrite past entries; only touch pages that no longer describe what shipped.
-4. **Add a `changelog.mdx` `<Update>` block** at the top, after the leading `<Tip>`. Section order is fixed: Upgrading → What's new → API reference → Bug fixes → CLI. Voice rules: lead with the change, no marketing words, no milestone IDs / spec filenames / `RULE XXX` references. Date label `MMM DD, YYYY`, no semver prefix. Two entries on the same date get distinct titles (no disambiguator suffix needed) or a merged block.
-5. **All four steps land on a dedicated docs-repo branch** — `chore/m{N}-{slug}-changelog` off `main`. Do not commit docs changes on the lead-repo feature branch (it's a separate repository) and do not commit on `main` directly. Open the docs PR alongside the lead PR so reviewers can cross-link the two.
-
-The rule applies to every milestone PR, not just trigger/CLI ones — schema migrations, new endpoints, deprecations, billing changes, dashboard rewrites all drift docs.
+1. **Review changed public surfaces.** Check HTTP routes, CLI commands and flags, error codes, environment variables, defaults, billing rules, and dashboard flows.
+2. **Update drifted `.mdx` pages.** Check `quickstart.mdx`, `cli/*.mdx`, `fleets/*.mdx`, `workspaces/*.mdx`, `runners/*.mdx`, `api-reference/*.mdx`, `billing/*.mdx`, and `concepts/*.mdx`. Preserve exact error codes, endpoints, and flags, and do not rewrite past changelog entries.
+3. **Add a top `changelog.mdx` `<Update>` entry** right after `<Tip>`. Use fixed section order (`Upgrading`, `What's new`, `API reference`, `Bug fixes`, `CLI`), date-only label (`MMM DD, YYYY`), and canonical tags. Keep hype, milestone IDs, and internal rule IDs out.
+4. **Land on a dedicated docs branch** off `main` and cross-link the docs PR with the main PR.
 
 ## Design system colors
 
 Mirror `ui/packages/design-system/src/tokens.css` from the matching product branch when changing `docs.json` or `style.css`.
 
-- Page: `#151716` dark / `#f8f6f0` light.
-- Surfaces: `#1c1f1d`, `#252926`, `#303631` dark / `#ffffff`, `#f0f0e9`, `#e5e9e0` light.
-- Text: `#f2f0e9` dark / `#14251f` light. Secondary: `#c0c5bc` / `#435d52`.
-- Links and selected navigation: `#b8f0ce` dark / `#06695e` light.
-- Primary action: mint with dark text in dark mode; ink with white text in light mode.
-- Typography: Manrope page titles, reading and interface text, Commit Mono code and technical values.
-- Use flat fills and readable contrast. Keep the shipped fonts local; preserve their licenses.
-- Mirror `branding/agentsfleet-{dark,light}.svg`, `branding/agentsfleet-mark-glow.svg`, and `branding/favicon.{svg,ico}` into `logo/{dark,light,mark-glow}.svg` and `favicon.{svg,ico}`. Use the outlined wordmarks so logo lettering does not depend on installed fonts.
+- Page: `#08121f` dark and `#e3eef3` light.
+- Primary accents: `#8aeacf` dark and `#006b63` light.
+- Typography: Manrope for headings and body text, Commit Mono for code and technical values.
+- Keep shipped fonts local and preserve their licenses.
+- Mirror `branding/agentsfleet-{dark,light}.svg`, `branding/agentsfleet-mark-glow.svg`, and `branding/favicon.{svg,ico}` into `logo/{dark,light,mark-glow}.svg` and `favicon.{svg,ico}`.
 
 <!-- orly:begin -->
 **Engineering harness:** read [`.orly/AGENTS.md`](.orly/AGENTS.md) for safety rules, required reading, and lifecycle gates.

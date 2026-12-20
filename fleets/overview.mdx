@@ -3,7 +3,7 @@ title: Fleet overview
 description: Understand what a fleet owns and how its lifecycle works.
 type: explanation
 audience: user
-verified: 2026-12-03
+verified: 2026-12-20
 executable: false
 ---
 
@@ -81,10 +81,9 @@ Each schedule's `description` states its timing and time zone, such as `At 9:00 
 
 | `run_state` | Meaning |
 |---|---|
-| `scheduled` | The schedule is active and registered. `next_run_at` is the next match of its expression in its zone. |
+| `scheduled` | The schedule is active. `next_run_at` is the next match of its expression in its zone. |
 | `paused` | The schedule is stored and does not fire until you resume it. |
-| `activation_pending` | The schedule is saved but not yet registered with the scheduler. |
-| `next_run_unavailable` | The schedule will not run on its own. Registration failed, it is being deleted, its one-time run passed, or its expression has no future match. |
+| `next_run_unavailable` | The schedule has no future run, such as an expired one-time schedule or an expression with no future match. |
 
 Open the fleet's conversation to see when a schedule fired and what it produced.
 

@@ -3,7 +3,7 @@ title: Error codes
 description: API error response fields and stable error codes.
 type: reference
 audience: user
-verified: 2026-12-19
+verified: 2026-12-20
 executable: false
 ---
 
@@ -229,15 +229,23 @@ A code marked **Retired** appears in older records. Its HTTP column shows the or
 | <span id="UZ-SCHED-001"></span>`UZ-SCHED-001` | 422 | Invalid schedule | **Retired.** Invalid schedule fields now return [`UZ-REQ-001`](#UZ-REQ-001). Use a five-field cron expression and a supported timezone. |
 | <span id="UZ-SCHED-002"></span>`UZ-SCHED-002` | 404 | Schedule not found | No schedule matches this identifier for the selected Fleet. |
 | <span id="UZ-SCHED-003"></span>`UZ-SCHED-003` | 409 | Schedule limit reached | By default, a fleet can have 64 schedules and create up to 16 itself. Remove an unused schedule or check the configured limits. |
-| <span id="UZ-SCHED-004"></span>`UZ-SCHED-004` | 502 | Schedule provider unavailable | **Retired.** A saved schedule carries its synchronization state even when registration fails. Check the diagnostic, then run `agentsfleet fleet schedule sync <FLEET_ID> <SCHEDULE_ID>`. |
+| <span id="UZ-SCHED-004"></span>`UZ-SCHED-004` | 502 | Schedule provider unavailable | **Retired.** Schedules now run natively in PostgreSQL without an external scheduler sync. |
 | <span id="UZ-SCHED-005"></span>`UZ-SCHED-005` | 401 | Invalid schedule signature | **Retired.** Use the authentication error in the current schedule-delivery response. |
-| <span id="UZ-SCHED-006"></span>`UZ-SCHED-006` | 409 | Schedule update busy | Another request is updating this schedule. Retry after the reported delay. |
+| <span id="UZ-SCHED-006"></span>`UZ-SCHED-006` | 409 | Schedule update busy | **Retired.** Schedules now update directly without an external scheduler sync lock. |
 | <span id="UZ-SCHED-007"></span>`UZ-SCHED-007` | 503 | Schedule service unavailable | **Retired.** Ask the operator to enable scheduling when the saved schedule reports missing service configuration. |
-| <span id="UZ-SCHED-008"></span>`UZ-SCHED-008` | 409 | Schedule source already exists | A schedule already uses this source key for the selected Fleet. Pick a different source or update the existing schedule. |
+| <span id="UZ-SCHED-008"></span>`UZ-SCHED-008` | 409 | Schedule source already exists | **Retired.** Schedules no longer require unique source keys. |
 | <span id="UZ-SCHED-009"></span>`UZ-SCHED-009` | 409 | Fleet schedule cap reached | A fleet can create at most 16 schedules itself. Remove one of its own schedules before creating another. |
 | <span id="UZ-SCHED-010"></span>`UZ-SCHED-010` | 403 | Schedule not created by the fleet | A fleet can change or delete only the schedules it created. A person created this one. Change it from the schedules page or `agentsfleet fleet schedule`. |
 | <span id="UZ-SCHED-011"></span>`UZ-SCHED-011` | 409 | Schedule cannot run now | The schedule is paused or being removed, or the current run was started by a schedule. The response names the state in `current_state`. |
-| <span id="UZ-SCHED-012"></span>`UZ-SCHED-012` | 409 | Fleet schedules still registered | Some schedules are still registered. The fleet remains. To finish deleting it, repeat the delete with the same `If-Match` tag. |
+| <span id="UZ-SCHED-012"></span>`UZ-SCHED-012` | 409 | Fleet schedules still registered | **Retired.** Deleting a fleet now removes its native schedules immediately. |
+
+### Subagents
+
+| Code | HTTP | Title | Meaning and action |
+|---|---|---|---|
+| <span id="UZ-SUBAGENT-001"></span>`UZ-SUBAGENT-001` | 400 | Subagent cap reached | A conversation allows at most depth 2 and 8 open child agents at once. Call `manage_subagents` to list or stop idle children before starting another. |
+| <span id="UZ-SUBAGENT-002"></span>`UZ-SUBAGENT-002` | 409 | Subagent role already exists | A subagent role with that name already exists on this conversation. Reuse it with `invoke_subagent` or choose a different name. |
+| <span id="UZ-SUBAGENT-003"></span>`UZ-SUBAGENT-003` | 403 | Subagent privilege escalation denied | A child agent cannot receive tools, internet access, secrets, or a model outside its parent's policy. Request a subset of the parent's permissions. |
 
 ### Drafts and setup
 
@@ -266,9 +274,9 @@ These codes describe responses from the retired draft, setup, and Plugin APIs.
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-VAULT-001"></span>`UZ-VAULT-001` | 400 | Secret data must be a non-empty JSON object | That secret needs at least one field. Enter it as a JSON object with one or more keys — not a bare string or list. |
+| <span id="UZ-VAULT-001"></span>`UZ-VAULT-001` | 400 | Secret data must be a non-empty JSON object | That secret needs at least one field. Enter it as a JSON object with one or more keys, not a bare string or list. |
 | <span id="UZ-VAULT-002"></span>`UZ-VAULT-002` | 400 | Secret data too large | That secret is too large. Keep it under 4 KiB. Trim or shorten the fields. |
-| <span id="UZ-VAULT-003"></span>`UZ-VAULT-003` | 404 | Secret not found | We couldn't find that secret. It may have already been deleted — refresh the list. |
+| <span id="UZ-VAULT-003"></span>`UZ-VAULT-003` | 404 | Secret not found | We couldn't find that secret. It may have already been deleted; refresh the list. |
 | <span id="UZ-VAULT-004"></span>`UZ-VAULT-004` | 409 | Secret still referenced by model entries | This key is used by one or more models in your registry. Remove those entries first, then delete the key. |
 | <span id="UZ-VAULT-005"></span>`UZ-VAULT-005` | 409 | Secret name already taken | A secret with that name already exists. Rename this one, or open the existing secret and replace its value. |
 | <span id="UZ-VAULT-006"></span>`UZ-VAULT-006` | 403 | Secret name reserved | The platform manages this secret (`encryption-checkpoint`). Choose a different name for a secret you want to create or change. |
@@ -280,7 +288,7 @@ These codes describe responses from the retired draft, setup, and Plugin APIs.
 |---|---|---|---|
 | <span id="UZ-PROVIDER-001"></span>`UZ-PROVIDER-001` | 400 | secret_ref required when mode=self_managed | Pick a secret to activate. Choose a stored secret before switching to a self-managed model. |
 | <span id="UZ-PROVIDER-002"></span>`UZ-PROVIDER-002` | 400 | Secret not found | We couldn't find that secret. Store it under **Secrets**, then try again. |
-| <span id="UZ-PROVIDER-003"></span>`UZ-PROVIDER-003` | 400 | Secret JSON missing required field | That secret is missing required fields. It needs a provider set (and an API key for a named provider) — edit it under **Secrets** and add them. |
+| <span id="UZ-PROVIDER-003"></span>`UZ-PROVIDER-003` | 400 | Secret JSON missing required field | That secret is missing required fields. It needs a provider set (and an API key for a named provider). Edit it under **Secrets** and add them. |
 | <span id="UZ-PROVIDER-004"></span>`UZ-PROVIDER-004` | 400 | Model not in library | That model isn't in our library yet. Pick a listed model, or ask us to add support for it. |
 | <span id="UZ-PROVIDER-005"></span>`UZ-PROVIDER-005` | 400 | Custom endpoint base_url invalid or unsafe | That endpoint URL isn't allowed. Use a public https URL for your custom endpoint. |
 | <span id="UZ-PROVIDER-006"></span>`UZ-PROVIDER-006` | 404 | Library model not found | We couldn't find that model in the library. Refresh the list and try again. |
@@ -294,11 +302,12 @@ These codes describe responses from the retired draft, setup, and Plugin APIs.
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-MODELS-001"></span>`UZ-MODELS-001` | 409 | Cannot delete the active model entry | This is your active model — switch to a different one first, then remove this entry. |
+| <span id="UZ-MODELS-001"></span>`UZ-MODELS-001` | 409 | Cannot delete the active model entry | This is your active model. Switch to a different one first, then remove this entry. |
 | <span id="UZ-MODELS-002"></span>`UZ-MODELS-002` | 404 | Referenced secret not found | We couldn't find that key. Store it under **Secrets** first, or pick an existing key. |
 | <span id="UZ-MODELS-003"></span>`UZ-MODELS-003` | 409 | Model entry already exists | You already have this model registered with that key. Edit the existing entry instead. |
-| <span id="UZ-MODELS-004"></span>`UZ-MODELS-004` | 404 | Model entry not found | We couldn't find that model entry. It may have already been removed — refresh the list. |
+| <span id="UZ-MODELS-004"></span>`UZ-MODELS-004` | 404 | Model entry not found | We couldn't find that model entry. It may have already been removed; refresh the list. |
 | <span id="UZ-MODELS-005"></span>`UZ-MODELS-005` | 400 | Invalid list cursor | Restart the list from the first page. Keep the caller, filters, and page size the same on subsequent requests. |
+| <span id="UZ-MODELS-006"></span>`UZ-MODELS-006` | 409 | Model entry is in use by a fleet | One or more fleets still use this model entry. Switch those fleets to another model first, then delete this entry. |
 
 ### Dashboard preferences
 
@@ -311,7 +320,7 @@ These codes belong to the retired dashboard preferences API.
 
 ### Library listings
 
-Model catalogue reads use the codes below. Keep `limit` within 1 to 100 and use the previous page's `next_cursor`.
+Model catalog reads use the codes below. Keep `limit` within 1 to 100 and use the previous page's `next_cursor`.
 Start again from the first page after changing a filter.
 
 | Code | HTTP | Title | Meaning and action |
@@ -319,8 +328,8 @@ Start again from the first page after changing a filter.
 | <span id="UZ-LIBRARY-001"></span>`UZ-LIBRARY-001` | 400 | Pagination cursor is malformed | That page link is no longer valid. Go back to the first page and try again. |
 | <span id="UZ-LIBRARY-002"></span>`UZ-LIBRARY-002` | 400 | Pagination cursor does not match this request | This cursor belongs to a different list request. Start again from the first page. Keep the caller, filters, and page size the same as you continue. |
 | <span id="UZ-LIBRARY-003"></span>`UZ-LIBRARY-003` | 400 | Pagination or filter input out of bounds | Use `limit` from 1 to 100 and filters no longer than 128 bytes. |
-| <span id="UZ-LIBRARY-004"></span>`UZ-LIBRARY-004` | 503 | Catalogue version unavailable | **Retired.** Retry the catalogue read and use the error code in the current response. |
-| <span id="UZ-LIBRARY-005"></span>`UZ-LIBRARY-005` | 500 | Response exceeded its size ceiling | **Retired.** Report the current response code and request identifier if a catalogue page cannot be built. |
+| <span id="UZ-LIBRARY-004"></span>`UZ-LIBRARY-004` | 503 | Catalog version unavailable | **Retired.** Retry the catalog read and use the error code in the current response. |
+| <span id="UZ-LIBRARY-005"></span>`UZ-LIBRARY-005` | 500 | Response exceeded its size ceiling | **Retired.** Report the current response code and request identifier if a catalog page cannot be built. |
 | <span id="UZ-LIBRARY-006"></span>`UZ-LIBRARY-006` | 503 | Data service temporarily unavailable | We couldn't reach the database. Try again shortly. |
 | <span id="UZ-LIBRARY-008"></span>`UZ-LIBRARY-008` | 409 | Credential was deleted while it was being referenced | **Retired.** Refresh the model list and choose a secret that still exists. |
 
@@ -340,14 +349,14 @@ Start again from the first page after changing a filter.
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
 | <span id="UZ-RUN-001"></span>`UZ-RUN-001` | 401 | Invalid runner token | The Bearer runner_token is missing, malformed, or not recognized. Re-register the runner. |
-| <span id="UZ-RUN-005"></span>`UZ-RUN-005` | 409 | Stale fencing token | The lease was reclaimed by a newer holder. This report is rejected; the current holder's result wins. |
+| <span id="UZ-RUN-005"></span>`UZ-RUN-005` | 409 | Stale fencing token | Another runner took over this run. This report is rejected, and the current runner's result wins. |
 | <span id="UZ-RUN-006"></span>`UZ-RUN-006` | 404 | Run not found | No active run matches this runner and `run_id`. Check the current assignment. |
 | <span id="UZ-RUN-009"></span>`UZ-RUN-009` | 401 | Runner admin state blocks access | This runner is revoked or deleted. Enroll it again to obtain a new runner token. |
 | <span id="UZ-RUN-010"></span>`UZ-RUN-010` | 409 | Lease exceeded max runtime | **Retired.** Check the current run status and failure details. |
 | <span id="UZ-RUN-011"></span>`UZ-RUN-011` | 409 | Run lost | Another runner owns the run. The former runner must stop its work. |
 | <span id="UZ-RUN-012"></span>`UZ-RUN-012` | 402 | Run renewal blocked: no credits | The account balance cannot cover more runtime. Check the balance in **Usage**. |
 | <span id="UZ-RUN-013"></span>`UZ-RUN-013` | 400 | Renew body malformed | **Retired.** Check the current error and use matching versions of `agentsfleet-runner` and `agentsfleetd`. |
-| <span id="UZ-RUN-014"></span>`UZ-RUN-014` | 404 | Runner not found | We couldn't find that runner. It may have been removed — refresh the list. |
+| <span id="UZ-RUN-014"></span>`UZ-RUN-014` | 404 | Runner not found | We couldn't find that runner. It may have been removed; refresh the list. |
 | <span id="UZ-RUN-015"></span>`UZ-RUN-015` | 402 | Lease renewal blocked: fleet budget exhausted | **Retired.** The fleet exceeded a limit in its saved setup. Current runs use the account balance. |
 | <span id="UZ-RUN-016"></span>`UZ-RUN-016` | 409 | Active runner must be revoked before deletion | This runner is still live. Revoke it first, then delete it. |
 | <span id="UZ-RUN-018"></span>`UZ-RUN-018` | 409 | Self-test refused: runner is revoked | A revoked runner cannot receive a self-test. Enroll a replacement runner. |
@@ -413,14 +422,14 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 |---|---|---|---|
 | <span id="UZ-MEM-002"></span>`UZ-MEM-002` | 404 | Fleet not found for memory op | The fleet_id does not exist or is not in this workspace. Verify both. |
 | <span id="UZ-MEM-003"></span>`UZ-MEM-003` | 503 | Saved memory unavailable | Saved memory is unavailable. The fleet uses temporary workspace memory until the service recovers. |
-| <span id="UZ-MEM-004"></span>`UZ-MEM-004` | 404 | Memory entry not found | That memory entry is already gone — the fleet isn't holding anything under that key. |
+| <span id="UZ-MEM-004"></span>`UZ-MEM-004` | 404 | Memory entry not found | That memory entry is already gone, and the fleet holds nothing under that key. |
 
 ### API keys
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
 | <span id="UZ-APIKEY-001"></span>`UZ-APIKEY-001` | 401 | Invalid API key | **Retired.** Use the current authentication code. A revoked API key returns [`UZ-APIKEY-004`](#UZ-APIKEY-004). |
-| <span id="UZ-APIKEY-003"></span>`UZ-APIKEY-003` | 404 | API key not found | We couldn't find that API key. It may have already been deleted — refresh the list. |
+| <span id="UZ-APIKEY-003"></span>`UZ-APIKEY-003` | 404 | API key not found | We couldn't find that API key. It may have already been deleted; refresh the list. |
 | <span id="UZ-APIKEY-004"></span>`UZ-APIKEY-004` | 401 | API key has been revoked | Create a replacement in **Account menu → Security** or with `POST /v1/api-keys`. Use the replacement in your client. |
 | <span id="UZ-APIKEY-005"></span>`UZ-APIKEY-005` | 409 | Key name already exists in this tenant | An API key with that name already exists. Pick a different name for this tenant. |
 | <span id="UZ-APIKEY-006"></span>`UZ-APIKEY-006` | 409 | API key is already revoked | That API key is already revoked. Refresh the list to see its current state. |
@@ -476,6 +485,16 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 | <span id="UZ-CONN-012"></span>`UZ-CONN-012` | 502 | Notification vendor refusal | Pushover rejected the notification request. Check the masked vendor status and message. |
 | <span id="UZ-CONN-013"></span>`UZ-CONN-013` | 429 | Notification allowance exhausted | The deployment's shared Pushover monthly message allowance is exhausted. Wait for the monthly reset or upgrade the Pushover plan. |
 | <span id="UZ-CONN-014"></span>`UZ-CONN-014` | 502 | Notification vendor call timed out | The outbound call to Pushover timed out, returned a server error, or could not reach Pushover. Retry shortly. |
+
+### Remote Model Context Protocol (MCP) servers
+
+| Code | HTTP | Title | Meaning and action |
+|---|---|---|---|
+| <span id="UZ-MCP-001"></span>`UZ-MCP-001` | 404 | MCP server not found | No MCP server with that identifier exists in this workspace. Refresh the list or check `agentsfleet mcp list`. |
+| <span id="UZ-MCP-002"></span>`UZ-MCP-002` | 409 | MCP server slug already exists | Another MCP server in this workspace already uses that slug. Choose a different lowercase slug. |
+| <span id="UZ-MCP-003"></span>`UZ-MCP-003` | 400 | MCP server endpoint URL invalid or unsafe | Use a public `https://` URL with no private, loopback, link-local, or cloud-metadata address and no embedded credentials. |
+| <span id="UZ-MCP-004"></span>`UZ-MCP-004` | 400 | MCP auth secret not found | Store the referenced `secret_name` under **Secrets** in this workspace first, then retry. |
+| <span id="UZ-MCP-005"></span>`UZ-MCP-005` | 502 | MCP server probe failed | The remote MCP server did not answer in time or rejected credentials. Verify the URL and auth secret, then probe again. |
 
 ## Related pages
 

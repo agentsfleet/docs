@@ -3,7 +3,7 @@ title: Install the client
 description: Build the agentsfleet command-line client and run it from your terminal.
 type: how-to
 audience: user
-verified: 2026-12-12
+verified: 2026-12-20
 executable: true
 ---
 
@@ -28,10 +28,10 @@ Install Git and [Bun](https://bun.sh) 1.5.0 or later. Choose a directory where y
    <varies>
    ```
 
-2. Check out the source for version `0.95.0`. If Git reports an error, stop before installing dependencies.
+2. Check out the release tag for version `0.300.0`. If Git reports an error, stop before installing dependencies.
 
    ```bash
-   git -C agentsfleet checkout --quiet --detach 880540a10fe06d0beb046a352f0391ed56d9955d
+   git -C agentsfleet checkout --quiet v0.300.0
    ```
 
    ```text
@@ -90,7 +90,7 @@ agentsfleet --version
 ```
 
 ```text
-agentsfleet v0.95.0
+agentsfleet v0.300.0
 ```
 
 Run `agentsfleet login` on the computer with your browser. Choose **Allow** only if you started sign-in. Otherwise, choose **Deny**.

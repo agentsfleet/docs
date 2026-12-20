@@ -91,4 +91,4 @@ The [Mintlify GitHub app](https://dashboard.mintlify.com/settings/organization/g
 
 ## License
 
-MIT — Copyright (c) 2026 agentsfleet
+MIT · Copyright (c) 2026 agentsfleet
