@@ -28,14 +28,14 @@ Install Git and [Bun](https://bun.sh) 1.5.0 or later. Choose a directory where y
    <varies>
    ```
 
-2. Check out the release tag for version `0.300.0`. If Git reports an error, stop before installing dependencies.
+2. Check the version in your checkout. This guide uses `0.325.0`.
 
    ```bash
-   git -C agentsfleet checkout --quiet v0.300.0
+   cat agentsfleet/VERSION
    ```
 
    ```text
-   (no output)
+   0.325.0
    ```
 
 3. Open the client directory. Run the remaining installation commands there.
@@ -83,19 +83,19 @@ Install Git and [Bun](https://bun.sh) 1.5.0 or later. Choose a directory where y
 
 ## Verify it works
 
-Run the command from any directory.
+Run the command from any directory. Check that the version matches the one in your checkout.
 
 ```bash
 agentsfleet --version
 ```
 
 ```text
-agentsfleet v0.300.0
+agentsfleet v0.325.0
 ```
 
 Run `agentsfleet login` on the computer with your browser. Choose **Allow** only if you started sign-in. Otherwise, choose **Deny**.
 
-For a remote terminal, follow [sign-in on another device](/cli/agentsfleet#browser-on-another-device). After sign-in, follow the [quickstart](/quickstart) to start a fleet.
+For a remote terminal, run `agentsfleet login --device-auth` and follow [sign-in on another device](/cli/agentsfleet#browser-on-another-device). After sign-in, follow the [quickstart](/quickstart) to start a fleet.
 
 ## Common problems
 
