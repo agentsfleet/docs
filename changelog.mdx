@@ -7,6 +7,24 @@ description: "Product changes and upgrade notes."
   [Try agentsfleet](https://accounts.agentsfleet.net/waitlist)
 </Tip>
 
+<Update label="Dec 20, 2026" tags={["Upgrading", "Bug fixes", "CLI"]}>
+  ## Sign in from another device with `--device-auth`
+
+  Use `agentsfleet login` when the browser and terminal share a computer. Use [device sign-in](/cli/agentsfleet#browser-on-another-device) when they run on separate devices.
+
+  ## Upgrading
+
+  - **Remote sign-in** — Replace `agentsfleet login --no-open` with `agentsfleet login --device-auth`. This command-line interface (CLI) change requires no server upgrade.
+
+  ## Bug fixes
+
+  - **Fleet replies** — Reopening a fleet after an access change no longer lets a delayed reply from the old session overwrite the conversation.
+
+  ## CLI
+
+  - **Device approval** — Keep the terminal open and check the account and code before choosing **Allow**. Only approve requests you started yourself.
+</Update>
+
 <Update label="Dec 20, 2026" tags={["Bug fixes", "Security", "Performance", "API", "CLI"]}>
   ## Pre-launch hardening across daemon, runners, and guest sandboxes
 

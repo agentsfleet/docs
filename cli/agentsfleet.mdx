@@ -98,7 +98,7 @@ Write these after `login`. Only `agentsfleet login` reads them.
 
 | Option | Effect | Default | Unit or range |
 |---|---|---|---|
-| `--no-open` | Uses device authorization and prints a link and code to approve on another device. | `false` | Boolean |
+| `--device-auth` | Prints a link and code for approval on another device. Leaves your browser closed. | `false` | Boolean |
 | `--no-input` | Returns an error instead of asking a question. | `false` | Boolean |
 | `--force` | Signs in again even when this computer already holds a credential. | `false` | Boolean |
 
@@ -134,16 +134,20 @@ Press **Esc** or **Ctrl+C** while waiting to cancel.
 Once **Finalizing sign-in…** appears, **Esc** no longer cancels sign-in, though **Ctrl+C** still aborts the token exchange. Keep the terminal open until it reports the result.
 
 If the browser does not open, open the printed `login_url` on this computer.
-If the browser cannot reach your terminal, cancel while waiting and restart with `--no-open`.
+If the browser cannot reach your terminal, cancel while waiting and restart with `--device-auth`.
 
 #### Browser on another device
 
-Use device authorization for a remote terminal, such as a Secure Shell (SSH) session, or a browser on another device.
+Use device sign-in for a remote terminal, such as a Secure Shell (SSH) session. Keep the command running while you approve it.
+
+<Warning>
+  Only approve a request you started in a terminal you control. If you approve someone else’s link, their terminal signs in as you.
+</Warning>
 
 1. Start device sign-in in your interactive terminal.
 
    ```bash
-   agentsfleet login --no-open
+   agentsfleet login --device-auth
    ```
 
    ```text
@@ -151,14 +155,17 @@ Use device authorization for a remote terminal, such as a Secure Shell (SSH) ses
    ──────────────────────────────
      verification_url  ·  <varies>
      user_code         ·  <varies>
-   Open the link above in any browser and approve the code.
+   Open the link on your device. Allow only if the codes match.
    ✓ signed in as <varies> — <varies>
    ```
 
-2. Open the printed `verification_url` in any browser.
-3. Confirm the printed `user_code` matches what your browser shows, then approve sign-in.
+2. Open the printed `verification_url` in your browser.
+3. Check the account and compare the browser code with `user_code` in your terminal.
+4. Choose **Allow** only if both match. Otherwise, choose **Deny**.
+5. Wait for the terminal to confirm your name and account. You do not need to copy a token.
 
-The terminal polls until you approve, deny, or cancel the request, or the code expires. After approval, the terminal reports **signed in as** with your name and account.
+The terminal checks for approval until you approve, deny, cancel, or the code expires.
+Press **Ctrl+C** to cancel. If the code expires, run `agentsfleet login --device-auth` again for a fresh code.
 
 ### Account and diagnosis
 
