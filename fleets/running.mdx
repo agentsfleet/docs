@@ -94,6 +94,16 @@ The API checks your current access and returns the original bytes as an attachme
 A file outside that turn returns `404`.
 If the API cannot read or verify the file, it returns `503`. Try again later.
 
+When you ask for a report, screenshot or other file, select its linked filename in the reply to save it.
+A reply can deliver up to eight files of up to 8 MiB each.
+Reopen the original reply to save that version even after a later reply replaces the file.
+
+If you see **Retry**, select it to check for the original file again.
+
+For a generated file, use its `id` in the reply’s `artifacts` array.
+Send `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/artifacts/{artifact_id}/download` with `fleet:read`.
+You can compare the file’s SHA-256 digest with `sha256` on that entry.
+
 Every attached file is stored for the fleet and placed in the sandbox under `/workspace/.agentsfleet/uploads/`. When the active model accepts a file's media kind directly, the runner also sends it inline. For Portable Document Format (PDF) and Office files, the sandbox includes `pdftotext`, `pdftoppm`, `pdfinfo`, and `pandoc` so any model can read them.
 
 ### Inspect current work in chat

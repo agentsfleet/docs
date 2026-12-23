@@ -8,9 +8,9 @@ description: "Product changes and upgrade notes."
 </Tip>
 
 <Update label="Dec 23, 2026" tags={["What's new", "API reference"]}>
-  ## Download files from sent messages
+  ## Download files from messages and replies
 
-  Select a filename in [fleet chat](/fleets/running#attach-files-to-a-message) to save the original attachment.
+  Select a filename in [fleet chat](/fleets/running#attach-files-to-a-message) to save the original attachment or a file generated in a reply.
 
   ## What's new
 
@@ -18,6 +18,7 @@ description: "Product changes and upgrade notes."
 
   ## API reference
 
+  - **Generated files** — Select a report or screenshot in a reply to download that version. The turn lists its files in `artifacts`. Each download checks your current access.
   - **Sent files** — `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/uploads/{upload_id}/download` checks [`fleet:read`](/api-reference/scopes) on every download.
 </Update>
 
