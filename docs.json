@@ -228,6 +228,7 @@
             "pages": [
               "GET /v1/runners/me",
               "POST /v1/runners/me/stream",
+              "POST /v1/runners/me/runs/{run_id}/artifacts",
               "POST /v1/runners/me/runs/{run_id}/items",
               "POST /v1/runners/me/runs/{run_id}/messages",
               "POST /v1/runners/me/runs/{run_id}/notifications",
@@ -384,6 +385,8 @@
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns",
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}",
               "PATCH /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}",
+              "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/artifacts/{artifact_id}/download",
+              "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/uploads/{upload_id}/download",
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/items/{item_id}",
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/stream"
             ]
