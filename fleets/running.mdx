@@ -68,7 +68,9 @@ Type the fleet name. Choose **Load more fleets** if the result is missing.
 
    Choose **Run details** in chat to see the result in place. Expand **Technical details** to inspect the request. Press **Escape** to close the details.
 
-4. To interrupt a running reply, choose **Stop** in the message field. The turn reads **Stopped** if the request succeeds. You can send another message to the same fleet.
+4. Choose **Stop** in the empty message field to interrupt a running reply. The turn reads **Stopped** if the request succeeds.
+
+   Typing a follow-up or attaching a file replaces **Stop** with **Send**. Clear the draft and remove attachments to bring **Stop** back.
 
 ### Read a formatted reply
 
@@ -76,7 +78,9 @@ Use **Show more** to expand a long reply from history. Scroll a wide table sidew
 
 Choose **Load image** to request an external image from its host. For files the fleet created, select the filename to download the saved copy.
 
-In a terminal, run `agentsfleet fleet turns show <fleet_id> <turn_id>` to read a saved reply with formatted headings, lists, tables and code. Live text streams as Markdown. Pipe the output to keep the Markdown source, set `NO_COLOR=1` to disable color, or use `--json` for the original response.
+In a terminal, run `agentsfleet fleet turns show <fleet_id> <turn_id>` to read a saved reply with formatted headings, lists, tables and code. Live text streams as Markdown.
+
+If the stream drops or stays silent for 45 seconds, the CLI checks the saved turn without resending your message. Pipe the output to keep the Markdown source, set `NO_COLOR=1` to disable color, or use `--json` for the original response.
 
 ### Attach files to a message
 
