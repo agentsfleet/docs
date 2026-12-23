@@ -7,6 +7,20 @@ description: "Product changes and upgrade notes."
   [Try agentsfleet](https://accounts.agentsfleet.net/waitlist)
 </Tip>
 
+<Update label="Dec 23, 2026" tags={["What's new", "API reference"]}>
+  ## Download files from sent messages
+
+  Select a filename in [fleet chat](/fleets/running#attach-files-to-a-message) to save the original attachment.
+
+  ## What's new
+
+  - **Run details** — Inspect a scheduled run in chat without leaving your conversation.
+
+  ## API reference
+
+  - **Sent files** — `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/uploads/{upload_id}/download` checks [`fleet:read`](/api-reference/scopes) on every download.
+</Update>
+
 <Update label="Dec 20, 2026" tags={["Upgrading", "Bug fixes", "CLI"]}>
   ## Sign in from another device with `--device-auth`
 
