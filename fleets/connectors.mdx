@@ -19,8 +19,14 @@ Connect a service once for your workspace. Every fleet in that workspace inherit
 | Jira | Watch tickets and comments, read issues, and post replies. |
 | Zoho Desk | Watch support tickets, read ticket details, and post replies. |
 | Pushover | Send a push notification to your phone with `notify`. |
-| Notion (MCP) | Search and update workspace pages through Notion's hosted MCP server. |
-| Sentry (MCP) | Inspect issues and events through Sentry's hosted MCP server. |
+| Notion | Search and update workspace pages. |
+| Sentry | Inspect issues and events. |
+| HubSpot | Track deals. |
+| Apollo | Find prospects. |
+| Clay | Enrich leads. |
+| Attio | Update customer records. |
+| Buffer | Schedule social posts. |
+| X | Search public posts. |
 
 Connect these apps on **Apps & tools**. You can also add any custom remote Model Context Protocol (MCP) server on the same page.
 
@@ -35,7 +41,7 @@ You also need permission to connect the provider account.
 
 Each connection covers only the permissions you approved. Linear, Jira, and Zoho Desk connections support both reading and replying to issues or tickets.
 
-If you see **Requires platform setup**, ask your administrator to configure sign-in. For native apps, **Request access** registers your interest.
+If you see **Requires platform setup**, ask your administrator to configure sign-in. Under **App connections**, **Request access** registers your interest.
 
 ## Steps
 
@@ -64,9 +70,10 @@ Open **Apps & tools → MCP servers** and search for your provider. Available pr
 #### Sign in with a provider
 
 1. Choose **Sign in** beside the provider. Review the account and permissions before approving.
-2. When you return, select **Test connection** and check the available tools.
-3. Notion and Sentry start enabled. For HubSpot, Apollo, Clay, Attio, Buffer and X, choose **Manage → Enable for all fleets → Save changes** when ready.
-4. Check **Summary → Can access** in your fleet. Try asking “Find the onboarding page in Notion and share its link.”
+2. When you return, every fleet in the workspace can use the app. Choose **Test connection** if you want to check that it answers.
+3. Check **Summary → Can access** in your fleet. Try asking “Find the onboarding page in Notion and share its link.”
+
+To keep an app away from all fleets, choose **Manage**, clear **Enable for all fleets** and choose **Save changes**.
 
 If access expires, choose **Manage → Sign in again**. Reconnecting keeps your fleet access setting.
 
@@ -76,8 +83,9 @@ An Apollo master key grants administrator access and can spend credits. A Buffer
 
 1. Select **Use API key** (**API key** on phones). Check the destination and permissions.
 2. Choose a **Workspace secret** or select **Add a workspace secret**. Paste the token without a `Bearer` prefix.
-3. Leave fleet access off. Select **Add MCP server**, then **Test connection**.
-4. When ready, select **Edit → Enable for all fleets → Save changes**.
+3. Select **Add MCP server**. Every fleet in the workspace can use it right away.
+
+To test the key before fleets use it, clear **Enable for all fleets** before you add the server. Turn it back on later with **Edit**.
 
 If you cancel after saving a secret, it stays in [Secrets](/fleets/secrets).
 
