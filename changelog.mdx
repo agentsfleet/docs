@@ -7,6 +7,20 @@ description: "Product changes and upgrade notes."
   [Try agentsfleet](https://accounts.agentsfleet.net/waitlist)
 </Tip>
 
+<Update label="Dec 24, 2026" tags={["Upgrading", "API reference"]}>
+  ## List workspaces with `fleet:read`
+
+  Anyone who can read fleets can now look up a workspace identifier (ID) without asking the account owner. See [Scopes](/api-reference/scopes).
+
+  ## Upgrading
+
+  - **Workspace list** — `GET /v1/tenants/me/workspaces` now needs `fleet:read`. A credential that holds `workspace:admin` without `fleet:read` gets HTTP `403` there.
+
+  ## API reference
+
+  - **Scopes** — `fleet:read` lists the account's workspaces. `workspace:admin` still creates workspaces and manages invites and members.
+</Update>
+
 <Update label="Dec 23, 2026" tags={["What's new", "API reference", "CLI"]}>
   ## Download files from messages and replies
 

@@ -18,7 +18,7 @@ An account API key uses the permissions of the person who created it. You also n
 ## Example with output
 
 Replace `<WORKSPACE_ID>` with the identifier from your account owner.
-With `workspace:admin`, you can also read it from `items[].id` in `GET /v1/tenants/me/workspaces`.
+With `fleet:read`, you can also read it from `items[].id` in `GET /v1/tenants/me/workspaces`.
 Replace `<API_KEY>` with an account key from **Account menu → Security → Create API key**.
 
 ```bash
@@ -41,7 +41,7 @@ With workspace access and `fleet:read`, the request returns the fleet list in `i
 
 | Scope | Effect | Also granted by |
 |---|---|---|
-| `fleet:read` | Reads fleets, turns, memory, and triggers. | `fleet:write`, `fleet:admin` |
+| `fleet:read` | Reads fleets, turns, memory, and triggers. Lists the account's workspaces. | `fleet:write`, `fleet:admin` |
 | `fleet:write` | Creates and updates fleets, sends messages, and removes fleet triggers. | `fleet:admin` |
 | `fleet:admin` | Deletes fleets. | None |
 | `schedule:read` | Reads a fleet's hosted schedules. | `schedule:write` |
@@ -56,7 +56,7 @@ With workspace access and `fleet:read`, the request returns the fleet list in `i
 | `connector:read` | Reads connector state and workspace remote Model Context Protocol (MCP) servers. | `connector:write` |
 | `connector:write` | Starts a connector setup flow, disconnects a connector (including by deleting its secret), and adds, edits, probes, or removes workspace remote MCP servers. | None |
 | `billing:read` | Reads the account balance and charges. | None |
-| `workspace:admin` | Lists and creates workspaces. Owners also use it to manage account invites and members. | None |
+| `workspace:admin` | Creates workspaces. Owners also use it to manage account invites and members. | None |
 | `approval:read` | Reads pending approvals. | `approval:resolve` |
 | `approval:resolve` | Approves or denies a request. | None |
 | `runner:tenant` | Registers and manages runners for the account's own work. A platform administrator grants this scope separately. | None |
