@@ -31,11 +31,11 @@ If the provider asks you to paste a static API key, [store it as a secret](/flee
 You must own the account that holds the workspace.
 You also need permission to connect the provider account.
 
-**Connected** means the workspace saved your authorization. The card shows the account label when available. The provider can still reject a request if access expires.
+**Connected** means the workspace saved your authorization. The row shows the account label when available. The provider can still reject a request if access expires.
 
 Each connection covers only the permissions you approved. Linear, Jira, and Zoho Desk connections support both reading and replying to issues or tickets.
 
-If a provider needs platform setup, choose **Request access** to register your interest. This does not connect the provider.
+If you see **Requires platform setup**, ask your administrator to configure sign-in. For native apps, **Request access** registers your interest.
 
 ## Steps
 
@@ -49,7 +49,7 @@ If a provider needs platform setup, choose **Request access** to register your i
 
 Every fleet inherits connected workspace apps automatically once connected. You do not need to approve a separate grant per fleet.
 
-If you restricted the app on a fleet, toggle it back on under **Can access** or [approve the fleet's restore request](/fleets/approvals) in chat.
+In **Can access**, choose **Review** for a [pending request](/fleets/approvals) or **Allow** when there’s no request. Check the destination before approving.
 
 A connected Slack workspace lets active fleets answer mentions and direct messages unless restricted from Slack. See [Answer mentions in Slack](/fleets/slack).
 
@@ -59,9 +59,38 @@ For Pushover, **Connect** opens Pushover's subscription page and saves your vali
 
 ### Remote MCP servers
 
-Hosted MCP apps (**Notion** and **Sentry**) connect with one click under **MCP servers** on **Apps & tools**.
+Open **Apps & tools → MCP servers** and search for your provider. Available providers depend on your deployment. Choose the case that matches your setup.
 
-To connect your own Streamable HTTP MCP server, choose **Add MCP server** on **Apps & tools** or run `agentsfleet mcp add` in your terminal.
+#### Sign in with a provider
+
+1. Choose **Sign in** beside the provider. Review the account and permissions before approving.
+2. When you return, select **Test connection** and check the available tools.
+3. Notion and Sentry start enabled. For HubSpot, Apollo, Clay, Attio, Buffer and X, choose **Manage → Enable for all fleets → Save changes** when ready.
+4. Check **Summary → Can access** in your fleet. Try asking “Find the onboarding page in Notion and share its link.”
+
+If access expires, choose **Manage → Sign in again**. Reconnecting keeps your fleet access setting.
+
+#### Use an API key for Apollo, Buffer or X
+
+An Apollo master key grants administrator access and can spend credits. A Buffer key can publish to multiple channels. An X app-only token allows reads that may incur charges.
+
+1. Select **Use API key** (**API key** on phones). Check the destination and permissions.
+2. Choose a **Workspace secret** or select **Add a workspace secret**. Paste the token without a `Bearer` prefix.
+3. Leave fleet access off. Select **Add MCP server**, then **Test connection**.
+4. When ready, select **Edit → Enable for all fleets → Save changes**.
+
+If you cancel after saving a secret, it stays in [Secrets](/fleets/secrets).
+
+#### Add your own server
+
+1. Choose **Add MCP server** (**Add** on phones). Under **Quick setup**, choose **Custom server** if shown.
+2. Enter a name and the server’s Streamable HTTP endpoint. Use a secure URL beginning with `https://` from a provider you trust.
+3. Choose the authentication method and a saved token if required. Clear **Enable for all fleets** to test privately.
+4. Choose **Add MCP server**, then **Test connection**. Select **Edit** to enable fleet access later.
+
+#### Use the command-line interface (CLI)
+
+Store the token in **Secrets** first. Leave **Sends to** blank for an MCP-only token.
 
 ```bash
 agentsfleet mcp add docs-tools --url https://mcp.example.com/mcp --auth-kind bearer_secret --secret my-mcp-token
@@ -71,9 +100,9 @@ agentsfleet mcp add docs-tools --url https://mcp.example.com/mcp --auth-kind bea
 <varies>
 ```
 
-Use `--auth-kind none` for a public server, `bearer_secret` for a bearer token, or `header_secret` with `--header <HEADER>` for a custom header. Store the token in **Secrets** first (you can leave its host blank).
+Use `--auth-kind none` for a public server, `bearer_secret` for a bearer token, or `header_secret` with `--header <HEADER>` for a custom header.
 
-Run `agentsfleet mcp probe <SLUG>` to test the connection and list available tools. Fleets need **Public internet** enabled to call remote MCP servers; enabling a server never opens a restricted fleet's network.
+Run `agentsfleet mcp probe <SLUG>` to test the connection and list available tools. Fleets need **Public internet** enabled to call remote MCP servers. Enabling a server leaves fleet network restrictions in place.
 
 ## Verify it works
 

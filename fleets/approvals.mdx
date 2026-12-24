@@ -13,11 +13,13 @@ A fleet pauses when a tool needs your approval. Open the request in its conversa
 
 Check which resources the request covers before you choose **Approve** or **Deny**. If you are unsure whether the decision went through, choose **Check status**.
 
+For example, review the GitHub restoration request and check the fleet and destination. **Approve** restores access for this fleet. **Deny** keeps GitHub restricted.
+
 Use `agentsfleet fleet approvals` to inspect requests and decide them from your terminal.
 
 ## Before you begin
 
-Every fleet in a workspace inherits connected apps, host-bound secrets, and workspace remote Model Context Protocol (MCP) servers by default. You do not approve each fleet separately.
+Fleets inherit connected apps, host-bound secrets and enabled Model Context Protocol (MCP) servers by default. You do not approve each fleet separately.
 
 A fleet pauses for approval in two cases. It needs permission to reach a new web host when **Public internet** is off, or it asks to restore access you restricted on that fleet.
 
@@ -101,7 +103,7 @@ The task can open a draft PR or update an open PR on a branch in the same reposi
 
 ## Remove or undo
 
-A request can be decided once. To block a fleet from inheriting a workspace app, secret, or MCP server, toggle it off under **Can access** on the fleet's page.
+You can decide each request only once. To block a fleet from inheriting a workspace app, secret, or MCP server, choose **Restrict** under **Can access**.
 
 From the terminal, restrict a resource by name using `agentsfleet fleet access restrict <NAME> --fleet <FLEET_ID>`. Pass `--namespace mcp` when restricting a remote MCP server slug.
 
