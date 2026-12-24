@@ -3,7 +3,7 @@ title: Run and control a fleet
 description: Inspect a fleet, send a message, stop a reply, or retire the fleet.
 type: how-to
 audience: user
-verified: 2026-12-20
+verified: 2026-12-23
 executable: false
 ---
 
@@ -66,15 +66,27 @@ Type the fleet name. Choose **Load more fleets** if the result is missing.
 
    Changing the model keeps your unsent message. Check the model name beside the send button to see the saved choice.
 
-   Choose **Run details** on a recorded turn to inspect its result and request. Press **Escape** to close the details.
+   Choose **Run details** in chat to see the result in place. Expand **Technical details** to inspect the request. Press **Escape** to close the details.
 
-4. To interrupt a running reply, choose **Stop** in the message field. The turn reads **Stopped** if the request succeeds. You can send another message to the same fleet.
+4. Choose **Stop** in the empty message field to interrupt a running reply. The turn reads **Stopped** if the request succeeds.
+
+   Typing a follow-up or attaching a file replaces **Stop** with **Send**. Clear the draft and remove attachments to bring **Stop** back.
+
+### Read a formatted reply
+
+Use **Show more** to expand a long reply from history. Scroll a wide table sideways without moving the rest of the conversation. Follow a footnote number to its note, then use the return link to resume reading.
+
+Choose **Load image** to request an external image from its host. For files the fleet created, select the filename to download the saved copy.
+
+In a terminal, run `agentsfleet fleet turns show <fleet_id> <turn_id>` to read a saved reply with formatted headings, lists, tables and code. Live text streams as Markdown.
+
+If the stream drops or stays silent for 45 seconds, the CLI checks the saved turn without resending your message. Pipe the output to keep the Markdown source, set `NO_COLOR=1` to disable color, or use `--json` for the original response.
 
 ### Attach files to a message
 
 Attach any file up to 20 MiB per file when starting a fleet or replying in chat. You can send text, files, or both in one request.
 
-- **Dashboard:** Select the paperclip button in **New fleet** or any fleet chat to attach one or more files. Browser uploads go straight to the API, and saved turns show each file's name and size across reloads.
+- **Dashboard:** Select the paperclip button in **New fleet** or any fleet chat to attach one or more files. After the message sends, select a filename to download the original file. Hover over the name or focus it to see **Save as…**.
 - **Command line:** Pass `--attach <PATH>` one or more times to `agentsfleet fleet create` or `agentsfleet fleet steer`. When `--attach` is provided, the message text is optional and `fleet steer` sends the files directly without opening interactive chat.
 
   ```bash
@@ -86,6 +98,27 @@ Attach any file up to 20 MiB per file when starting a fleet or replying in chat.
   ```
 
 - **API:** Post `multipart/form-data` to `POST /v1/workspaces/{workspace_id}/fleets` or `POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` with a leading `request` JSON part followed by one `file` part per attachment.
+
+To download a sent file through the API, use the message's `turn_id` and the file's `id` in `uploads`.
+Send `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/uploads/{upload_id}/download` with [fleet read access](/api-reference/scopes).
+The API checks your current access and returns the original bytes as an attachment.
+
+A file outside that turn returns `404`.
+If the API cannot read or verify the file, it returns `503`. Try again later.
+
+When you ask for a report, screenshot or other file, select its linked filename in the reply to save it.
+You can keep chatting while the files transfer. Select **Cancel** beside a file to stop its transfer.
+
+Reopen the original reply to save that version even after a later reply replaces the file.
+
+If you see **Retry**, select it to resume from the last saved block. If the transfer expires, ask the fleet for a new copy.
+
+For a generated file, use its `id` in the reply’s `artifacts` array.
+Send `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/artifacts/{artifact_id}/download` with `fleet:read`.
+When `available` is true, you can compare the file’s SHA-256 digest with `sha256` on that entry.
+
+While the file transfers, check `progress.state` and `progress.received_bytes`.
+With `fleet:write`, send `PATCH` to the same URL with the JSON string `"cancel"` or `"retry"`. A successful change returns `204`.
 
 Every attached file is stored for the fleet and placed in the sandbox under `/workspace/.agentsfleet/uploads/`. When the active model accepts a file's media kind directly, the runner also sends it inline. For Portable Document Format (PDF) and Office files, the sandbox includes `pdftotext`, `pdftoppm`, `pdfinfo`, and `pandoc` so any model can read them.
 
