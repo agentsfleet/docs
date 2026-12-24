@@ -3,13 +3,13 @@ title: Connect an app
 description: Connect a workspace to GitHub, Slack, Linear, Jira, Zoho Desk, Pushover, Notion, Sentry, or a remote MCP server.
 type: how-to
 audience: user
-verified: 2026-12-20
+verified: 2026-12-24
 executable: false
 ---
 
 ## What this does
 
-Connect a service once for your workspace. Fleets in that workspace can use the connection unless you revoke their access. For GitHub, you also choose which repositories each fleet can use.
+Connect a service once for your workspace. Every fleet in that workspace inherits the connection unless you restrict it on that fleet. For code repositories, attach checkout repositories under **Repositories** on each fleet.
 
 | App | Example task |
 | --- | --- |
@@ -45,15 +45,15 @@ If a provider needs platform setup, choose **Request access** to register your i
 
 3. Approve the requested access on the provider’s website. Stay signed in to agentsfleet with the same account until the browser returns.
 
-4. Ask a fleet to use the provider. Check **Can access** in the fleet's **Summary** to see its approved access.
+4. Ask a fleet to use the provider. Check **Can access** in the fleet's **Summary** to see inherited apps and any active restrictions.
 
-The workspace can approve a new grant using the consent you gave when you connected the provider. The fleet then resumes its work.
+Every fleet inherits connected workspace apps automatically once connected. You do not need to approve a separate grant per fleet.
 
-If someone denied or revoked the grant, [review the pending request](/fleets/approvals) in chat. You also need to review new requests when another fleet started the work.
+If you restricted the app on a fleet, toggle it back on under **Can access** or [approve the fleet's restore request](/fleets/approvals) in chat.
 
-A connected Slack workspace also lets a fleet answer mentions in a channel. Posting that answer needs no grant, because `agentsfleet` posts it itself. See [Answer mentions in Slack](/fleets/slack).
+A connected Slack workspace lets active fleets answer mentions and direct messages unless restricted from Slack. See [Answer mentions in Slack](/fleets/slack).
 
-A Slack reply gives the fleet no extra access to other providers. For example, the fleet needs GitHub write access to open a draft pull request.
+A Slack reply gives the fleet no extra access to other providers. To open a draft pull request (PR), connect the Git provider and attach the repository under **Repositories**.
 
 For Pushover, **Connect** opens Pushover's subscription page and saves your validated Pushover user key for the workspace. Once connected, fleets can send alerts with `notify`. See [Fleet tools](/fleets/tools#notify-tool).
 
@@ -103,15 +103,13 @@ When an expiring access token is rejected, the next connector call uses the save
 
 One GitHub App installation can belong to only one workspace. Another workspace receives `403` and keeps no new connection.
 
-If a custom secret already holds the host a provider uses, connecting returns `409` with [`UZ-VAULT-007`](/api-reference/error-codes#UZ-VAULT-007). Delete or update that secret before connecting the app.
-
 ## Remove or undo
 
 Choose **Disconnect** in **Apps & tools**. This removes the saved connection and stops routing that provider's events to the workspace. Deleting the connector's secret, such as `github`, has the same effect.
 
 To withdraw the provider's own authorization too, revoke the application in the provider's account settings. If disconnect returns `UZ-VAULT-004`, remove the model entries that still use the credential and try again.
 
-Remove any fleet integration grants that should no longer use the provider. Revoking a connector does not delete fleet history.
+Disconnecting a connector does not delete fleet history. Any per-fleet access restrictions stay saved so reconnecting the app does not re-enable restricted fleets.
 
 ## Related pages
 

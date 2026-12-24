@@ -1,39 +1,33 @@
 ---
 title: Approve a waiting run
-description: Review requested access, approve or deny it, and revoke standing grants.
+description: Review requested access, approve or deny requests, and manage per-fleet access restrictions.
 type: how-to
 audience: user
-verified: 2026-12-20
+verified: 2026-12-24
 executable: false
 ---
 
 ## What this does
 
-A fleet pauses when a tool or a new grant needs your approval. Open the request in its conversation to see the proposed action and affected resources.
+A fleet pauses when a tool needs your approval. Open the request in its conversation to see the proposed action and affected resources.
 
-Check which resources the request covers before you choose **Approve** or **Deny**. If you’re unsure whether the decision went through, choose **Check status**.
-
-If a fleet asks for broader GitHub access, **Deny** revokes its entire GitHub grant. **Approve** combines both sets of repositories. If either scope allows writes, the fleet can write to every repository in the combined grant.
+Check which resources the request covers before you choose **Approve** or **Deny**. If you are unsure whether the decision went through, choose **Check status**.
 
 Use `agentsfleet fleet approvals` to inspect requests and decide them from your terminal.
 
 ## Before you begin
 
-A fleet can use eligible workspace connections and stored secrets unless you revoke its access. GitHub also requires a grant for specific repositories.
+Every fleet in a workspace inherits connected apps, host-bound secrets, and workspace remote Model Context Protocol (MCP) servers by default. You do not approve each fleet separately.
 
-The fleet can use `request_access` to ask for a web host, workspace secret or connected app. Workspace consent can cover a request for an app or stored secret.
+A fleet pauses for approval in two cases. It needs permission to reach a new web host when **Public internet** is off, or it asks to restore access you restricted on that fleet.
 
-You decide whether to allow a new web host or restore access someone denied or revoked. You also review new access requests when another fleet started the work. Requests already waiting for a person still need a decision.
+Checkout repositories for GitHub, GitLab, or private Git servers are plain configuration under **Repositories** or `agentsfleet fleet repos`. Read-only runs receive read-only tokens, and normal runs inherit the connected app's authorized permissions.
 
-For GitHub, the request names the repositories and the access level. A write request can specify a base branch for each repository.
+New fleets start with **Public internet** on. If you turn **Public internet** off, an approved site might redirect from `docs.example.com` to `support.example.com`, and the fleet stops until you approve `support.example.com`. If it requests access, the card shows both hostnames.
 
-New fleets start with **Public internet** on. If you turn **Public internet** off, an approved site might redirect from `docs.example.com` to `support.example.com`, and the fleet stops until you approve `support.example.com`.
-If it requests access, the card shows both hostnames.
+**Approve** lets the fleet continue and reach the host or restored resource on future runs. **Deny** resumes the conversation with that host or resource still blocked. A host approval alone gives the fleet no access to secrets.
 
-**Approve** lets this fleet retry the read and reach the new host on future runs until you revoke access.
-**Deny** resumes the conversation with that host still blocked. A host grant alone gives the fleet no access to secrets.
-
-Sign in to the workspace that owns the fleet. Approving or denying a request needs a person's session with `approval:resolve`. A workspace-authorized API key with `approval:read` can list and read requests.
+Sign in to the workspace that owns the fleet. Approving or denying a request, or lifting a restriction, needs a person's session with `approval:resolve`. A workspace-authorized API key with `approval:read` can list and read requests.
 
 ## Steps
 
@@ -87,38 +81,33 @@ Sign in to the workspace that owns the fleet. Approving or denying a request nee
 
 ## Verify it works
 
-Run `agentsfleet fleet approvals show <GATE_ID>` again. The result names the person or connection that made the decision, such as `connection:github`. The same decision appears in the fleet conversation.
+Run `agentsfleet fleet approvals show <GATE_ID>` again. The result names the person who made the decision. The same decision appears in the fleet conversation.
 
 ## Common problems
 
 You can still approve or deny a request with status `timed_out`.
 
-`UZ-APPROVAL-002` means agentsfleet couldn’t find the request. Check the workspace and request identifier.
+`UZ-APPROVAL-002` means agentsfleet could not find the request. Check the workspace and request identifier (ID).
 
 `UZ-APPROVAL-006` means a decision already stands. Read the outcome with `agentsfleet fleet approvals show <GATE_ID>`. Submitting the same decision again returns the recorded result.
 
-`UZ-GRANT-001` means the fleet has no approved grant for the service.
-No credential is issued, and the run makes no provider call. Check with
-`agentsfleet fleet grants list --fleet <FLEET_ID>`.
+`UZ-ACCESS-001` means the workspace resource is restricted on this fleet. No credential is issued, and the run makes no provider call. Check the fleet's restrictions with `agentsfleet fleet access list --fleet <FLEET_ID>`.
 
-For repository writes, check **Can access** for the repository and **Read and write**. Outside a durable task, a fleet can create its own branch and open a draft pull request (PR).
+For code changes, check **Repositories** on the fleet's page and ensure the Git connector is not restricted under **Can access**. Outside a durable task, a fleet can create its own branch and open a draft pull request (PR).
 
-A durable task uses the same write grant. Its runner reads the repository, and agentsfleet publishes the verified changes.
+A durable task uses the same configured repository and connected provider. Its runner reads the repository, and agentsfleet publishes the verified changes.
 
 The task can open a draft PR or update an open PR on a branch in the same repository. For an existing PR, its head branch must be unprotected and different from the default branch.
 
 ## Remove or undo
 
-A request can be decided once. You can revoke approved access from **Can access** on the fleet's page.
+A request can be decided once. To block a fleet from inheriting a workspace app, secret, or MCP server, toggle it off under **Can access** on the fleet's page.
 
-To revoke a grant, copy `<GRANT_ID>` from `agentsfleet fleet grants list --fleet <FLEET_ID>`.
-Then run `agentsfleet fleet grants revoke <GRANT_ID> --fleet <FLEET_ID>`.
+From the terminal, restrict a resource by name using `agentsfleet fleet access restrict <NAME> --fleet <FLEET_ID>`. Pass `--namespace mcp` when restricting a remote MCP server slug.
 
-To add repositories or allow writes, ask the fleet to request broader GitHub access. The fleet keeps its current access while the request is pending.
+To restore access later, copy `<RESTRICTION_ID>` from `agentsfleet fleet access list --fleet <FLEET_ID>`. Then run `agentsfleet fleet access allow <RESTRICTION_ID> --fleet <FLEET_ID>`, or toggle the resource back on under **Can access**.
 
-To remove a repository or switch to read-only access, revoke the grant first. Ask the fleet to request the smaller scope and review the new card.
-
-The next run and the next token request use the updated permissions. A live run keeps any credentials it already received.
+The next run and the next token request use the updated access rules. A live run keeps any credentials it already received.
 
 ## Related pages
 

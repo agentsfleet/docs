@@ -40,7 +40,7 @@ Incoming webhooks use the sender's signature. To set up a connected app, use the
 
 ### List fleets
 
-Ask the account owner for the workspace identifier (ID). If you have `workspace:admin`, call `GET /v1/tenants/me/workspaces` and find its `id` in `items`.
+To find the workspace identifier (ID), call `GET /v1/tenants/me/workspaces` with `fleet:read` and read `id` in `items`. You can also ask the account owner.
 
 Replace `<WORKSPACE_ID>` with that ID and `<API_KEY>` with the key you saved. The key needs `fleet:read` and access to the workspace.
 
