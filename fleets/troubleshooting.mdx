@@ -3,7 +3,7 @@ title: Troubleshoot a fleet
 description: Find and fix common fleet failures.
 type: troubleshooting
 audience: user
-verified: 2026-12-03
+verified: 2026-12-24
 executable: false
 ---
 
@@ -67,12 +67,12 @@ For an API problem response, look up its `error_code` in the [error reference](/
    If you manage the GitHub App, open its **Advanced** settings and inspect the response under **Recent deliveries**.
    HTTP `200` with `{"ignored": "UZ-WH-022"}` means the event arrived but matched no fleet.
 
-   Ask the fleet to add a missing trigger. If the turn arrives but cannot read the repository, check the access request in chat.
+   Ask the fleet to add a missing trigger. If the turn arrives but cannot reach the repository, check **Can access** for a restriction on the Git connector.
 
-   You can list the fleet's grants in the terminal.
+   You can inspect the fleet's effective access and restrictions in the terminal.
 
    ```bash
-   agentsfleet fleet grants list --fleet <FLEET_ID>
+   agentsfleet fleet access list --fleet <FLEET_ID>
    ```
 
    ```text
@@ -89,6 +89,6 @@ For an API problem response, look up its `error_code` in the [error reference](/
 
 Run `agentsfleet doctor` before creating a fleet. Test one manual message before registering a webhook.
 
-Give the fleet a specific goal and check the approved scope before enabling a provider trigger.
+Give the fleet a specific goal and check its repositories and access restrictions before enabling a provider trigger.
 
-Review spending in **Usage**. Check the fleet's chat after changing its triggers or grants.
+Review spending in **Usage**. Check the fleet's chat after changing its triggers or access restrictions.

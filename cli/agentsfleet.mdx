@@ -3,7 +3,7 @@ title: Command reference
 description: Commands available in the agentsfleet command-line client.
 type: reference
 audience: user
-verified: 2026-12-20
+verified: 2026-12-24
 executable: false
 ---
 
@@ -329,8 +329,12 @@ Archive a fleet to keep its history readable. Deleting the fleet also removes it
 | `agentsfleet fleet model use <FLEET_ID> <MODEL_REF>` | Selects the model for future runs. Use a model reference from the workspace model list. |
 | `agentsfleet fleet network use <FLEET_ID> private` | Restricts network access to approved sites. Add `--packages` or `--no-packages` to change package access (only a signed-in person can open network access). |
 | `agentsfleet fleet network use <FLEET_ID> allow-all` | Lets the fleet reach public sites (default for new fleets). Only a signed-in person can enable this mode. |
-| `agentsfleet fleet grants list --fleet <FLEET_ID>` | Lists integration grants for one fleet. |
-| `agentsfleet fleet grants revoke --fleet <FLEET_ID> <GRANT_ID>` | Revokes one grant. Later access through that grant fails. |
+| `agentsfleet fleet access list --fleet <FLEET_ID>` | Lists connected apps, host-bound secrets, and remote servers a fleet inherits, along with active restrictions. |
+| `agentsfleet fleet access restrict <NAME> --fleet <FLEET_ID> [--namespace <vault\|mcp>]` | Blocks a fleet from inheriting a workspace app, secret, or remote server. Defaults to `vault`; pass `mcp` for a remote server slug. |
+| `agentsfleet fleet access allow <RESTRICTION_ID> --fleet <FLEET_ID>` | Lifts an access restriction so the fleet inherits workspace access again. |
+| `agentsfleet fleet repos list --fleet <FLEET_ID>` | Lists checkout repositories configured for one fleet. |
+| `agentsfleet fleet repos add <REPOSITORY> --fleet <FLEET_ID> [--provider <github\|gitlab>] [--base <BRANCH>]` | Attaches a checkout repository to a fleet. `--provider` defaults to `github`. |
+| `agentsfleet fleet repos remove <REPOSITORY_ID> --fleet <FLEET_ID>` | Removes a checkout repository from a fleet. |
 
 Press **Ctrl+C** to stop local waiting and HTTP retries. An accepted message can keep running on the fleet.
 Inspect `agentsfleet fleet turns <FLEET_ID>` before sending the message again.
@@ -351,7 +355,7 @@ The client walks every page automatically. Pass `--fleet <FLEET_ID>` to narrow r
 
 A signed-in person can approve a hostname or credential. Host requests show `kind: host`. The `expires_at` field gives the deadline for your decision.
 
-See [Approvals](/fleets/approvals) for the scope of each decision and how to revoke a grant.
+See [Approvals](/fleets/approvals) for the scope of each decision and how to restrict or restore access.
 
 ### Schedules
 
@@ -410,7 +414,7 @@ To keep credentials out of shell history, pipe a JSON object from your secret ma
 
 | Command | Effect |
 |---|---|
-| `agentsfleet secrets create <NAME> [--kind <KIND>] [--host <HOST>] [--replace <OLD>] --data=@-` | Reads a JSON object from standard input. `--kind` defaults to `custom_secret` (`custom_secret`, `provider_key`, `custom_endpoint`, `webhook_secret`, or `platform_key`). `--host` sets the destination host and `--replace` swaps an existing `custom_secret` holding that host. |
+| `agentsfleet secrets create <NAME> [--kind <KIND>] [--host <HOST>] --data=@-` | Reads a JSON object from standard input. `--kind` defaults to `custom_secret` (`custom_secret`, `provider_key`, `custom_endpoint`, `webhook_secret`, or `platform_key`). `--host` sets the destination host. |
 | `agentsfleet secrets create <NAME> --provider <ID> --api-key <KEY> --model <MODEL>` | Stores a model provider credential. Choose a provider and model from `agentsfleet models list`. The client checks both against the catalog when available. |
 | `agentsfleet secrets create <NAME> --provider openai-compatible --base-url <URL> --model <MODEL> --api-key <KEY>` | Stores a custom provider endpoint. Use a public `https://` URL, an API key, and a model configured in the catalog. |
 | `agentsfleet secrets update <NAME> [--host <HOST>]` | Replaces the full value under the same name while keeping its stored kind. Accepts `--data` (plus `--host` for `custom_secret`) or the provider options. |

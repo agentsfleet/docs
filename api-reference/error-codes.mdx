@@ -3,7 +3,7 @@ title: Error codes
 description: API error response fields and stable error codes.
 type: reference
 audience: user
-verified: 2026-12-20
+verified: 2026-12-24
 executable: false
 ---
 
@@ -132,7 +132,7 @@ A code marked **Retired** appears in older records. Its HTTP column shows the or
 | <span id="UZ-WH-011"></span>`UZ-WH-011` | 401 | Stale webhook timestamp | The signed timestamp differs by more than 5 minutes. Correct the sender clock before retrying. |
 | <span id="UZ-WH-020"></span>`UZ-WH-020` | 401 | Webhook credential not configured | The trigger has no usable signing secret. Store the sender's signing value in a `webhook_secret` secret's `webhook_secret` field. Svix uses its `whsec_` value there too; see [webhooks](/fleets/webhooks#before-you-begin). |
 | <span id="UZ-WH-021"></span>`UZ-WH-021` | 200 | Connector installation is not mapped | The delivery reached agentsfleet, but no workspace is connected to that app installation. Reconnect the app, then redeliver. Find this code in `ignored`. |
-| <span id="UZ-WH-022"></span>`UZ-WH-022` | 200 | No fleet subscription matched | No active fleet had both a matching subscription and an approved integration grant. Check the trigger's repository and event, then check the grant. Find this code in `ignored`. |
+| <span id="UZ-WH-022"></span>`UZ-WH-022` | 200 | No fleet subscription matched | No active fleet had a matching subscription for this delivery. Check the trigger's repository and event, and ensure the fleet is not restricted from the connector. Find this code in `ignored`. |
 | <span id="UZ-WH-030"></span>`UZ-WH-030` | 413 | Webhook payload too large | **Retired.** Current oversized deliveries return HTTP `413`. Reduce the body to fit the deployment's request limit. |
 
 ### Slack
@@ -189,6 +189,10 @@ A code marked **Retired** appears in older records. Its HTTP column shows the or
 | <span id="UZ-AGT-025"></span>`UZ-AGT-025` | 404 | Trigger signing secret not in workspace | Store the webhook's signing secret under the named key, then add the trigger again. |
 | <span id="UZ-AGT-028"></span>`UZ-AGT-028` | 503 | Upload storage unavailable | This deployment does not have file upload storage configured. Send a text message without files, or ask the workspace operator to configure upload storage. |
 | <span id="UZ-AGT-029"></span>`UZ-AGT-029` | 403 | System workspace cannot run fleets | The system workspace holds platform keys only and cannot run fleets. Create the fleet in a tenant workspace instead. |
+| <span id="UZ-AGT-030"></span>`UZ-AGT-030` | 409 | Daemon-managed integration | This connected integration runs through the daemon instead of `request_access`. Use its dedicated tool, such as `message` or `notify`. |
+| <span id="UZ-AGT-031"></span>`UZ-AGT-031` | 409 | App not in channel | Invite the Slack app to the channel (for example `/invite @agentsfleet` in `#channel`), or pass a channel the app joined. |
+| <span id="UZ-AGT-032"></span>`UZ-AGT-032` | 400 | Invalid channel target | Pass a Slack channel name such as `#ops` or a Slack channel ID such as `C0123456789`. |
+| <span id="UZ-AGT-033"></span>`UZ-AGT-033` | 409 | Slack reconnect required | Reconnect Slack in **Apps & tools** to grant channel lookup, or pass a Slack channel ID directly. |
 | <span id="UZ-FLEET-001"></span>`UZ-FLEET-001` | 409 | Fleet state conflict | Wait for the current work to finish or stop it before changing the fleet. |
 | <span id="UZ-FLEET-002"></span>`UZ-FLEET-002` | 412 | Fleet version changed | Read the fleet again. Review its current version and send its `ETag` in the `If-Match` header. |
 | <span id="UZ-FLEET-003"></span>`UZ-FLEET-003` | 428 | Fleet version required | Read the fleet and send its `ETag` in the `If-Match` header. |
@@ -212,7 +216,7 @@ A code marked **Retired** appears in older records. Its HTTP column shows the or
 | <span id="UZ-DT-001"></span>`UZ-DT-001` | 404 | Durable task not found | Refresh the durable task list for this fleet. |
 | <span id="UZ-DT-002"></span>`UZ-DT-002` | 409 | Durable task state changed | Read the current task state. A finished task cannot restart. |
 | <span id="UZ-DT-003"></span>`UZ-DT-003` | 409 | Durable task replay conflicts | Retry with the same request content and operation identity. |
-| <span id="UZ-DT-004"></span>`UZ-DT-004` | 409 | Durable task target is unavailable | Choose a target covered by the task goal and approved repository access. |
+| <span id="UZ-DT-004"></span>`UZ-DT-004` | 409 | Durable task target is unavailable | Choose a target covered by the task goal and configured repository access. |
 | <span id="UZ-DT-005"></span>`UZ-DT-005` | 429 | Durable task limit reached | The task reached a checkpoint storage or counter limit. Its saved progress remains available. |
 | <span id="UZ-DT-006"></span>`UZ-DT-006` | 503 | Decision unavailable | Check the decision model, account balance, and provider key. The request is saved. |
 | <span id="UZ-DT-007"></span>`UZ-DT-007` | 409 | Input needs clarification | Ask the person to explain what they want before changing the task. |
@@ -280,7 +284,7 @@ These codes describe responses from the retired draft, setup, and Plugin APIs.
 | <span id="UZ-VAULT-004"></span>`UZ-VAULT-004` | 409 | Secret still referenced by model entries | This key is used by one or more models in your registry. Remove those entries first, then delete the key. |
 | <span id="UZ-VAULT-005"></span>`UZ-VAULT-005` | 409 | Secret name already taken | A secret with that name already exists. Rename this one, or open the existing secret and replace its value. |
 | <span id="UZ-VAULT-006"></span>`UZ-VAULT-006` | 403 | Secret name reserved | The platform manages this secret (`encryption-checkpoint`). Choose a different name for a secret you want to create or change. |
-| <span id="UZ-VAULT-007"></span>`UZ-VAULT-007` | 409 | Host sign-in already held | Each host has at most one sign-in per workspace (`current_state: "host_held"`). Pass `replaces` (`--replace`), update the existing holder, or disconnect the connected app first. |
+| <span id="UZ-VAULT-007"></span>`UZ-VAULT-007` | 409 | Host sign-in already held | **Retired.** Several secrets may sign in to one host. Store a new secret directly or update an existing one. |
 
 ### Model providers
 
@@ -440,18 +444,19 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-REPAIR-010"></span>`UZ-REPAIR-010` | 403 | Write mint requires an approved gate | **Retired.** Repository writes use the fleet's integration grant. A missing approved grant returns [`UZ-GRANT-001`](#UZ-GRANT-001). |
-| <span id="UZ-REPAIR-011"></span>`UZ-REPAIR-011` | 403 | Fleet binding changed since approval | **Retired.** Check the fleet's current repository grant before requesting write access. |
-| <span id="UZ-REPAIR-012"></span>`UZ-REPAIR-012` | 200 | Duplicate repair link refused | **Retired.** The webhook path no longer records repair links through this check. Repository access uses fleet integration grants. |
+| <span id="UZ-REPAIR-010"></span>`UZ-REPAIR-010` | 403 | Write mint requires an approved gate | **Retired.** Connected apps are inherited across the workspace unless restricted. A restricted resource returns [`UZ-ACCESS-001`](#UZ-ACCESS-001). |
+| <span id="UZ-REPAIR-011"></span>`UZ-REPAIR-011` | 403 | Fleet binding changed since approval | **Retired.** Configure checkout repositories on the fleet under **Repositories** instead of requesting a write grant. |
+| <span id="UZ-REPAIR-012"></span>`UZ-REPAIR-012` | 200 | Duplicate repair link refused | **Retired.** The webhook path no longer records repair links through this check. Configure checkout repositories on the fleet instead. |
 | <span id="UZ-REPAIR-013"></span>`UZ-REPAIR-013` | 403 | Write request allowance exhausted | **Retired.** The former per-approval write limit was reached. |
-| <span id="UZ-REPAIR-014"></span>`UZ-REPAIR-014` | 200 | Repair provenance refused | **Retired.** The webhook path no longer checks repair provenance against a per-run write approval. Review the fleet's integration grant instead. |
+| <span id="UZ-REPAIR-014"></span>`UZ-REPAIR-014` | 200 | Repair provenance refused | **Retired.** The webhook path no longer checks repair provenance against a per-run write approval. Review the fleet's access restrictions instead. |
 
-### Integration grants
+### Fleet access
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-GRANT-001"></span>`UZ-GRANT-001` | 403 | No integration grant for service | Check the fleet's grants with `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/integration-grants`. Open the fleet conversation to review the access request. |
-| <span id="UZ-GRANT-002"></span>`UZ-GRANT-002` | 404 | Integration grant not found | The fleet has no grant with that ID. The grant may already be revoked. Refresh the fleet's grants before trying again. |
+| <span id="UZ-ACCESS-001"></span>`UZ-ACCESS-001` | 403 | Fleet access restricted | Access to this workspace app or secret is restricted on this fleet. Check `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/access` or approve its restore request. |
+| <span id="UZ-GRANT-001"></span>`UZ-GRANT-001` | 403 | No integration grant for service | **Retired.** Connected apps and host-bound secrets are shared workspace-wide unless restricted. A restricted resource returns [`UZ-ACCESS-001`](#UZ-ACCESS-001). |
+| <span id="UZ-GRANT-002"></span>`UZ-GRANT-002` | 404 | Integration grant not found | **Retired.** Fleet restrictions live under `/access-restrictions`. Refresh `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/access` before trying again. |
 | <span id="UZ-GRANT-003"></span>`UZ-GRANT-003` | 409 | Grant already resolved | **Retired.** An already-resolved approval uses [`UZ-APPROVAL-006`](#UZ-APPROVAL-006). Refresh to see the decision. |
 
 ### Credentials

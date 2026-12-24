@@ -7,18 +7,27 @@ description: "Product changes and upgrade notes."
   [Try agentsfleet](https://accounts.agentsfleet.net/waitlist)
 </Tip>
 
-<Update label="Dec 24, 2026" tags={["Upgrading", "API reference"]}>
-  ## List workspaces with `fleet:read`
+<Update label="Dec 24, 2026" tags={["Upgrading", "What's new", "API reference", "CLI"]}>
+  ## Workspace-default access, repositories, and workspace scopes
 
-  Anyone who can read fleets can now look up a workspace identifier (ID) without asking the account owner. See [Scopes](/api-reference/scopes).
+  Fleets now inherit connected apps, host-bound secrets, and remote servers by default without per-fleet grant cards.
 
   ## Upgrading
 
-  - **Workspace list** — `GET /v1/tenants/me/workspaces` now needs `fleet:read`. A credential that holds `workspace:admin` without `fleet:read` gets HTTP `403` there.
+  - **Access scopes** — Replace `grant:read` and `grant:write` with `access:read` and `access:write` on existing accounts, and upgrade the CLI and server together.
+  - **Workspace list** — `GET /v1/tenants/me/workspaces` now needs `fleet:read`. Credentials holding `workspace:admin` alone receive HTTP `403`.
+
+  ## What's new
+
+  - **Repositories and Slack** — Configure GitHub, GitLab, or private Git checkouts under **Repositories**, and mention any active fleet in Slack without a write-access rule.
 
   ## API reference
 
-  - **Scopes** — `fleet:read` lists the account's workspaces. `workspace:admin` still creates workspaces and manages invites and members.
+  - **Access and repositories** — Replaced `/integration-grants` with `/access`, `/access-restrictions`, `/repositories`, and [`UZ-ACCESS-001`](/api-reference/error-codes#UZ-ACCESS-001). See [Scopes](/api-reference/scopes).
+
+  ## CLI
+
+  - **Fleet commands** — Replaced `fleet grants` with `fleet access` (`list`, `restrict`, `allow`) and `fleet repos` (`list`, `add`, `remove`).
 </Update>
 
 <Update label="Dec 23, 2026" tags={["What's new", "API reference", "CLI"]}>

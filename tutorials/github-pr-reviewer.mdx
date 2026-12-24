@@ -3,13 +3,13 @@ title: Review GitHub pull requests
 description: Start a fleet from the terminal and have it review GitHub pull request changes.
 type: tutorial
 audience: user
-verified: 2026-12-13
+verified: 2026-12-24
 executable: false
 ---
 
 ## What you will build
 
-Create a fleet that reviews each pull request (PR) in one GitHub repository. Give it read access to that repository. You can read the findings in the fleet’s chat.
+Create a fleet that reviews each pull request (PR) in one GitHub repository. Attach that repository to the fleet and read its findings in chat.
 
 ## Before you begin
 
@@ -22,7 +22,7 @@ Ask the account owner to connect GitHub under **Apps & tools**. The GitHub App n
 1. Start the fleet. Replace `OWNER/REPOSITORY` with the connected repository.
 
    ```bash
-   agentsfleet fleet create --name pr-reviewer "Add a GitHub pull_request trigger for OWNER/REPOSITORY. When it wakes you, review the changes and report correctness and test gaps in this chat. Ask for read access to this repository when you need it."
+   agentsfleet fleet create --name pr-reviewer "Add a GitHub pull_request trigger for OWNER/REPOSITORY. When it wakes you, review the changes and report correctness and test gaps in this chat."
    ```
 
    ```text
@@ -30,8 +30,17 @@ Ask the account owner to connect GitHub under **Apps & tools**. The GitHub App n
    Talk to it with: agentsfleet fleet steer <FLEET_ID>
    ```
 
-2. Open the fleet in the dashboard. If a request is pending, check the repository and **Read only** scope before choosing **Approve**.
-3. Under **Can access**, confirm that the fleet can read the repository.
+2. Attach the repository so the fleet can check out its code.
+
+   ```bash
+   agentsfleet fleet repos add OWNER/REPOSITORY --fleet <FLEET_ID>
+   ```
+
+   ```text
+   <varies>
+   ```
+
+3. Open the fleet in the dashboard. Confirm **GitHub** is inherited under **Can access** and the repository appears under **Repositories**.
 4. In **Summary**, check that **Wakes on** lists the repository and `pull_request`.
 5. Open a PR in that repository. Read the findings in the fleet’s chat.
 
@@ -49,13 +58,13 @@ agentsfleet fleet turns <FLEET_ID> --actor github-app
 
 Open the chat and check that the review names the right PR and describes your changes.
 
-If no turn appears, check the repository and event in **Wakes on**. If a turn starts but cannot read the changes, check **Can access** for the repository grant.
+If no turn appears, check the repository and event in **Wakes on**. If a turn starts but cannot read the changes, check **Can access** for a GitHub restriction and check **Repositories**.
 
 ## What you learned
 
 You connected a fleet to GitHub and checked its first review.
 
-To stop future reviews, remove the trigger under **Wakes on**. Revoke the grant under **Can access** when the fleet no longer needs the repository.
+To stop future reviews, remove the trigger under **Wakes on**. Remove the repository under **Repositories**, or restrict **GitHub** under **Can access**, when the fleet no longer needs it.
 
 ## Related pages
 

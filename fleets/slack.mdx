@@ -3,38 +3,38 @@ title: Answer mentions and direct messages in Slack
 description: Connect a workspace to Slack so fleets answer channel mentions and direct messages.
 type: how-to
 audience: user
-verified: 2026-12-20
+verified: 2026-12-24
 executable: false
 ---
 
 ## What this does
 
-A fleet can answer when someone mentions the agentsfleet app in a subscribed Slack channel or sends the app a direct message (DM). Answers appear in the same thread, and retried Slack deliveries do not start another turn.
+A fleet can answer when someone mentions the agentsfleet app in a Slack channel or sends the app a direct message (DM). Answers appear in the same thread, and retried Slack deliveries do not start another turn.
 
 ## Before you begin
 
 Open **Apps & tools** in the dashboard and connect Slack to the active workspace. Invite the agentsfleet Slack app to any public or private channel you want it to watch. See [Connect an app](/fleets/connectors).
 
-For a channel subscription, open the channel's details and copy its identifier (ID) from **Channel ID** in the **About** tab. Direct messages need no channel subscription.
+Channel mentions work out of the box for active fleets that are not restricted from Slack. To pin specific fleets to one channel, copy the channel's identifier (ID) from **Channel ID** in the **About** tab.
 
 ## Steps
 
 1. Start a fleet or open an existing one in the workspace that owns the Slack connection.
-2. Send “Add a Slack mention trigger for channel `<CHANNEL_ID>`” in its chat. The fleet calls `trigger_add` with kind `mention` and that channel ID.
-3. Confirm the channel under **Wakes on**. A fleet subscribes to one Slack channel.
-4. Mention the agentsfleet app in the channel. Include the fleet’s name if several fleets can answer. Always name a fleet with GitHub write access, even if it’s the only one.
+2. Optional: send “Add a Slack mention trigger for channel `<CHANNEL_ID>`” in its chat to pin that fleet to one channel.
+3. If you added a channel trigger, confirm the channel under **Wakes on**.
+4. Mention the agentsfleet app in the channel. Include the fleet’s name when more than one fleet can answer.
 
    ```text
    @agentsfleet ci-responder why did the build fail?
    ```
 
-Put the fleet’s name immediately after the mention. Capitalization doesn’t matter. You can follow the name with a colon or comma.
+Put the fleet’s name immediately after the mention. Capitalization does not matter. You can follow the name with a colon or comma.
 
 ### Direct messages
 
-To message a fleet privately, open a direct message with the agentsfleet Slack app. Direct messages can reach any active fleet in the connected workspace without a channel trigger.
+To message a fleet privately, open a direct message with the agentsfleet Slack app. Direct messages can reach any active fleet in the connected workspace that is not restricted from Slack.
 
-Start with the fleet's name when your workspace has more than one fleet, or whenever the fleet holds GitHub write access.
+Start with the fleet's name when more than one active fleet can answer.
 
 ## Verify it works
 
@@ -54,7 +54,7 @@ Get `<FLEET_ID>` from `agentsfleet fleet list`. The actor identifies the Slack t
 
 | Symptom | What to do |
 |---|---|
-| No fleet subscribes to the channel. | Slack sends you a private hint listing active workspace fleets. Ask a fleet to add a mention trigger for the channel. |
+| No fleet is available to answer. | Start an active fleet in the workspace, or remove any Slack restriction under **Can access**. |
 | Slack asks which fleet should answer. | Start your message with one of the fleet names listed in the notice. |
 | The named fleet is archived. | Name an active fleet subscribed to the channel. |
 | The fleet sees only your mention. | Invite the app to the private channel and paste key context if Slack could not return thread history in time. |

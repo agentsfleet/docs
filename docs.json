@@ -386,16 +386,34 @@
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}",
               "PATCH /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}",
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/artifacts/{artifact_id}/download",
+              "PATCH /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/artifacts/{artifact_id}/download",
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/uploads/{upload_id}/download",
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/items/{item_id}",
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/stream"
             ]
           },
           {
-            "group": "Integration grants",
+            "group": "Fleet access",
             "pages": [
-              "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/integration-grants",
-              "DELETE /v1/workspaces/{workspace_id}/fleets/{fleet_id}/integration-grants/{grant_id}"
+              "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/access",
+              "POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/access-restrictions",
+              "DELETE /v1/workspaces/{workspace_id}/fleets/{fleet_id}/access-restrictions/{access_restriction_id}"
+            ]
+          },
+          {
+            "group": "Fleet repositories",
+            "pages": [
+              "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/repositories",
+              "POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/repositories",
+              "DELETE /v1/workspaces/{workspace_id}/fleets/{fleet_id}/repositories/{repository_id}"
+            ]
+          },
+          {
+            "group": "MCP server",
+            "pages": [
+              "GET /.well-known/oauth-protected-resource",
+              "GET /.well-known/oauth-protected-resource/mcp",
+              "POST /mcp"
             ]
           },
           {

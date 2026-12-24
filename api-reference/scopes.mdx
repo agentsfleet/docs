@@ -3,7 +3,7 @@ title: API scopes
 description: Permissions that an agentsfleet access token can carry.
 type: reference
 audience: user
-verified: 2026-12-20
+verified: 2026-12-24
 executable: false
 ---
 
@@ -41,8 +41,8 @@ With workspace access and `fleet:read`, the request returns the fleet list in `i
 
 | Scope | Effect | Also granted by |
 |---|---|---|
-| `fleet:read` | Reads fleets, turns, memory, and triggers. Lists the account's workspaces. | `fleet:write`, `fleet:admin` |
-| `fleet:write` | Creates and updates fleets, sends messages, and removes fleet triggers. | `fleet:admin` |
+| `fleet:read` | Reads fleets, turns, memory, triggers, and configured repositories. Lists the account's workspaces. | `fleet:write`, `fleet:admin` |
+| `fleet:write` | Creates and updates fleets, sends messages, manages checkout repositories, and removes fleet triggers. | `fleet:admin` |
 | `fleet:admin` | Deletes fleets. | None |
 | `schedule:read` | Reads a fleet's hosted schedules. | `schedule:write` |
 | `schedule:write` | Creates, changes, or deletes a fleet schedule. | None |
@@ -51,18 +51,18 @@ With workspace access and `fleet:read`, the request returns the fleet list in `i
 | `apikey:read` | Lists account API keys. | `apikey:write`, `apikey:admin` |
 | `apikey:write` | Creates an account API key or revokes an active one. | `apikey:admin` |
 | `apikey:admin` | Deletes an already revoked account API key. | None |
-| `grant:read` | Lists integration grants. | `grant:write` |
-| `grant:write` | Revokes integration grants. | None |
-| `connector:read` | Reads connector state and workspace remote Model Context Protocol (MCP) servers. | `connector:write` |
+| `access:read` | Lists a fleet's workspace access and active restrictions. | `access:write` |
+| `access:write` | Restricts a workspace app, secret, or Model Context Protocol (MCP) server on a fleet. | None |
+| `connector:read` | Reads connector state and workspace remote MCP servers. | `connector:write` |
 | `connector:write` | Starts a connector setup flow, disconnects a connector (including by deleting its secret), and adds, edits, probes, or removes workspace remote MCP servers. | None |
 | `billing:read` | Reads the account balance and charges. | None |
 | `workspace:admin` | Creates workspaces. Owners also use it to manage account invites and members. | None |
 | `approval:read` | Reads pending approvals. | `approval:resolve` |
-| `approval:resolve` | Approves or denies a request. | None |
+| `approval:resolve` | Approves or denies a request, and lifts a fleet's access restriction. | None |
 | `runner:tenant` | Registers and manages runners for the account's own work. A platform administrator grants this scope separately. | None |
 
-To approve or deny a request, sign in through the dashboard or your personal command-line client with `approval:resolve`.
-Revoking a fleet's integration grant also requires a personal sign-in and `grant:write`.
+To approve or deny a request, or lift a fleet's access restriction, sign in personally with `approval:resolve`.
+Restricting a fleet's access also requires a personal sign-in and `access:write`.
 
 Only account owners can write workspace secrets, connect apps, manage remote MCP servers, or manage teammates, even when a member holds the corresponding scope.
 
