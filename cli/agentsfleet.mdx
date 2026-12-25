@@ -462,7 +462,7 @@ The server still validates the credential.
 | `agentsfleet models reset` | Returns the account to the platform default model. |
 | `agentsfleet usage show` | Shows the account balance and recorded fleet-run charges. |
 
-`agentsfleet usage show --limit <COUNT>` reads 1 to 200 charge records per page and defaults to 50. To read the next page, pass the cursor it prints as `--cursor <CURSOR>`.
+`agentsfleet usage show --limit <COUNT>` reads 1 to 100 charge records per page and defaults to 50. To read the next page, pass the cursor it prints as `--cursor <CURSOR>`.
 
 Charges for the same fleet event group within each page. Every returned charge contributes to the displayed totals, including a repeated charge and a category the client cannot label. Totals add exact nanodollar amounts, so no charge is rounded away.
 
