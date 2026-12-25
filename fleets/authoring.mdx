@@ -3,7 +3,7 @@ title: Start and guide a fleet
 description: Start a fleet with its first message and guide it in chat.
 type: how-to
 audience: user
-verified: 2026-12-24
+verified: 2026-12-26
 executable: false
 ---
 
@@ -18,7 +18,7 @@ Sign in and select a workspace with a usable model and enough balance for a repl
 ## Steps
 
 1. Open **New fleet** in the workspace sidebar.
-2. Keep the workspace default or select another model under **Choose model**.
+2. Keep the workspace default, or pick another model from the menu below the message field.
 3. Describe the task and what the result should include. You can edit a suggestion or write your own request.
 4. Send the message. The dashboard opens the new fleet’s conversation.
 
@@ -26,7 +26,7 @@ Sign in and select a workspace with a usable model and enough balance for a repl
 
 Ask the fleet to remember a rule it should follow in later work. For example, send “Remember to link the evidence when you summarize a deployment.” The fleet can pin that guidance to its memory.
 
-You can also ask the fleet to add a schedule, register a trigger or start a durable task. If the fleet needs your permission, review the request in chat before choosing **Approve** or **Deny**.
+You can also ask the fleet to add a schedule, register a trigger or start a durable task. If the fleet asks for access you restricted, review the [request](/fleets/approvals) in chat.
 
 ### Start from the terminal
 
@@ -34,11 +34,13 @@ Send the first message with [`agentsfleet fleet create`](/cli/agentsfleet#chat),
 
 ## Verify it works
 
-Find the fleet under **Your Fleets** and read the reply to your first message. In **Summary**, check **Wakes on** for triggers, **Can access** for workspace access, and **Repositories** for configured checkouts. Check **Remembers** for pinned instructions.
+Find the fleet under **Your Fleets** and read the reply to your first message. In **Summary**, check **Wakes on** for triggers and schedules, **Can access** for workspace access, and **Remembers** for pinned instructions. **Repositories** appears after you [add one](/fleets/connectors#check-out-a-repository).
 
 ## Common problems
 
 ### Recover a stopped or failed reply
+
+Creating a fleet has no time limit. After five seconds, **Cancel** appears, and canceling returns your message to the message field.
 
 If the first message shows **Sending was interrupted**, choose **Resend**. The browser reuses that request, so a lost response does not create a second fleet.
 

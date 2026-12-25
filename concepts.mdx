@@ -3,7 +3,7 @@ title: How agentsfleet works
 description: Learn how a fleet turns a message or event into a result.
 type: explanation
 audience: user
-verified: 2026-12-03
+verified: 2026-12-26
 executable: false
 ---
 
@@ -13,11 +13,12 @@ A fleet is one agent with an ongoing job. For example, it can review changes eve
 
 | Term | Meaning |
 |---|---|
-| Fleet | An agent in one workspace with its own conversation, triggers, approved access, and memory. |
-| Trigger | What starts work, such as a message, webhook, or schedule. |
+| Fleet | An agent in one workspace with its own conversation, triggers, schedules, access settings and memory. |
+| Trigger | What wakes the fleet from outside, such as a webhook, an app event or a Slack mention. |
+| Schedule | A time at which the fleet wakes by itself. |
 | Event | One incoming delivery to the fleet. |
 | Run | The fleet's work on one event. |
-| Task | A job that can span several runs, with a goal and a way to check when it is complete. |
+| Durable task | A job that can span several runs, with a goal and a way to check when it is complete. |
 | Tool | An action the fleet may use, such as a request to another service. |
 | Workspace | A group of fleets, secrets, and app connections in one account. |
 
@@ -32,7 +33,7 @@ Members of the same account can read the fleet's conversation and send it messag
 
 In **New fleet**, describe the job and send your message. This creates the fleet and starts its first run.
 
-An event starts a run. The fleet uses the tools it can access and reports the result.
+A message, trigger or schedule starts a run. The fleet uses the tools it can access and reports the result.
 Memory can keep useful information for later runs.
 
 The runner uses [`guffbolt`](/runners#what-it-is), our open-source Rust harness, to manage the fleet's model and tool calls.
@@ -41,7 +42,9 @@ You can archive a fleet to stop it permanently and keep its history. Deleting a 
 
 ## Limits
 
-The account owner controls which services a fleet can use. [Network restrictions](/fleets/tools#how-it-behaves) also depend on the tool and runner settings.
+The account owner connects apps and stores secrets. Every fleet in that workspace can use them until someone [restricts them](/fleets/approvals#remove-or-undo) on that fleet.
+
+[Internet access](/fleets/tools#internet-access) is a setting on each fleet.
 A low account balance or an unavailable model can block new work.
 
 ## Related pages
