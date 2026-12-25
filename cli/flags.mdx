@@ -3,7 +3,7 @@ title: Global options
 description: Options accepted by the agentsfleet command-line client.
 type: reference
 audience: user
-verified: 2026-12-20
+verified: 2026-12-26
 executable: true
 ---
 
@@ -49,12 +49,12 @@ agentsfleet v<varies>
 | Exit code | What happened |
 |---|---|
 | `0` | The command succeeded. A group without a subcommand, such as `agentsfleet workspace`, prints help and also exits successfully. |
-| `1` | Authentication failed or the client encountered an unexpected error. `agentsfleet login` also uses this code for network and API failures. |
-| `2` | Most commands use this code for a network failure or rate limit. |
-| `3` | Most commands use this code for an API failure. |
+| `1` | Sign-in is missing or failed, a `doctor` check failed, or the client hit an unexpected error. `agentsfleet login` also uses this code for network and API failures. |
+| `2` | The client could not reach the API. |
+| `3` | The API refused the request, including at a rate limit, or the turn you waited for failed. |
 | `4` | The client rejected the command or its arguments. |
-| `5` | Local configuration is missing or invalid. |
-| `130` | You interrupted browser sign-in. |
+| `5` | Something saved on this computer or in the workspace is missing, such as a selected workspace. |
+| `130` | You interrupted the command, the turn was cancelled, or `login` could not ask you a question. |
 
 JSON errors include the stable product error identifier when the API supplies one. See the [error registry](/api-reference/error-codes).
 

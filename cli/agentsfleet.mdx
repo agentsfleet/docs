@@ -3,7 +3,7 @@ title: Command reference
 description: Commands available in the agentsfleet command-line client.
 type: reference
 audience: user
-verified: 2026-12-24
+verified: 2026-12-26
 executable: false
 ---
 
@@ -25,15 +25,15 @@ Identifier placeholders come from the matching create or list command. You choos
 
 ## Platform administration
 
-Platform administration is available in the terminal. The dashboard has no Platform settings page.
+Platform administration happens in the terminal. The dashboard has no page for it.
 
 Use `agentsfleet whoami` to see the scopes on your credential.
 
 | Command group | Purpose | Required scopes |
 |---|---|---|
-| `agentsfleet platform models default` | Inspect or set the platform default provider and model. Stored keys stay hidden. | `platform-key:read` to list, `platform-key:admin` to set or delete |
+| `agentsfleet platform models default` | `list` shows the default provider and model, `use` sets it, and `delete <PROVIDER_ID>` removes it. Stored keys stay hidden. | `platform-key:read` to list, `platform-key:admin` to set or delete |
 | `agentsfleet platform models` | List, inspect and maintain the priced model catalog. | `model:read` for reads, `model:admin` for writes |
-| `agentsfleet platform runners` | Inspect hosts, enroll them, update policy and manage their lifecycle. | `runner:read`, `runner:register` or `runner:write`, according to the operation |
+| `agentsfleet platform runners` | Inspect hosts, enroll them, update policy, manage their lifecycle, and read their `history` and `runs`. | `runner:read`, `runner:register` or `runner:write`, according to the operation |
 | `agentsfleet platform checkpoint-key rotate <WORKSPACE_ID>` | Replaces the workspace checkpoint key. This permanently retires its saved checkpoints. | `platform-key:admin` |
 
 Save the provider's key in the workspace before selecting a default. Get `<WORKSPACE_ID>` from `agentsfleet workspace list`. Choose `<PROVIDER_ID>` and `<MODEL_ID>` from the model catalog.
@@ -174,7 +174,7 @@ Press **Ctrl+C** to cancel. If the code expires, run `agentsfleet login --device
 | `agentsfleet login` | Opens same-computer browser authorization and saves a credential after approval. |
 | `agentsfleet logout` | Revokes this computer's refresh token at the identity provider and clears local state. Browser sessions stay signed in. |
 | `agentsfleet whoami` | Shows who this terminal is signed in as, the credential's source (`environment` or `file`), and the server it talks to. |
-| `agentsfleet doctor` | Checks client settings, authentication, and API access. |
+| `agentsfleet doctor` | Checks that the API answers, that you selected a workspace, and that your credential can list its fleets. Exits with code `1` if a check fails. |
 
 If logout warns that the client could not revoke your refresh token, the token stays live until revoked at the identity provider.
 For hosted `agentsfleet`, email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> from your account address to ask support to revoke the grant.
@@ -212,8 +212,6 @@ Resizing the terminal ends the game. Run `agentsfleet pet` again to start over.
 
 The game makes no API requests and requires no sign-in.
 
-Slow requests in a terminal show a spinner that clears when the result arrives. Set `AGENTSFLEET_REDUCED_MOTION=1` for a static request status.
-
 ```bash
 agentsfleet pet --json
 ```
@@ -231,12 +229,12 @@ Piped output returns the same JSON object.
 | Command | Effect |
 |---|---|
 | `agentsfleet workspace create <NAME>` | Creates a workspace and selects it. The name is required. |
-| `agentsfleet workspace list` | Lists the workspaces saved on this computer. |
+| `agentsfleet workspace list` | Lists the workspaces saved on this computer. Signing in or accepting an invite refreshes the list. |
 | `agentsfleet workspace use <WORKSPACE_ID>` | Selects a workspace from the local list. |
 | `agentsfleet workspace show [WORKSPACE_ID]` | Shows one workspace. |
 | `agentsfleet workspace delete <WORKSPACE_ID>` | Removes one workspace from local client state. Remote data remains. |
 | `agentsfleet api-keys create --name <NAME>` | Creates an account API key. `--name` is required, and the raw key appears once. |
-| `agentsfleet api-keys list` | Lists account API keys. |
+| `agentsfleet api-keys list` | Lists every account API key, newest first. `--sort` accepts `created_at`, `-created_at`, `key_name`, or `-key_name`. |
 | `agentsfleet api-keys revoke <API_KEY_ID>` | Revokes an account API key. Calls using that key fail. |
 | `agentsfleet api-keys delete <API_KEY_ID>` | Deletes metadata for a revoked account API key. |
 | `agentsfleet connections list` | Lists connector setup and connection state. |
@@ -247,7 +245,7 @@ Piped output returns the same JSON object.
 | Command | Effect |
 |---|---|
 | `agentsfleet mcp list` | Lists remote Hypertext Transfer Protocol Secure (HTTPS) MCP servers in the workspace. |
-| `agentsfleet mcp add <SLUG> --url <URL>` | Connects a remote HTTPS MCP server. Accepts `--name`, `--auth-kind <none\|bearer_secret\|header_secret>`, `--secret`, `--header`, and `--disabled`. |
+| `agentsfleet mcp add <SLUG> --url <URL>` | Connects a remote HTTPS MCP server. Accepts `--name`, `--auth-kind <none\|bearer_secret\|header_secret>`, `--secret`, `--header`, and `--disabled`. `--secret` names a secret you already saved. |
 | `agentsfleet mcp enable <SERVER>` | Enables a workspace MCP server for fleets. |
 | `agentsfleet mcp disable <SERVER>` | Disables a workspace MCP server without deleting it. |
 | `agentsfleet mcp probe <SERVER>` | Tests connectivity and lists tools advertised by the server. |
@@ -260,10 +258,12 @@ Pass `--workspace <WORKSPACE_ID>` to target another workspace. `<SERVER>` accept
 | Command | Effect |
 |---|---|
 | `agentsfleet members list` | Lists the people in your account. |
-| `agentsfleet members show <MEMBER_ID>` | Shows one person in your account. |
+| `agentsfleet members show <MEMBER>` | Shows one person in your account. |
 | `agentsfleet members invite <EMAIL>` | Invites someone to your account by email. |
-| `agentsfleet members delete <MEMBER_ID>` | Removes someone from your account. Their own account stays intact. |
-| `agentsfleet members accept <INVITE_ID>` | Accepts an invitation to join another person's account. |
+| `agentsfleet members delete <MEMBER>` | Removes someone from your account. Their own account stays intact. |
+| `agentsfleet members accept <INVITE>` | Accepts an invitation to join another person's account. |
+
+`<MEMBER>` is an email address or a user identifier from `members list`. `<INVITE>` is the invite link or its identifier.
 
 ### Account runners
 
@@ -296,7 +296,7 @@ Talk to it with: agentsfleet fleet steer <FLEET_ID>
 |---|---|---|
 | `--name <NAME>` | Names the fleet. | A name based on the fleet identifier |
 | `--model <REF>` | Selects an eligible `items[].ref` from `GET /v1/workspaces/{workspace_id}/models?purpose=runtime`. | The workspace default model |
-| `--attach <PATH>` | Attaches a file up to 20 MiB (repeatable). Also available on `fleet steer`; when given, the message argument is optional. | No attachments |
+| `--attach <PATH>` | Attaches a file up to 20 MiB, and the message becomes optional. Repeat `--attach` for more files. `fleet steer` accepts it too. | No attachments |
 
 With `--json`, creation prints `fleet_id` and `turn_id`.
 Run `agentsfleet fleet steer @nightly-health` without a message to open an interactive chat with the fleet.
@@ -317,18 +317,19 @@ Archive a fleet to keep its history readable. Deleting the fleet also removes it
 |---|---|
 | `agentsfleet fleet create [MESSAGE]` | Creates the fleet and sends its first message, attached files, or both. |
 | `agentsfleet fleet show <FLEET_ID>` | Shows one fleet. |
-| `agentsfleet fleet list` | Lists fleets in the active workspace. `--starting-after <CURSOR>` fetches the next page. With `--json`, it prints the server's page as returned. |
-| `agentsfleet fleet status` | Shows every fleet in the active workspace, including how many approvals each one is waiting on. Takes no identifier; use `agentsfleet fleet show <FLEET_ID>` for one fleet. |
+| `agentsfleet fleet list` | Lists fleets in the active workspace, newest first. `--limit <COUNT>` sets the page size and `--starting-after <CURSOR>` fetches the next page. With `--json`, it prints the server's page as returned. |
+| `agentsfleet fleet status` | Shows the state, turns, spending, and waiting approvals of the newest fleets in the active workspace, one page at most. Use `agentsfleet fleet show <FLEET_ID>` for one fleet. |
 | `agentsfleet fleet archive <FLEET_ID>` | Permanently stops the fleet and keeps its history readable. |
 | `agentsfleet fleet delete <FLEET_ID>` | Permanently deletes a fleet in any status, including its history and stored data. |
-| `agentsfleet fleet logs <FLEET_ID>` | Shows recent activity for one fleet. Pass its identifier as an argument or with `--fleet`. |
-| `agentsfleet fleet turns <FLEET_ID>` | Lists the fleet's past messages and replies. |
+| `agentsfleet fleet logs <FLEET_ID>` | Shows recent activity and child agents for one fleet. `--limit <COUNT>` sets how many turns to show and defaults to 20. |
+| `agentsfleet fleet turns <FLEET_ID>` | Lists the fleet's past messages and replies, newest first. Narrow the list with `--actor <PATTERN>`, such as `webhook:*`, or `--since <TIME>`, such as `2h`. |
+| `agentsfleet fleet turns show <FLEET_ID> <TURN_ID>` | Shows one turn's full reply, its tool calls, and the reason if it failed. |
 | `agentsfleet fleet steer <FLEET_ID> [MESSAGE]` | Sends a message, attached files, or both and streams the reply. Omit both the message and `--attach` in a terminal to open chat. Use the fleet identifier or `@NAME`. |
 | `agentsfleet fleet triggers list <FLEET_ID>` | Lists the events that can wake a fleet. |
 | `agentsfleet fleet triggers delete <FLEET_ID> <TRIGGER_ID>` | Removes a trigger. Future events from it stop waking the fleet. |
 | `agentsfleet fleet model use <FLEET_ID> <MODEL_REF>` | Selects the model for future runs. Use a model reference from the workspace model list. |
-| `agentsfleet fleet network use <FLEET_ID> private` | Restricts network access to approved sites. Add `--packages` or `--no-packages` to change package access (only a signed-in person can open network access). |
-| `agentsfleet fleet network use <FLEET_ID> allow-all` | Lets the fleet reach public sites (default for new fleets). Only a signed-in person can enable this mode. |
+| `agentsfleet fleet network use <FLEET_ID> private` | Blocks the public internet. Add `--packages` to allow package registries or `--no-packages` to block them. |
+| `agentsfleet fleet network use <FLEET_ID> allow-all` | Lets the fleet reach public sites, including package registries. New fleets start this way. |
 | `agentsfleet fleet access list --fleet <FLEET_ID>` | Lists connected apps, host-bound secrets, and remote servers a fleet inherits, along with active restrictions. |
 | `agentsfleet fleet access restrict <NAME> --fleet <FLEET_ID> [--namespace <vault\|mcp>]` | Blocks a fleet from inheriting a workspace app, secret, or remote server. Defaults to `vault`; pass `mcp` for a remote server slug. |
 | `agentsfleet fleet access allow <RESTRICTION_ID> --fleet <FLEET_ID>` | Lifts an access restriction so the fleet inherits workspace access again. |
@@ -336,24 +337,25 @@ Archive a fleet to keep its history readable. Deleting the fleet also removes it
 | `agentsfleet fleet repos add <REPOSITORY> --fleet <FLEET_ID> [--provider <github\|gitlab>] [--base <BRANCH>]` | Attaches a checkout repository to a fleet. `--provider` defaults to `github`. |
 | `agentsfleet fleet repos remove <REPOSITORY_ID> --fleet <FLEET_ID>` | Removes a checkout repository from a fleet. |
 
-Press **Ctrl+C** to stop local waiting and HTTP retries. An accepted message can keep running on the fleet.
+`logs` and `turns` print the command for the next page when more turns exist. Each accepts `--cursor <CURSOR>` for that page. You cannot combine `--cursor` with `--since`.
+
+Press **Ctrl+C** to stop waiting for a reply. An accepted message can keep running on the fleet.
 Inspect `agentsfleet fleet turns <FLEET_ID>` before sending the message again.
 
-When checking for events, the client reports permanent access or request errors immediately. The timeout also applies to a read in progress.
+If the live reply drops or stays silent for 45 seconds, the client reads the saved turn instead. It never sends your message a second time.
 
 ### Approvals
 
 | Command | Effect |
 |---|---|
-| `agentsfleet fleet approvals list` | Lists the gates waiting for a decision in the active workspace. |
-| `agentsfleet fleet approvals list --fleet <FLEET_ID>` | Lists the waiting gates for one fleet. |
-| `agentsfleet fleet approvals show <GATE_ID>` | Shows one gate, including the reach an approval grants. |
-| `agentsfleet fleet approvals approve <GATE_ID>` | Approves the gate. The parked run continues. |
-| `agentsfleet fleet approvals deny <GATE_ID>` | Denies the request. Work resumes without the requested access. |
+| `agentsfleet fleet approvals list` | Lists every request in the active workspace, newest first, with its status. Add `--fleet <FLEET_ID>` for one fleet. |
+| `agentsfleet fleet approvals show <GATE_ID>` | Shows one request, including what an approval changes. |
+| `agentsfleet fleet approvals approve <GATE_ID>` | Approves the request. The fleet continues its work. |
+| `agentsfleet fleet approvals deny <GATE_ID>` | Denies the request. The fleet continues without the requested access. |
 
-The client walks every page automatically. Pass `--fleet <FLEET_ID>` to narrow results to one fleet.
+`<GATE_ID>` comes from the `ID` column. A request with status `pending` waits for your decision and never expires.
 
-A signed-in person can approve a hostname or credential. Host requests show `kind: host`. The `expires_at` field gives the deadline for your decision.
+`KIND` tells you what the fleet wants. `access_restore` asks you to lift an access restriction, which you approve or deny. `question` asks for your answer, which you send with `agentsfleet fleet steer <FLEET_ID> <ANSWER>`.
 
 See [Approvals](/fleets/approvals) for the scope of each decision and how to restrict or restore access.
 
@@ -379,8 +381,6 @@ Schedules run natively in agentsfleet as soon as you save them.
 | `--status <STATE>` | `update` | Sets whether the schedule fires. | Unset | `active` or `paused` |
 | `--workspace <WORKSPACE_ID>` | all five | Targets a workspace other than the active one. | Active workspace | Workspace identifier |
 
-The default limit is 64 schedules per fleet, including up to 16 the fleet creates itself. If you reach a limit, check the server settings or remove an unused schedule.
-
 The `SCHEDULE` column describes when the fleet runs and includes the time zone, such as `At 9:00 AM (UTC)`.
 
 ```bash
@@ -388,11 +388,13 @@ agentsfleet fleet schedule list <FLEET_ID>
 ```
 
 ```text
-SCHEDULE_ID   SCHEDULE            STATUS      NEXT RUN    MESSAGE     AGO
+<varies> shown
+
+ID        SCHEDULE            STATUS      NEXT RUN    MESSAGE     AGO
 <varies>
 ```
 
-`STATUS` reads `Scheduled`, `Paused`, or `Next run unavailable`. `NEXT RUN` is a Request for Comments (RFC) 3339 time only for a scheduled row, and `-` otherwise. The server computes both.
+`STATUS` reads `Scheduled`, `Paused`, or `Next run unavailable`. `NEXT RUN` is a Request for Comments (RFC) 3339 time for a scheduled row and `—` for any other. The server computes both.
 
 `create`, `update`, and `show` print one line in the same terms.
 
@@ -416,13 +418,17 @@ To keep credentials out of shell history, pipe a JSON object from your secret ma
 |---|---|
 | `agentsfleet secrets create <NAME> [--kind <KIND>] [--host <HOST>] --data=@-` | Reads a JSON object from standard input. `--kind` defaults to `custom_secret` (`custom_secret`, `provider_key`, `custom_endpoint`, `webhook_secret`, or `platform_key`). `--host` sets the destination host. |
 | `agentsfleet secrets create <NAME> --provider <ID> --api-key <KEY> --model <MODEL>` | Stores a model provider credential. Choose a provider and model from `agentsfleet models list`. The client checks both against the catalog when available. |
-| `agentsfleet secrets create <NAME> --provider openai-compatible --base-url <URL> --model <MODEL> --api-key <KEY>` | Stores a custom provider endpoint. Use a public `https://` URL, an API key, and a model configured in the catalog. |
+| `agentsfleet secrets create <NAME> --provider openai-compatible --base-url <URL> --model <MODEL> --api-key <KEY>` | Stores a custom provider endpoint. Use a public `https://` URL and a model from the catalog. Leave out `--api-key` if the endpoint needs none. |
 | `agentsfleet secrets update <NAME> [--host <HOST>]` | Replaces the full value under the same name while keeping its stored kind. Accepts `--data` (plus `--host` for `custom_secret`) or the provider options. |
-| `agentsfleet secrets show <NAME>` | Confirms that a secret exists without showing its value. |
+| `agentsfleet secrets show <NAME>` | Confirms that a secret exists without showing its value. Exits with code `5` if it does not. |
 | `agentsfleet secrets list` | Lists secret names, kinds, bound hosts, and creation ages. Use `--json` for full metadata including `shape`. |
 | `agentsfleet secrets delete <NAME>` | Deletes a secret. Fleets using the secret fail on their next use. |
-| `agentsfleet fleet memory list --fleet <FLEET_ID>` | Lists memory entries newest first. |
-| `agentsfleet fleet memory search <QUERY> --fleet <FLEET_ID> [--starting-after <CURSOR>]` | Searches memory keys and content. When more notes match, the output prints the command for the next page. |
+| `agentsfleet fleet memory list --fleet <FLEET_ID>` | Lists memory entries newest first. Add `--category <NAME>` to narrow the list. |
+| `agentsfleet fleet memory search <QUERY> --fleet <FLEET_ID>` | Searches memory keys and content. |
+
+If the workspace already holds a secret under that name, `secrets create` changes nothing and exits with code `0`. Use `secrets update` to replace the value.
+
+Both memory commands accept `--limit <COUNT>` for the page size. When more entries match, the output prints the command for the next page with `--starting-after <CURSOR>`.
 
 ### Model catalog
 
@@ -452,11 +458,11 @@ The server still validates the credential.
 | Command | Effect |
 |---|---|
 | `agentsfleet models current` | Shows the active model provider. |
-| `agentsfleet models use --secret <NAME>` | Selects a self-managed provider secret. |
+| `agentsfleet models use --secret <NAME>` | Selects a self-managed provider secret. Add `--model <MODEL>` to use another model than the one saved with it. |
 | `agentsfleet models reset` | Returns the account to the platform default model. |
 | `agentsfleet usage show` | Shows the account balance and recorded fleet-run charges. |
 
-`--limit <COUNT>` reads 1 to 200 charge records per page, defaulting to 50. Values below 1 fail locally with exit code `4`, and values above 200 fail at the API with exit code `3`. Pass `next_cursor` as `--cursor <TOKEN>` to read the next page.
+`agentsfleet usage show --limit <COUNT>` reads 1 to 200 charge records per page and defaults to 50. To read the next page, pass the cursor it prints as `--cursor <CURSOR>`.
 
 Charges for the same fleet event group within each page. Every returned charge contributes to the displayed totals, including a repeated charge and a category the client cannot label. Totals add exact nanodollar amounts, so no charge is rounded away.
 
@@ -465,23 +471,23 @@ Charges for the same fleet event group within each page. Every returned charge c
 | Exit code | Meaning |
 |---|---|
 | `0` | The command succeeded. |
-| `1` | Authentication, session, or unexpected failure. |
-| `2` | Network failure or rate limit. |
-| `3` | The API returned a server failure. |
+| `1` | Sign-in is missing or failed, a `doctor` check failed, or the client hit an unexpected error. |
+| `2` | The client could not reach the API. |
+| `3` | The API refused the request, including at a rate limit, or the turn you waited for failed. |
 | `4` | The client rejected an unknown command, a missing argument, a missing or unrecognized flag, or an invalid value. |
-| `5` | Local configuration is missing or invalid. |
-| `130` | You interrupted the command. |
+| `5` | Something saved on this computer or in the workspace is missing, such as a selected workspace. |
+| `130` | You interrupted the command, the turn was cancelled, or `login` could not ask you a question. |
 
 Login reports network and API sign-in failures with exit code `1`.
 
 The client rejects invalid input before sending a request. Read the suggested command to check the required arguments.
 
 ```text
-$ agentsfleet fleet turns
+$ agentsfleet fleet show
 ✕ error: Missing required argument: fleet_id
   code          MISSING_ARGUMENT
-  usage         agentsfleet fleet turns [options] <fleet_id>
-  suggestion    run `agentsfleet fleet turns --help` for its arguments and flags
+  usage         agentsfleet fleet show [options] <fleet_id>
+  suggestion    run `agentsfleet fleet show --help` for its arguments and flags
 ```
 
 With `--json`, read `error.code` from standard error. Scripts can use this stable value to decide what to do next.
@@ -495,13 +501,9 @@ With `--json`, read `error.code` from standard error. Scripts can use this stabl
 }
 ```
 
-The codes are `MISSING_ARGUMENT`, `MISSING_OPTION_VALUE`, `MISSING_REQUIRED_OPTION`, `UNKNOWN_COMMAND`, `UNKNOWN_OPTION`, `INVALID_ARGUMENT`, and `EXCESS_ARGUMENTS`.
+For a mistyped command, the code is `MISSING_ARGUMENT`, `MISSING_REQUIRED_OPTION`, `UNKNOWN_COMMAND`, `UNKNOWN_OPTION`, `INVALID_ARGUMENT`, or `EXCESS_ARGUMENTS`. A command that needs a sign-in returns `AUTH_REQUIRED`.
 
-API failures include a stable error code and request identifier when the server supplies them. Use both values when reporting a problem.
-
-A server failure displays the API's reader-facing message.
-
-The [error registry](/api-reference/error-codes) lists the message each code carries.
+API failures show the server's message, a stable error code, and a request identifier when the server sends them. Use both values when reporting a problem. The [error registry](/api-reference/error-codes) explains each code.
 
 ## Related pages
 
