@@ -1,15 +1,17 @@
 ---
 title: Connect an app
-description: Connect a workspace to GitHub, Slack, Linear, Jira, Zoho Desk, Pushover, Notion, Sentry, or a remote MCP server.
+description: Connect a workspace to GitHub, Slack, Linear, Jira, Zoho Desk, Pushover, Notion, Sentry and other apps, or to a remote MCP server.
 type: how-to
 audience: user
-verified: 2026-12-24
+verified: 2026-12-26
 executable: false
 ---
 
 ## What this does
 
-Connect a service once for your workspace. Every fleet in that workspace inherits the connection unless you restrict it on that fleet. For code repositories, attach checkout repositories under **Repositories** on each fleet.
+Connect a service once for your workspace. Every fleet in that workspace can then use it. [Restrict an app](/fleets/approvals#remove-or-undo) on a fleet that should not use it.
+
+**Apps & tools** lists the first six apps under **App connections**. The others appear under **MCP servers**, because they connect through the Model Context Protocol (MCP).
 
 | App | Example task |
 | --- | --- |
@@ -28,7 +30,7 @@ Connect a service once for your workspace. Every fleet in that workspace inherit
 | Buffer | Schedule social posts. |
 | X | Search public posts. |
 
-Connect these apps on **Apps & tools**. You can also add any custom remote Model Context Protocol (MCP) server on the same page.
+You can also add your own remote MCP server on the same page.
 
 If the provider asks you to paste a static API key, [store it as a secret](/fleets/secrets).
 
@@ -51,17 +53,29 @@ If you see **Requires platform setup**, ask your administrator to configure sign
 
 3. Approve the requested access on the provider’s website. Stay signed in to agentsfleet with the same account until the browser returns.
 
-4. Ask a fleet to use the provider. Check **Can access** in the fleet's **Summary** to see inherited apps and any active restrictions.
+4. Ask a fleet to use the provider. **Can access** in the fleet's **Summary** lists the apps it can use and any restrictions.
 
-Every fleet inherits connected workspace apps automatically once connected. You do not need to approve a separate grant per fleet.
+If you restricted the app on this fleet, choose **Allow** under **Can access**. The button reads **Review** when the fleet already [asked for the access](/fleets/approvals).
 
-In **Can access**, choose **Review** for a [pending request](/fleets/approvals) or **Allow** when there’s no request. Check the destination before approving.
-
-A connected Slack workspace lets active fleets answer mentions and direct messages unless restricted from Slack. See [Answer mentions in Slack](/fleets/slack).
-
-A Slack reply gives the fleet no extra access to other providers. To open a draft pull request (PR), connect the Git provider and attach the repository under **Repositories**.
+A connected Slack workspace lets every active fleet answer mentions and direct messages. See [Answer mentions in Slack](/fleets/slack).
 
 For Pushover, **Connect** opens Pushover's subscription page and saves your validated Pushover user key for the workspace. Once connected, fleets can send alerts with `notify`. See [Fleet tools](/fleets/tools#notify-tool).
+
+### Check out a repository
+
+Connecting GitHub lets fleets call GitHub. To give a fleet a copy of the code at the start of each run, add the repository to that fleet. Copy `<FLEET_ID>` from `agentsfleet fleet list`.
+
+```bash
+agentsfleet fleet repos add <OWNER/REPOSITORY> --fleet <FLEET_ID>
+```
+
+```text
+✓ Repository <OWNER/REPOSITORY> configured (<varies>).
+```
+
+Runs check out the default branch. Add `--base <BRANCH>` for another branch. Checkout works only while GitHub is connected and not restricted on the fleet.
+
+The dashboard lists the repository under **Repositories** in the fleet's **Summary**, where you can remove it.
 
 ### Remote MCP servers
 
@@ -105,12 +119,14 @@ agentsfleet mcp add docs-tools --url https://mcp.example.com/mcp --auth-kind bea
 ```
 
 ```text
-<varies>
+✓ Added MCP server docs-tools
 ```
 
-Use `--auth-kind none` for a public server, `bearer_secret` for a bearer token, or `header_secret` with `--header <HEADER>` for a custom header.
+Use `--auth-kind none` for a public server, `bearer_secret` for a bearer token, or `header_secret` with `--header <HEADER>` for a custom header. Add `--disabled` to keep the server from fleets while you test it.
 
-Run `agentsfleet mcp probe <SLUG>` to test the connection and list available tools. Fleets need **Public internet** enabled to call remote MCP servers. Enabling a server leaves fleet network restrictions in place.
+Run `agentsfleet mcp probe docs-tools` to test the connection and list its tools. Use `agentsfleet mcp enable docs-tools` to give it to fleets later.
+
+A fleet calls remote MCP servers only while its [**Public internet**](/fleets/tools#internet-access) switch is on.
 
 ## Verify it works
 
@@ -130,19 +146,17 @@ A client with `connector:read` can check `GET /v1/workspaces/{workspace_id}/conn
 
 `not_connected` means the workspace has no saved connection. Choose **Connect**. For `unconfigured`, ask the platform administrator to configure the provider first.
 
-If the connection fails, return to the dashboard. Open **Apps & tools** and check the connection before trying again.
+If the connection fails, open **Apps & tools** and start again with **Connect**. Each sign-in link works once.
 
-Never reuse a previous callback URL.
-
-If a provider rejects saved access, reconnect it and retry the fleet action. The connection page cannot detect revocation before a provider call.
-
-When an expiring access token is rejected, the next connector call uses the saved refresh token. A revoked refresh token requires reconnection.
+agentsfleet renews access that expires. If a provider rejects the saved access, reconnect the app and retry the fleet action. **Connected** can still show until then, because the page does not ask the provider.
 
 One GitHub App installation can belong to only one workspace. Another workspace receives `403` and keeps no new connection.
 
+A Slack, Linear, Jira or Zoho Desk account sends its events to the workspace that connected it last. Connecting it to a second workspace moves the events there.
+
 ## Remove or undo
 
-Choose **Disconnect** in **Apps & tools**. This removes the saved connection and stops routing that provider's events to the workspace. Deleting the connector's secret, such as `github`, has the same effect.
+Choose **Disconnect** in **Apps & tools**. This removes the saved connection and stops that provider's events. Deleting the app's secret, such as `github`, has the same effect.
 
 To withdraw the provider's own authorization too, revoke the application in the provider's account settings. If disconnect returns `UZ-VAULT-004`, remove the model entries that still use the credential and try again.
 
