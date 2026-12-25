@@ -55,9 +55,9 @@ Open **Summary → Network** in the fleet's chat to change its internet access.
 | Control | Effect |
 |---|---|
 | **Public internet** | Starts on. Lets the web and HTTP tools reach public sites, including package registries. Private addresses stay blocked. |
-| **Packages** | Starts off. When **Public internet** is off, allows only standard npm, Python, Rust, and Go package registries. |
+| **Packages** | Starts off. When **Public internet** is off, allows only package sources. These are registries such as npm, PyPI, crates.io and Maven, Linux packages, GitHub and Docker Hub. |
 
-With **Public internet** off, the web and HTTP tools reach nothing except those registries. That also stops web search, remote MCP servers, and calls to connected apps or to the hosts in [Secrets](/fleets/secrets).
+With **Public internet** off, the web and HTTP tools reach nothing except those package sources. That also stops web search, remote MCP servers, and calls to connected apps or to the hosts in [Secrets](/fleets/secrets).
 
 You cannot allow a single site.
 
