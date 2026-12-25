@@ -3,7 +3,7 @@ title: Invite teammates
 description: Invite people into your account so they can open and steer its fleets.
 type: how-to
 audience: user
-verified: 2026-12-20
+verified: 2026-12-26
 executable: false
 ---
 
@@ -17,9 +17,10 @@ Everyone who joins is a **member**. You stay the account's one **owner**.
 |---|---|---|
 | Open workspaces and read fleets | Yes | Yes |
 | Send messages to fleets and watch their replies | Yes | Yes |
-| Approve or deny a fleet's access request in the dashboard | Yes | Yes |
+| Create, change, archive and delete fleets | Yes | Yes |
+| Restrict a fleet's access, and approve or deny its requests | Yes | Yes |
 | Store secrets | Yes | No |
-| Connect integrations and remote Model Context Protocol (MCP) servers | Yes | No |
+| Connect apps and remote Model Context Protocol (MCP) servers | Yes | No |
 | Invite and remove people | Yes | No |
 
 A member who tries an owner action sees "Only the account owner can do this."
@@ -40,7 +41,7 @@ You need your teammate's email address. Your teammate accepts while signed in wi
 4. Check the email status in the invitation's row.
 
    - **Invitation sent** means the mail service accepted the email. If it never arrives, open the row menu and select **Send invite again**.
-   - **Email not sent** means the email failed. You can send it again or copy the link from the row menu.
+   - **Email not sent** means the email failed. You can send it again or copy the invite link from the row menu.
    - **Email not set up** means this deployment cannot send email. Copy the invite link from the row menu and share it with your teammate.
 
 5. Your teammate opens the invitation and signs in with the invited address. On **Team**, they choose **Accept** next to your account under **Pending invitations**.
@@ -82,7 +83,7 @@ Your teammate opens the workspace switcher. Their own workspaces sit under **You
 
 For a pending invite, copy its link from **Pending invitations** or revoke it before sending a new one. A person listed under **Members** already has access.
 
-**Only the account owner can do this ([`UZ-AUTH-026`](/api-reference/error-codes#UZ-AUTH-026)).** A member tried to store a secret, connect an integration, or manage people. Ask the owner to make the change.
+**Only the account owner can do this ([`UZ-AUTH-026`](/api-reference/error-codes#UZ-AUTH-026)).** A member tried to store a secret, connect an app, or manage people. Ask the owner to make the change.
 
 **A teammate cannot open a workspace from the command line.** Ask them to sign in again and check `agentsfleet workspace list`. Their API key or command-line session can access joined accounts within their role and permissions.
 
@@ -104,9 +105,9 @@ Removing a member immediately ends their access to every workspace in your accou
 To remove a member, open **Team**.
 
 1. Under **Members**, open the row menu for the person you want to remove.
-2. Choose the action to remove that person, then confirm with **Remove**.
+2. Choose **Remove**, followed by the person's name, then confirm with **Remove**.
 
-The owner's row has no remove button. An account always keeps its owner ([`UZ-INV-004`](/api-reference/error-codes#UZ-INV-004)).
+The owner's row has no menu. An account always keeps its owner ([`UZ-INV-004`](/api-reference/error-codes#UZ-INV-004)).
 
 A member cannot leave an account alone. They ask the owner to remove them.
 
