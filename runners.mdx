@@ -3,7 +3,7 @@ title: Manage runners
 description: Register Linux runner hosts, set their policies, and read their state.
 type: explanation
 audience: operator
-verified: 2026-12-20
+verified: 2026-12-26
 executable: false
 ---
 
@@ -47,6 +47,8 @@ Runner registered
 
 [Install the runner](/runners/install) on the registered host.
 
+A host registers once. If you lose its token, run `agentsfleet platform runners rotate-token <RUNNER_ID> --token-out <TOKEN_FILE>`. For an account runner, start the command with `agentsfleet runners`.
+
 ### The runner connection
 
 The runner opens one authenticated connection to the private listener. It prefers HTTP/3. It can try HTTP/2 if HTTP/3 is unavailable, times out, disconnects, or encounters a network error.
@@ -87,9 +89,18 @@ This example assigns one worker to the host. It blocks outbound connections from
 }
 ```
 
-`firecracker` is the only sandbox tier. To replace a platform runner's policy, use `agentsfleet platform runners update <RUNNER_ID> --policy <POLICY_FILE>`. The runner receives the new policy on its next heartbeat.
+| Field | What it sets | Accepted values |
+|---|---|---|
+| `sandbox_tier` | The sandbox engine | `firecracker` |
+| `network_policy` | What sandbox processes can reach | `allow_all` for every public address, `allow_list_egress` for the listed registries only, or `deny_all_egress` for nothing |
+| `registry_allowlist` | The registries that `allow_list_egress` permits | Hosts such as `registry.npmjs.org` or `mirror.example.com:8443`; an empty list permits a built-in set of package, container, and source code hosts, GitHub included |
+| `worker_count` | How many runs the host works on at once | A whole number of at least 1; free memory and disk can lower it |
+| `durable_tasks_enabled` | Whether the host takes durable tasks | `true` or `false` |
+| `decision_model_id` | The catalog model that checks a durable task's goal. Optional. | A model identifier from `agentsfleet platform models list` |
 
-The policy has no `extra_binds` setting. `agentsfleet platform runners register` and `update` refuse a policy file that names it.
+An account runner starts with durable tasks off, and only a platform administrator can turn them on. It never takes a `decision_model_id`.
+
+The client refuses a policy file with any other field. To replace a platform runner's policy, use `agentsfleet platform runners update <RUNNER_ID> --policy <POLICY_FILE>`. The runner receives the new policy on its next heartbeat.
 
 Each heartbeat reports the host's engine and kernel capabilities. Until the first report, the daemon marks the runner as degraded and withholds new work. The reason reads `no capability report`.
 
@@ -119,25 +130,28 @@ Both `list` and `show` display `unknown` until the runner reports its engine, th
 
 `show` also displays the isolation tier and **Health**. A healthy runner shows `Ready`. A degraded runner shows `Degraded` followed by the reason.
 
+`agentsfleet platform runners self-test <RUNNER_ID>` reports the host checks from the runner's last start. After you fix a failed check, restart the runner before you test again.
+
 | Administrative state | Meaning |
 |---|---|
 | `active` | The operator allows work. Check **Connection**, **Health**, and **Auto cordon** to see whether the runner can take it. |
 | `cordoned` | Operator action stopped work and runner requests. |
-| `draining` | The operator requested a drain. |
-| `drained` | The runner has finished draining. |
+| `draining` | The operator requested a drain. The runner stays in this state until you lift the drain or revoke it. |
 | `revoked` | The runner token is blocked. |
 
 **Connection** shows `registered` until the first heartbeat. A connected host shows `online` when idle and `busy` while running work. Missing heartbeats can leave an `active` runner `offline` and [in quarantine](/runners/recovery#reading-quarantine-status).
 
 ### When a runner stops taking work
 
-Before planned maintenance, check **Active runs** with `agentsfleet platform runners show <RUNNER_ID>`. Let the runner report completed work first. A cordon or drain can block host heartbeats and completion reports.
+Before planned maintenance, check **Active runs** with `agentsfleet platform runners show <RUNNER_ID>`. Let the runner report completed work first. A cordon or drain blocks host heartbeats and completion reports, so it can interrupt work.
 
 Use `agentsfleet platform runners cordon <RUNNER_ID>` or `agentsfleet platform runners drain <RUNNER_ID>` to stop new work.
 
 Use `agentsfleet platform runners uncordon <RUNNER_ID>` to lift an operator cordon. Use `undrain <RUNNER_ID>` under the same command group to lift a drain.
 
-If the service stopped with exit code 77, restart it on the host after lifting the restriction.
+A cordoned or draining runner keeps its service running and tries to reconnect at least every 30 seconds. It takes work again after you lift the restriction.
+
+If the service stops with exit code `77`, the daemon no longer accepts its token. Rotate the token, save the new one in the host's environment file, and restart the service.
 
 Revocation permanently blocks the token. Use `agentsfleet platform runners revoke <RUNNER_ID>` only when you intend to [retire the runner](/runners/install#retire-a-runner). To use the host again, enroll it with a new token.
 

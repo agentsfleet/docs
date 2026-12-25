@@ -3,7 +3,7 @@ title: Install a runner
 description: Put the runner binary and its signed toolbox on a Linux host, check the host, and start the runner as a service.
 type: how-to
 audience: operator
-verified: 2026-12-20
+verified: 2026-12-26
 executable: false
 ---
 
@@ -26,7 +26,7 @@ Check that your host meets these requirements.
 - A kernel with cgroup version 2 and its `cpu` and `memory` controllers delegated to the runner.
 - A storage filesystem that supports direct input/output and allows device nodes. The default storage path is `/var/lib/agentsfleet-runner`.
 - The Enhanced Read-Only File System (EROFS), as a module or built into the kernel.
-- `nf_tables` in the kernel and `net.ipv4.ip_forward=1`, which hold each microVM to its network policy.
+- `nf_tables` in the kernel and `net.ipv4.ip_forward=1`, which hold each microVM to its network policy. Set the value in a file under `/etc/sysctl.d/` so it survives a reboot.
 - The packages `nftables`, `iproute2`, `ca-certificates`, `curl` and `jq`.
 
 Run the installation commands as root. You can install the host service without Git.
@@ -43,8 +43,6 @@ apt-get install -y --no-install-recommends nftables iproute2 ca-certificates cur
 <varies>
 ```
 
-A development runner reaches its control plane over a WireGuard peer. It also needs `wireguard-tools` and `openssl`.
-
 You also need a runner token. [Runners](/runners#enrolling-a-host) shows how to create one.
 
 Your service operator supplies the private listener's Hypertext Transfer Protocol Secure (HTTPS) origin.
@@ -60,6 +58,8 @@ The certificate must match the listener's hostname or address.
 1. Obtain the bundle matching your daemon version. Use its [published release files](https://github.com/agentsfleet/agentsfleet/releases) when available, or request that version's signed bundle from your service operator.
 
    Download the `agentsfleet-runner-linux-amd64.tar.gz` archive, toolbox image, manifest, and signature. Obtain the `firecracker` monitor, its `jailer`, the `vmlinux` guest kernel, and the `guest.cpio` initial filesystem.
+
+   To confirm that a published file came from the project's release build, run `gh attestation verify <FILE> -R agentsfleet/agentsfleet`.
 
 2. Make a private scratch directory for the release files, and keep its path in `BUNDLE_DIR`. Keep the same shell open. Run the archive command from the directory containing your downloads.
 
@@ -302,7 +302,7 @@ The running service also checks its storage filesystem. After its first heartbea
 - **`probe` exits 1.** Read the first check with `"ok": false`. Its `detail` names what the host lacks, such as the KVM device, EROFS, `nftables`, or a cgroup controller.
 - **The service stops at start and names `kvm`.** `/dev/kvm` is missing or the runner cannot open it. Load `kvm` and `kvm_intel` or `kvm_amd`, and use a host that offers hardware virtualization.
 - **The service stops at start and names `cpu` or `memory`.** The runner's cgroup does not hold that controller. Start the runner from the shipped unit, which delegates both, on a host with cgroup version 2.
-- **The service stops at start and names `nftables`.** The kernel would not build an egress table, or IPv4 forwarding is off. Turn on `net.ipv4.ip_forward`, check that the kernel has `nf_tables`, and restart the service.
+- **The service stops at start and names `nftables`.** The kernel would not build an egress table, IPv4 forwarding is off, or a forward chain of your own drops traffic by default. Fix the cause, then restart the service.
 
 ## Remove or undo
 
@@ -337,7 +337,7 @@ rm -f /var/lib/agentsfleet-runner/toolbox/incoming/toolbox-*
 (no output)
 ```
 
-Install the runner binary, signed toolbox, and matching Firecracker guest files (`firecracker`, `jailer`, `vmlinux`, `guest.cpio`) as in steps 8 to 10. Use the same release on the daemon and runner, then start the matching service unit.
+Install the runner binary as in step 5. Install the signed toolbox and the matching Firecracker files (`firecracker`, `jailer`, `vmlinux`, `guest.cpio`) as in steps 7 to 10. Use the same release on the daemon and runner, then start the matching service unit.
 
 ### Retire a runner
 
@@ -382,11 +382,11 @@ stream_idle_timeout_seconds = 300
 
 [provider]
 decision_connect_timeout_seconds = 3
-decision_call_timeout_seconds = 12
+decision_call_timeout_seconds = 300
 
 [provider_retries]
-max_attempts = 3
-max_stream_open_attempts = 3
+max_attempts = 5
+max_stream_open_attempts = 6
 initial_backoff_ms = 1000
 max_retry_after_seconds = 60
 
@@ -412,33 +412,27 @@ initrd = "/usr/local/lib/agentsfleet/guest.cpio"
 
 | Table | Setting | Accepted values | Effect |
 | --- | --- | --- | --- |
-| `inference` | `connect_timeout_seconds` | 1–120 | Limits establishing a provider connection. |
-| `inference` | `stream_idle_timeout_seconds` | 1–3600 | Limits silence between transport reads or parsed provider events. |
-| `provider_retries` | `max_attempts` | 1–10 | Caps HTTP sends within each stream opening. |
-| `provider_retries` | `max_stream_open_attempts` | 1–10 | Caps eligible openings before visible output or known spend. |
-| `provider_retries` | `initial_backoff_ms` | 1–60,000 | Sets the first jittered exponential retry pause. |
-| `provider_retries` | `max_retry_after_seconds` | 1–300 | Ends an attempt when the provider requests a longer wait. |
-| `supervisor` | `daemon_max_attempts` | 1–10 | Caps sends for a bounded daemon operation. |
-| `supervisor` | `daemon_initial_backoff_ms` | 1–`daemon_max_backoff_ms` | Sets the first jittered daemon retry pause. |
-| `supervisor` | `daemon_max_backoff_ms` | 1–30,000 | Caps the exponential component before jitter. |
-| `supervisor` | `max_concurrent_file_operations` | 1–16 | Caps admitted file captures and restores across this runner. |
+| `inference` | `connect_timeout_seconds` | At least 1 | Limits establishing a provider connection. |
+| `inference` | `stream_idle_timeout_seconds` | At least 1 | Limits how long a provider may stay silent before or during its reply. |
+| `provider` | `decision_connect_timeout_seconds` | 1 to `decision_call_timeout_seconds` | Limits connecting to the model that checks a durable task's goal. |
+| `provider` | `decision_call_timeout_seconds` | At least 1 | Limits one goal check, including its whole reply. |
+| `provider_retries` | `max_attempts` | At least 1 | Sets how many times the runner sends one model request. |
+| `provider_retries` | `max_stream_open_attempts` | At least 1 | Sets how many times the runner starts a reply over before any text or cost appears. |
+| `provider_retries` | `initial_backoff_ms` | At least 1 | Sets the first pause between sends. Each later pause is longer. |
+| `provider_retries` | `max_retry_after_seconds` | At least 1 | Ends the attempt if the provider asks for a longer wait. |
+| `supervisor` | `daemon_max_attempts` | At least 1 | Sets how many times the runner sends one call to the daemon. |
+| `supervisor` | `daemon_initial_backoff_ms` | 1 to `daemon_max_backoff_ms` | Sets the first pause between those calls. |
+| `supervisor` | `daemon_max_backoff_ms` | At least 1 | Sets the longest pause between those calls. |
+| `supervisor` | `max_concurrent_file_operations` | At least 1 | Sets how many checkpoint saves and restores this runner works on at once. |
 | `firecracker` | `firecracker` | A file path | Locates the monitor that runs each microVM. |
 | `firecracker` | `jailer` | A file path | Locates the jailer that starts each monitor in a jail of its own. |
 | `firecracker` | `kernel` | A file path | Locates the guest kernel, `vmlinux`. |
 | `firecracker` | `initrd` | A file path | Locates the guest's initial file system, `guest.cpio`. |
 
-Attempt counts include the first send.
-Provider HTTP retries and eligible stream reopenings have separate limits, allowing at most nine generation-request sends per turn with these defaults.
-Native token-count requests are separate and send once per opening when needed.
+Attempt counts include the first send. With these defaults, the runner sends at most 30 requests for one model step, five in each of six openings.
+It stops trying again once the reply shows text or the provider reports a cost.
 
-Known spend, visible output, and single-attempt requests prevent automatic stream reopening.
-
-Daemon connection recovery and owed-report delivery retry until cancellation or their deadline.
-They use the configured backoff without a retry-count limit.
-Earlier heartbeat and turn deadlines still stop work.
-
-Jitter can extend a pause beyond `daemon_max_backoff_ms`.
-Connection recovery also applies a compiled 30-second final pause limit.
+Reconnecting to the daemon and delivering a finished result have no retry count. The runner keeps trying until the work's own deadline or until you stop it, and it waits at most 30 seconds between reconnects.
 
 Use the following settings to adjust how much of the host each run can use. The values are defaults.
 
@@ -451,13 +445,10 @@ Use the following settings to adjust how much of the host each run can use. The 
 
 See the [complete runner configuration reference](https://github.com/agentsfleet/agentsfleet/blob/main/docs/architecture/config_reference.md#agentsfleet-runner-keys) for tool, network, and provider settings.
 
-Required file restores wait for a runner-wide admission slot while host heartbeats continue.
-Optional captures skip a busy boundary and preserve the previous committed checkpoint.
-Each admitted operation retains the compiled four-transfer window.
+When every checkpoint slot is busy, a restore waits for one. A save skips its turn and keeps the previous checkpoint.
 
-The runner refuses unreadable files, unknown settings, and invalid bounds.
-Keep tokens in the environment file.
-Worker count remains assigned per runner by the daemon.
+The runner refuses to start with an unreadable file, an unknown setting, or an invalid value.
+Keep tokens in the environment file. The daemon assigns the worker count through the [runner policy](/runners#the-policy-you-assign).
 
 ## Related pages
 
