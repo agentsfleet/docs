@@ -83,7 +83,7 @@ For an API problem response, look up its `error_code` in the [error reference](/
 
 5. Check whether the requested action already happened before retrying.
 
-   A command can time out after the server accepted a write. Check the fleet's state or turns first.
+   A connection can drop after the server accepted a write. Check the fleet's state or turns first.
 
    After fixing a failed GitHub delivery, an App manager can redeliver it from GitHub. A duplicate delivery does not start the same fleet turn twice.
 
