@@ -3,7 +3,7 @@ title: API introduction
 description: Send a message to a fleet and read its reply.
 type: explanation
 audience: user
-verified: 2026-12-12
+verified: 2026-12-26
 executable: false
 ---
 
@@ -61,18 +61,29 @@ Find your fleet's `id` in `items`. If `next_cursor` has a value, pass it unchang
 3. Save the `turn_id` from HTTP `202`. This status means the API accepted your message. The reply comes later.
 4. Call `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}` with `fleet:read`. Use the same workspace and fleet IDs. Read `response_text` for the answer.
 
-If `response_text` is `null`, check `status` for progress and `failure_label` for any failure.
+If `response_text` is `null`, check `status` for progress. A failed turn names its cause in `failure_label` and `failure_detail`.
 
 To see the conversation history, call `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` with `fleet:read`. Find a particular message using its `turn_id`.
+
+A message can hold up to 1,048,576 characters. A longer one returns [`UZ-REQ-004`](/api-reference/error-codes#UZ-REQ-004).
 
 For message requests, `operation_id` is a string of 1 to 2,647 bytes and cannot contain a null character. Each send without it creates a new message.
 To retry a message, use the same sender and send the same body with the same `operation_id`.
 
+### Attach files
+
+Send `multipart/form-data` instead of JSON to attach files to a message or to a new fleet's first message.
+
+1. Put the JSON fields in a first part named `request`. Set its `operation_id` to a version 7 universally unique identifier (UUID).
+2. Add one part named `file` for each file, up to 20 MiB each. The `message` text can be empty when you attach a file.
+
+A larger file returns [`UZ-REQ-002`](/api-reference/error-codes#UZ-REQ-002). A deployment without file storage returns [`UZ-AGT-028`](/api-reference/error-codes#UZ-AGT-028).
+
 ### Create a fleet with its first message
 
-Call `POST /v1/workspaces/{workspace_id}/fleets` with `fleet:write`. Send `message` and a unique version 7 universally unique identifier (UUID) as `operation_id`.
+Call `POST /v1/workspaces/{workspace_id}/fleets` with `fleet:write`. Send `message` and a unique version 7 UUID as `operation_id`.
 
-Save `fleet.id` and `accepted.turn_id` to read the reply. To retry, use the same caller, request body and `operation_id`. The API returns the original fleet while it exists.
+Save `fleet.id` and `accepted.turn_id` to read the reply. To retry within 24 hours, use the same caller, request body and `operation_id`. The API returns the original fleet while it exists.
 
 If you change the request body and reuse the same `operation_id`, the API returns [HTTP `409`](/api-reference/error-codes#UZ-FLEET-004).
 If someone deleted that fleet, the API returns [HTTP `410`](/api-reference/error-codes#UZ-FLEET-006). Use a new `operation_id` only to create a new fleet.
@@ -117,19 +128,6 @@ Clients may receive HTTP `431` or a closed connection. Reduce credentials, cooki
 An API instance at its concurrent request limit returns HTTP `429` with `UZ-API-001`. Wait for the delay in `Retry-After` before retrying.
 
 Streaming activity uses Server-Sent Events (SSE). A stream can return `UZ-API-002` when the service cannot accept another subscriber.
-
-### Query parameters for runner task reads
-
-Runner clients use their runner credential for these five `GET` operations under `/v1/runners/me/runs/{run_id}/durable_tasks`.
-Put the listed fields in the URL query string. The `fencing_token` comes from the runner's current assignment.
-
-| Path suffix | Required query fields | Optional query fields |
-|---|---|---|
-| `/inputs` | `fencing_token` | `starting_after`, `after_input_sequence`, `limit` |
-| `/effects` | `fencing_token`, `durable_task_id` | `ordinal_after`, `starting_after`, `limit` |
-| `/effects/{effect_id}` | `fencing_token` | None |
-| `/checkpoints/{checkpoint_id}/objects` | `fencing_token`, `pin_id` | `starting_after` |
-| `/checkpoints/{checkpoint_id}/pages/{page_id}` | `fencing_token`, `pin_id` | None needed |
 
 ## Related pages
 
