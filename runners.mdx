@@ -153,7 +153,7 @@ A cordoned or draining runner keeps its service running and tries to reconnect a
 
 If the service stops with exit code `77`, the daemon no longer accepts its token. Rotate the token, save the new one in the host's environment file, and restart the service.
 
-Revocation permanently blocks the token. Use `agentsfleet platform runners revoke <RUNNER_ID>` only when you intend to [retire the runner](/runners/install#retire-a-runner). To use the host again, enroll it with a new token.
+Revocation permanently blocks the token. Use `agentsfleet platform runners revoke <RUNNER_ID>` only when you intend to [retire the runner](/runners/install#retire-a-runner). To use the host again, delete the revoked runner, then enroll the host.
 
 If the host disappears, recovery depends on the run lifetime, saved checkpoint, and available replacement. See [Recovery after a runner fails](/runners/recovery).
 

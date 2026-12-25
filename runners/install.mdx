@@ -24,7 +24,7 @@ Check that your host meets these requirements.
 - A processor with hardware virtualization, and a usable `/dev/kvm`. Load the `kvm` module, then `kvm_intel` or `kvm_amd` for your processor.
 - The `tun` module, which gives each microVM its network device at `/dev/net/tun`.
 - A kernel with cgroup version 2 and its `cpu` and `memory` controllers delegated to the runner.
-- A storage filesystem that supports direct input/output and allows device nodes. The default storage path is `/var/lib/agentsfleet-runner`.
+- A storage filesystem mounted so that it allows device nodes, without the `nodev` option. The default storage path is `/var/lib/agentsfleet-runner`. Choose one that supports direct input/output, or each workspace takes extra memory.
 - The Enhanced Read-Only File System (EROFS), as a module or built into the kernel.
 - `nf_tables` in the kernel and `net.ipv4.ip_forward=1`, which hold each microVM to its network policy. Set the value in a file under `/etc/sysctl.d/` so it survives a reboot.
 - The packages `nftables`, `iproute2`, `ca-certificates`, `curl` and `jq`.
@@ -297,7 +297,8 @@ The running service also checks its storage filesystem. After its first heartbea
 
 - **The service names `AGENTSFLEET_RUNNER_STREAM_URL`.** Set the operator-provided HTTPS origin, with no path or embedded credentials.
 - **The runner cannot connect.** Check its private network route, listener port and certificate issuer. A certificate mismatch requires a corrected certificate or origin.
-- **The service reports `workspace_direct_io`.** Move the storage home to a filesystem that supports direct input/output. The mount must also allow device nodes so each microVM can open its devices.
+- **The self-test fails `workspace_direct_io`.** Runs still work, but the host keeps each workspace disk in memory twice. Move the storage home to a filesystem that supports direct input/output.
+- **The host passes `probe`, but no microVM starts.** Check that the storage home's mount allows device nodes. Each microVM opens its own `/dev/kvm` there.
 - **The service stops at start and names the toolbox.** The `toolbox/incoming` directory must hold one release's image, manifest, and signature, from the same release as the binary. A manifest for another runner version or another architecture is refused.
 - **`probe` exits 1.** Read the first check with `"ok": false`. Its `detail` names what the host lacks, such as the KVM device, EROFS, `nftables`, or a cgroup controller.
 - **The service stops at start and names `kvm`.** `/dev/kvm` is missing or the runner cannot open it. Load `kvm` and `kvm_intel` or `kvm_amd`, and use a host that offers hardware virtualization.

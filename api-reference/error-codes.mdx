@@ -372,7 +372,7 @@ Start again from the first page after changing a filter.
 | <span id="UZ-RUN-024"></span>`UZ-RUN-024` | 503 | Runner stream disconnected | The runner reconnects automatically. Check the private listener and its network route if this repeats. |
 | <span id="UZ-RUN-026"></span>`UZ-RUN-026` | 409 | Tenant-managed runner | The owning account must rotate this runner's token through its runner endpoint. |
 | <span id="UZ-RUN-027"></span>`UZ-RUN-027` | 500 | Runner placement refused | Report the placement failure with the request identifier. |
-| <span id="UZ-RUN-033"></span>`UZ-RUN-033` | 409 | Host already registered | Read the existing runner from the `Location` header. Rotate its token if needed. |
+| <span id="UZ-RUN-033"></span>`UZ-RUN-033` | 409 | Host already registered | Read the existing runner from the `Location` header. Rotate its token if you lost it. If that runner is revoked, delete it before you register the host again. |
 | <span id="UZ-RUN-035"></span>`UZ-RUN-035` | 503 | Runner paused by an operator | The runner is cordoned or draining. It reconnects on its own and can take work after an operator resumes it. |
 
 ### Runs
