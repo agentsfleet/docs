@@ -422,7 +422,7 @@ To keep credentials out of shell history, pipe a JSON object from your secret ma
 | `agentsfleet secrets list` | Lists secret names, kinds, bound hosts, and creation ages. Use `--json` for full metadata including `shape`. |
 | `agentsfleet secrets delete <NAME>` | Deletes a secret. Fleets using the secret fail on their next use. |
 | `agentsfleet fleet memory list --fleet <FLEET_ID>` | Lists memory entries newest first. |
-| `agentsfleet fleet memory search <QUERY> --fleet <FLEET_ID>` | Searches memory keys and content. |
+| `agentsfleet fleet memory search <QUERY> --fleet <FLEET_ID> [--starting-after <CURSOR>]` | Searches memory keys and content. When more notes match, the output prints the command for the next page. |
 
 ### Model catalog
 
