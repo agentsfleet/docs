@@ -302,7 +302,7 @@ The running service also checks its storage filesystem. After its first heartbea
 - **`probe` exits 1.** Read the first check with `"ok": false`. Its `detail` names what the host lacks, such as the KVM device, EROFS, `nftables`, or a cgroup controller.
 - **The service stops at start and names `kvm`.** `/dev/kvm` is missing or the runner cannot open it. Load `kvm` and `kvm_intel` or `kvm_amd`, and use a host that offers hardware virtualization.
 - **The service stops at start and names `cpu` or `memory`.** The runner's cgroup does not hold that controller. Start the runner from the shipped unit, which delegates both, on a host with cgroup version 2.
-- **The service stops at start and names `nftables`.** The kernel would not build an egress table, IPv4 forwarding is off, or a forward chain of your own drops traffic by default. Fix the cause, then restart the service.
+- **The service stops at start and names `nftables`.** Turn on `net.ipv4.ip_forward`, check that the kernel has `nf_tables`, and restart the service. A forward chain of yours that drops traffic by default also fails this check.
 
 ## Remove or undo
 

@@ -78,9 +78,9 @@ bun run orly gate verify
 
 ```text
 🔆 gate verify
-  🟢 repo.config: <varies>
-  🟢 docs.language: <varies>
-  🟢 cmd.verify.docs: <varies>
+   🟢 repo.config [passed]: <varies>
+   🟢 docs.language [passed]: <varies>
+   🟢 cmd.verify.docs [passed]: <varies>
 ```
 
 After cloning, install the dependencies and enable the hooks. The hooks check your changes before you commit and push.
