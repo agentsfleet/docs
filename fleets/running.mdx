@@ -3,7 +3,7 @@ title: Run and control a fleet
 description: Inspect a fleet, send a message, stop a reply, or retire the fleet.
 type: how-to
 audience: user
-verified: 2026-12-23
+verified: 2026-12-26
 executable: false
 ---
 
@@ -11,8 +11,7 @@ executable: false
 
 Use the dashboard or command line to check a fleet's work and decide what happens next. The commands below use your active workspace.
 
-Choose a name under **Your Fleets**, or open **Search** with **Ctrl+K** or **Command+K**.
-Type the fleet name. Choose **Load more fleets** if the result is missing.
+Choose a name under **Your Fleets**, or open **Search** with **Ctrl+K** or **Command+K** and type the fleet's name. Search covers every fleet in the workspace.
 
 ## Before you begin
 
@@ -52,23 +51,15 @@ Type the fleet name. Choose **Load more fleets** if the result is missing.
    <varies>
    ```
 
-   Check **Can access** for the repositories your fleet can use. If a request needs your decision, review it in chat or use [`agentsfleet fleet approvals`](/fleets/approvals).
+   If a request needs your decision, review it in chat or use [`agentsfleet fleet approvals`](/fleets/approvals).
 
-   Replies appear as they arrive. A follow-up can wait or join the active run at its next safe boundary. The chat shows reasoning and tool activity separately from the final reply.
+   Replies appear as they arrive. A follow-up can wait, or join the active run between two of its steps. The chat shows reasoning and tool activity separately from the final reply.
 
-   While a reply runs, the chat keeps your place. Your new message moves to
-   the top of the panel, and the reply grows below it.
+   Your new message moves to the top of the panel, and the reply grows below it. If you scroll back, new activity does not move you. Choose **Jump to latest** to follow it.
 
-   If you scroll back, a turn someone else sends does not move you. Click
-   **Jump to latest** to follow it.
+   To change the fleet's model, use the menu below the message field. The saved choice applies to future chat, webhook and scheduled runs. Your unsent message stays.
 
-   To change the fleet's model, choose a model in the chat composer. The saved choice applies to future chat, webhook and scheduled runs.
-
-   Changing the model keeps your unsent message. Check the model name beside the send button to see the saved choice.
-
-   Choose **Run details** in chat to see the result in place. Expand **Technical details** to inspect the request. Press **Escape** to close the details.
-
-4. Choose **Stop** in the empty message field to interrupt a running reply. The turn reads **Stopped** if the request succeeds.
+4. Choose **Stop** in the empty message field to end a running reply. The turn reads **Stopped** if the request succeeds.
 
    Typing a follow-up or attaching a file replaces **Stop** with **Send**. Clear the draft and remove attachments to bring **Stop** back.
 
@@ -76,7 +67,7 @@ Type the fleet name. Choose **Load more fleets** if the result is missing.
 
 Use **Show more** to expand a long reply from history. Scroll a wide table sideways without moving the rest of the conversation. Follow a footnote number to its note, then use the return link to resume reading.
 
-Choose **Load image** to request an external image from its host. For files the fleet created, select the filename to download the saved copy.
+Choose **Load image** to request an external image from its host.
 
 In a terminal, run `agentsfleet fleet turns show <fleet_id> <turn_id>` to read a saved reply with formatted headings, lists, tables and code. Live text streams as Markdown.
 
@@ -84,7 +75,11 @@ If the stream drops or stays silent for 45 seconds, the CLI checks the saved tur
 
 ### Attach files to a message
 
-Attach any file up to 20 MiB per file when starting a fleet or replying in chat. You can send text, files, or both in one request.
+Attach files of any type, up to 20 MiB each, when you start a fleet or reply in chat. You can send text, files, or both.
+
+agentsfleet stores each file for the fleet and places it in the sandbox under `/workspace/.agentsfleet/uploads/`. A model that accepts the file's type also receives it directly.
+
+For Portable Document Format (PDF) and Office files, the sandbox includes `pdftotext`, `pdftoppm`, `pdfinfo` and `pandoc`, so any model can read them.
 
 - **Dashboard:** Select the paperclip button in **New fleet** or any fleet chat to attach one or more files. After the message sends, select a filename to download the original file. Hover over the name or focus it to see **Save as…**.
 - **Command line:** Pass `--attach <PATH>` one or more times to `agentsfleet fleet create` or `agentsfleet fleet steer`. When `--attach` is provided, the message text is optional and `fleet steer` sends the files directly without opening interactive chat.
@@ -106,21 +101,21 @@ The API checks your current access and returns the original bytes as an attachme
 A file outside that turn returns `404`.
 If the API cannot read or verify the file, it returns `503`. Try again later.
 
+### Save a file the fleet made
+
 When you ask for a report, screenshot or other file, select its linked filename in the reply to save it.
-You can keep chatting while the files transfer. Select **Cancel** beside a file to stop its transfer.
+You can keep chatting while the file transfers. Select **Cancel** beside a file to stop its transfer.
 
-Reopen the original reply to save that version even after a later reply replaces the file.
+Each reply keeps its own version, even after a later reply replaces the file.
 
-If you see **Retry**, select it to resume from the last saved block. If the transfer expires, ask the fleet for a new copy.
+If you see **Retry**, select it to resume from the last saved block. If the file reads **Expired. Ask for a new copy.**, ask the fleet again.
 
-For a generated file, use its `id` in the reply’s `artifacts` array.
+In the API, use the file's `id` in the reply’s `artifacts` array.
 Send `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}/artifacts/{artifact_id}/download` with `fleet:read`.
 When `available` is true, you can compare the file’s SHA-256 digest with `sha256` on that entry.
 
 While the file transfers, check `progress.state` and `progress.received_bytes`.
 With `fleet:write`, send `PATCH` to the same URL with the JSON string `"cancel"` or `"retry"`. A successful change returns `204`.
-
-Every attached file is stored for the fleet and placed in the sandbox under `/workspace/.agentsfleet/uploads/`. When the active model accepts a file's media kind directly, the runner also sends it inline. For Portable Document Format (PDF) and Office files, the sandbox includes `pdftotext`, `pdftoppm`, `pdfinfo`, and `pandoc` so any model can read them.
 
 ### Inspect current work in chat
 
@@ -128,29 +123,26 @@ On a large screen, **Summary** shows or hides the panel beside chat. On a phone,
 
 | To do this | Choose |
 | --- | --- |
-| See the latest plan, when available | **Show plan** |
+| See the fleet's plan | The current step, such as `2 of 5 steps` |
 | Go to a question in chat | **Review question** |
 | Return to the newest reply | **Jump to latest** |
 
-A suggested reply fills the message field. Edit the text before you choose **Send**.
-
-To start a durable background task, describe the goal and how to tell when it is done in a message to your fleet.
-Task support requires a runner configured for tasks and a decision model.
-
-Once the fleet starts the task, you can close the chat. The task keeps its goal, completion checks, and progress between runs.
-It can wait for input or approval and resume later.
-
-Open **Durable tasks** beside the conversation and select a task to see its progress. Expand **Goal and checks** to read the saved goal and the checks the fleet uses to mark it complete.
+When the fleet asks a question, answer in the message field. A suggested reply fills the field, so you can edit it before you choose **Send**.
 
 Open **Subagents** for delegated helpers and their reports, or **Background processes** for background commands. **Changes** previews three files. Choose **View all** to open the full list.
 
-Select a completion check to edit it. Press **Enter** or leave the field to save. Your draft stays in the field if the save fails.
+### Give a fleet a durable task
 
-Use **Shift+Enter** to add a line or **Escape** to cancel the edit.
+A durable task keeps its goal, completion checks and progress between runs. To start one, describe the goal and how to tell when it is done in a message to your fleet.
+Task support requires a runner configured for tasks and a decision model.
 
-When the fleet asks a question, reply in the chat composer. To continue a task you paused, choose **Resume** on the task row.
+Once the fleet starts the task, you can close the chat. The task can wait for input or approval and resume later.
 
-To stop a background task, hover over its row or focus it with the keyboard, then choose **Cancel** (the square icon). On touchscreens the controls are always visible.
+1. Under **Durable tasks** in **Summary**, select a task to see its progress.
+2. Expand **Goal and checks** to read the goal and the checks that mark it complete.
+3. Select a check to edit it. Press **Enter** or leave the field to save, and **Escape** to cancel. **Shift+Enter** adds a line.
+4. To pause a task, hover over its row or focus it with the keyboard, then choose **Pause**.
+5. On a paused or blocked task, choose **Resume** to continue or **Cancel** to end it.
 
 See [runner recovery](/runners/recovery) for what happens when a runner stops.
 
@@ -161,13 +153,13 @@ The panel clears those details if you lose access or switch workspaces.
 
 ### Read schedule activity
 
-Fleet chat shows schedule changes with their readable timing, timezone, saved message, and status. Schedules run natively in agentsfleet as soon as you save them.
+Chat shows each schedule change with its timing, time zone, saved message and status. A schedule takes effect as soon as you save it.
 
-Each time a schedule fires, chat shows the saved message and the outcome. You can also see runs waiting for a runner. Expand a group and choose **Run details** to inspect one run.
+Each time a schedule fires, chat shows the message and the outcome. Expand a group of runs and choose **Run details** to inspect one. **Technical details** shows the request, and **Escape** closes the details.
 
-Deleting a schedule takes effect immediately. If a one-time schedule expires before it runs, chat shows that too.
+To edit, pause or delete a schedule, use the icons beside it under **Wakes on**. Deleting takes effect immediately. From the terminal, use `agentsfleet fleet schedule`.
 
-History keeps the message each run received. The schedule controls show the latest status and the next run when available.
+History keeps the message each run received.
 
 ## Verify it works
 
@@ -205,33 +197,44 @@ If a model change fails, read the message beneath the picker. Reload the fleet t
 
 A run with no reply may be waiting for approval. Run `agentsfleet fleet approvals list` to review the request.
 
-**Sending was interrupted** means the browser couldn’t confirm delivery within 30 seconds. Choose **Try again** on the unsent message. The browser reuses the original request key, so an accepted message won’t run twice.
+### A message was not sent
 
-**If a reply failed**, check whether the fleet already changed anything in an outside service. A new run can repeat the action and incur another charge.
+Sending has no time limit. After five seconds, the chat shows **Still sending** with a **Cancel** button. A send ends when you cancel it, close or reload the page, or lose the connection.
 
-Any partial reply stays in chat. When available, choose **Try again** on the failed reply to start a new run with the original request.
+| Notice | Meaning | What to do |
+| --- | --- | --- |
+| **Message not sent.** | agentsfleet refused the message. The notice gives the reason. | Fix the cause, then choose **Try again**. |
+| **Sending was interrupted.** | The browser could not confirm delivery. | Choose **Try again**. A message that did arrive will not run twice. |
+| **Your session expired.** | You need to sign in again. | Choose **Sign in**, then **Try again**. |
+| **This message conflicts with one already sent.** | agentsfleet already holds a different message for this send. | Choose **Send as new**. |
 
-Open **View details** on a failed reply when available. For the turn identifier and recorded cause, see [Troubleshoot a fleet](/fleets/troubleshooting#how-to-fix-it).
+In **New fleet**, the button reads **Resend**.
+
+Unsent messages stay in this browser until you send or dismiss them, even after a reload. If the notice says the files are unavailable, attach them again and send a new message.
+
+A message can contain up to 1,048,576 characters and cannot contain a null character.
+
+### A reply failed
+
+First check whether the fleet already changed anything in an outside service. A new run can repeat the action and incur another charge.
+
+Any partial reply stays in chat. Choose **Try again** or **Retry request** on the failed reply to start a new run with the original request. If the message had files, attach them again and send a new message.
+
+Open **View details** or **Technical details** on the reply for the reason. For the turn identifier and recorded cause, see [Troubleshoot a fleet](/fleets/troubleshooting#how-to-fix-it).
+
+### A terminal command failed
 
 A lifecycle command sends a write again only when the connection was refused, the name did not resolve, or the server declined it. A reset after sending or a timeout surfaces the error instead, because the server may have processed the write. Check `agentsfleet doctor`, then run the command again.
 
 ### Live chat connection
 
-When live updates stop, Chat reconnects. A stable connection has 25 seconds to
-recover before Chat shows its recovery status.
+When live updates stop, Chat reconnects by itself. A connection counts as lost after 45 seconds without activity.
 
-A stalled connection attempt times out after 45 seconds. An open connection
-times out after 45 seconds without activity or a server heartbeat.
+Chat makes five fast retries, up to 15 seconds apart. Then it shows **Live updates paused** and **Reconnect** above the message field, and keeps trying every 30 seconds.
 
-Chat makes five fast retries, with increasing delays capped at 15 seconds.
-Then it shows **Live updates paused** and **Reconnect** above the composer.
-Chat keeps trying every 30 seconds.
+Choose **Reconnect** to try immediately. Returning to the tab or restoring the network also starts a retry.
 
-Click **Reconnect** to reconnect immediately. Returning to the tab or restoring
-the network also starts recovery when the connection is missing or stale.
-
-After reconnecting, Chat fetches recent saved activity. Missed reply fragments
-and tool updates may remain missing.
+After reconnecting, Chat fetches the activity it missed. If that fails, it shows **Some messages may be missing** while it keeps trying. Choose **Retry history** when the button appears.
 
 ## Remove or undo
 

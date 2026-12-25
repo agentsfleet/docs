@@ -105,7 +105,7 @@ A request with status `archived` takes no answer, because its fleet is archived.
 
 Add the repository to the fleet with `agentsfleet fleet repos add <OWNER/REPOSITORY> --fleet <FLEET_ID>`. The dashboard then lists it under **Repositories**. Check that **GitHub** is not restricted under **Can access**.
 
-In a chat run, a fleet can create its own branch and open a draft pull request (PR). A [durable task](/fleets/running#inspect-current-work-in-chat) reads the repository, and agentsfleet publishes the changes it verified.
+In a chat run, a fleet can create its own branch and open a draft pull request (PR). A [durable task](/fleets/running#give-a-fleet-a-durable-task) reads the repository, and agentsfleet publishes the changes it verified.
 
 A task can open a draft PR or update an open PR on a branch in the same repository. For an existing PR, its head branch must be unprotected and different from the default branch.
 
