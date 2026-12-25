@@ -3,7 +3,7 @@ title: Recovery after a runner fails
 description: Checkpoints, automatic quarantine, and the runner status commands.
 type: explanation
 audience: operator
-verified: 2026-12-20
+verified: 2026-12-26
 executable: false
 ---
 
@@ -44,7 +44,7 @@ It restores the saved files before its next model or tool action.
 
 ### Controlling checkpoint resumption
 
-The runner saves checkpoints even when resumption is off. Resumption defaults to `false`, including when you configure the daemon through the environment alone.
+The runner saves checkpoints even when resumption is off. Resumption defaults to `false` on a daemon you run yourself. Hosted `agentsfleet` runs with it on.
 
 <Warning>
 A replacement can repeat work after the last complete checkpoint, including actions in other services.
@@ -70,8 +70,8 @@ Active runs continue unaffected. The setting leaves retry behavior unchanged for
 
 ### Retry limits
 
-An ordinary event can receive at most three run attempts.
-If all three lapse without a final report, its next claim ends it with an error.
+By default, an ordinary turn can receive at most three run attempts.
+If none of them sends a final report, the turn ends with an error.
 
 A durable task has no attempt limit.
 Recovery continues while your account balance funds the next slice.

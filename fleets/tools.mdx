@@ -3,7 +3,7 @@ title: Fleet tools
 description: Understand the tools that a fleet can call.
 type: explanation
 audience: user
-verified: 2026-12-20
+verified: 2026-12-26
 executable: false
 ---
 
@@ -20,7 +20,7 @@ A tool gives a fleet one action it can take. The tools available on a run depend
 | Triggers and schedules | `trigger_add`, `trigger_list`, `trigger_remove`, `schedule` |
 | Work and messages | `task_start`, `task_input`, `task_control`, `update_plan`, `message`, `fleet_activity`, `fleet_steer` |
 | Delegation | `define_subagent`, `invoke_subagent`, `send_message`, `manage_subagents` |
-| Remote tools | `tool_search`, plus enabled remote Model Context Protocol (MCP) tools (`mcp__<slug>__*`) |
+| Remote tools | `tool_search`, plus the tools of enabled Model Context Protocol (MCP) servers (`mcp__<slug>__*`) |
 | Files and local work | `file_read`, `file_write`, `file_edit`, `apply_patch`, `run_command`, `manage_process`, `git`, `image` |
 
 Your fleet can ask another fleet in the workspace for help with `fleet_steer`. That fleet works under its own permissions and can use `fleet_steer` to reply. Your fleet can also check progress with `fleet_activity`.
@@ -31,17 +31,17 @@ Tools let you give a fleet work with defined permissions. A message telling the 
 
 ## How it behaves
 
-The runtime enforces the run's tool and network policy. A call outside that policy returns a tool error.
+A call outside the fleet's access or network settings returns a tool error, and the fleet reads the reason.
 
-A fleet can use `request_access` to ask for a host, a workspace secret, or a connected app. A workspace connection can approve app access. [Review pending requests](/fleets/approvals) in the fleet's conversation.
+Fleets can use the workspace's connected apps, secrets that name a host, and enabled MCP servers without asking. If you restricted one of them on a fleet, the fleet can ask for it back with `request_access`. [Review the request](/fleets/approvals) in its conversation.
 
-The `git` tool works in the checked-out repository. Use an approved repository connection for operations that need access to the remote service.
+The `git` tool works on the [checked-out repository](/fleets/connectors#check-out-a-repository), without reaching the remote service. It refuses `push`, `fetch`, `pull`, `remote` and `clone`.
 
-The runner operator's policy controls what sandbox processes can reach. The fleet's HTTP switches govern its HTTP tools.
+The fleet's [internet switches](#internet-access) govern its web and HTTP tools. The runner operator's policy controls what commands in the sandbox can reach.
 
 ### Command endings
 
-By default, `run_command` waits five seconds for a command to finish. If the command takes longer, it continues in the background and the tool returns a process identifier. The fleet can use `manage_process` to check progress, send input or stop the process.
+By default, `run_command` waits five seconds for a command to finish. A longer command continues in the background, and the fleet hears when it ends. The fleet can use `manage_process` to check progress, send input or stop the process.
 
 The `git` tool accepts a timeout in milliseconds through `timeout_ms`. The default is 10 seconds. The tool reports `timed_out` when the runner confirms the command timed out.
 
@@ -50,16 +50,18 @@ If the runner can’t confirm how the command ended, the tool reports `interrupt
 <span id="http-egress-settings"></span>
 ### Internet access
 
-Open **Summary → Network** in the fleet's chat to change its internet access. A new fleet starts with **Public internet** on and **Packages** off.
+Open **Summary → Network** in the fleet's chat to change its internet access.
 
 | Control | Effect |
 |---|---|
-| **Public internet** | Starts on. Lets HTTP tools reach public sites, including package registries. Private addresses stay blocked. |
-| **Packages** | Starts off. When **Public internet** is off, allows only standard npm, Python, Rust, and Go package registries. |
+| **Public internet** | Starts on. Lets the web and HTTP tools reach public sites, including package registries. Private addresses stay blocked. |
+| **Packages** | Starts off. When **Public internet** is off, allows only package sources. These are registries such as npm, PyPI, crates.io and Maven, Linux packages, GitHub and Docker Hub. |
+
+With **Public internet** off, the web and HTTP tools reach nothing except those package sources. That also stops web search, remote MCP servers, and calls to connected apps or to the hosts in [Secrets](/fleets/secrets).
+
+You cannot allow a single site.
 
 From the terminal, run `agentsfleet fleet network use <FLEET_ID> <allow-all|private>`. Add `--packages` or `--no-packages` to change package access. You can address a fleet as `@NAME`.
-
-Turn **Public internet** off when you want to restrict a fleet to approved hosts or package registries. Only a signed-in person can open network access; API keys receive `403`.
 
 ### Search and read web pages
 
@@ -67,10 +69,7 @@ With **Public internet** on (the default for new fleets), any model can search t
 
 `web_search` sends the query to a search provider and returns links and excerpts. The platform supplies the search credentials.
 
-`web_fetch` reads a page at a public secure HTTP (HTTPS) address. The runner reads approved hosts directly. With **Public internet** on, it can send other public addresses to a page reader.
-
-To read one site while **Public internet** is off, ask the fleet to read the page. It can [request access to that host](/fleets/approvals#before-you-begin).
-Web search stays off when you approve a host.
+`web_fetch` reads a page at a public secure HTTP (HTTPS) address and returns its text. agentsfleet can send the address to a page reader service.
 
 Open **Sources** in the fleet summary to revisit pages a successful call returned. Source links omit query strings and fragments.
 After a redirect, Sources can also show the destination host when the runner verified it.
@@ -85,7 +84,7 @@ Open **Sources** in the fleet summary to revisit a page the fleet reached. If th
 
 ### Schedule tools
 
-After you deploy, you can ask your fleet to monitor a service it can reach.
+Ask your fleet to check a service it can reach.
 
 > Check the export service every five minutes. Report any timeouts and stop after six checks.
 
@@ -93,10 +92,10 @@ To set a timer, the fleet calls `schedule` with a message in `prompt` and one ti
 
 | Option | What it does | Default |
 |---|---|---|
-| `duration_seconds` | Runs once after a delay of 1 to 31,536,000 seconds. | No default delay. The fleet pauses its work until the timer fires or a message cancels it. |
+| `duration_seconds` | Runs once after a delay of at least 1 second. The fleet pauses its work until then. | No default delay. The timer fires even if a message arrives first, unless you ask the fleet to wake early. |
 | `cron_expression` | Repeats on a five-field cron schedule. Use `max_iterations` to stop after a set number of checks. | No default expression. The time zone defaults to Coordinated Universal Time (UTC). |
 
-Ask the fleet to list active timers or cancel one by identifier. The `list` action returns up to 100 timers. The `cancel` action takes a `timer_id`.
+A repeating timer appears as a schedule under **Wakes on**. Ask the fleet to list its timers or cancel one. A fleet can set any number of them.
 
 For schedules you manage in the dashboard, see [schedule activity in chat](/fleets/running#read-schedule-activity).
 
@@ -108,19 +107,19 @@ When your workspace enables a remote MCP server and **Public internet** is on, t
 
 ### Message tool
 
-`message` posts one progress line to the Slack thread that started the run, before the final reply. For example, "fix pushed, re-checking at 09:00".
+`message` posts a line to Slack while the fleet works. For example, "fix pushed, re-checking at 09:00".
 
-Final replies still post back to GitHub, Linear, Jira, and Zoho Desk automatically. Only Slack supports mid-run `message` lines.
+By default, the line goes to the Slack thread that started the run. The fleet can also post to a channel, such as `#ops`, from any run. [Invite the agentsfleet app](/fleets/slack#before-you-begin) to that channel first.
 
-`agentsfleet` posts the line with the workspace's Slack connection. The fleet never holds the Slack token. `agentsfleet` replaces any value from the fleet's secrets with `«secret:NAME»` before it posts.
+Only Slack takes lines during a run. The final reply also posts back to the Slack thread, pull request, issue or ticket that started the run.
 
-Apart from those replaced secrets, the line appears as plain text, as the fleet wrote it. A `<!channel>`, `<!here>`, or user mention in it shows as text and notifies nobody.
+`agentsfleet` posts with the workspace's Slack connection, and the fleet never holds the Slack token. It replaces any value from the fleet's secrets with `«secret:NAME»` before it posts. A `<!channel>`, `<!here>`, or user mention shows as text and notifies nobody.
 
 ### Notify tool
 
 `notify` sends a push notification through the workspace's connected Pushover integration. Pass a `message`, an optional `title`, and an optional `priority` (`low`, `normal`, or `high`, defaulting to `normal`).
 
-agentsfleet delivers the notification using the workspace's Pushover connection. The fleet never sees the Pushover credentials. Before sending, agentsfleet replaces any known secret value with `«secret:NAME»`.
+agentsfleet delivers the notification using the workspace's Pushover connection. The fleet never sees the Pushover credentials. Before sending, agentsfleet replaces values from the fleet's secrets with `«secret:NAME»`.
 
 Delivery times out after 12 seconds. Retries of the same call replay the saved result without sending a duplicate notification.
 
@@ -130,7 +129,7 @@ A fleet can ask a child agent to handle part of a task. For example, one agent c
 
 | Tool | What it does |
 |---|---|
-| `define_subagent` | Defines a reusable role. Built-in roles include `research`, `coder` and `verifier`. |
+| `define_subagent` | Saves a reusable role: a name and the instructions its child agents receive. |
 | `invoke_subagent` | Starts a child and returns its `conversation_id` immediately. The child reports back when it finishes or gets stuck. |
 | `send_message` | Sends a message to another agent in the same conversation tree using its `conversation_id`. |
 | `manage_subagents` | Lists child agents or stops selected agents and their descendants. |
@@ -139,36 +138,34 @@ For read-only work, set `workspace` to `inherit`. Choose `share` for edits the c
 
 ## Limits
 
-`http_request` accepts only hosts allowed by the fleet policy. Responses allow up to 1 MiB.
+### Web and HTTP requests
 
-By default, a direct `GET` without a body follows up to 20 redirects. Every destination must pass the fleet's network and request rules.
+`http_request` and `web_fetch` read up to 5 MiB of a response. If an `http_request` response is longer, the fleet gets a notice instead of the body. Long text is shortened before the fleet reads it, with a mark at the cut.
+
+By default, a `GET` without a body follows up to 20 redirects. Every destination must pass the fleet's network and request rules.
 Other methods and requests with a body return the first response.
 
 All supplied headers and host-matched sign-ins are removed permanently when the origin changes, including when a later redirect returns to the original origin.
 
-The whole read shares one timeout, 30 seconds by default. The fleet receives the final response body.
+The whole read shares one timeout, 30 seconds by default.
 
 After a redirect, the final response shows its status and redirect count.
 A returned content type appears before the body.
 Temporary download paths and signed URLs are masked before the response reaches the model.
 
-Truncation and replaced non-UTF-8 bytes appear before the response body. If your task requires complete text, instruct the fleet to stop when it sees either notice or an unusable content type. For a Continuous Integration (CI) investigation, require the exact run attempt, job metadata and usable log text before diagnosing the failure.
+A notice before the body reports text that was cut or characters that could not be read. If your task needs complete text, tell the fleet to stop when it sees either notice.
 
-A conversation can have up to eight open child agents, including idle agents. At the limit, use `manage_subagents` to list the agents and stop any you no longer need.
+### Child agents and schedules
+
+A conversation can have up to eight open child agents, including idle ones. At the limit, ask the fleet to stop the ones it no longer needs.
 
 A child with permission to delegate can start another agent. Agents at that second level can’t delegate further.
 
-To revoke a credential, remove it from **Can access**. Later runs and token requests use the updated access.
+A fleet cannot cancel a schedule you created. It receives [`UZ-SCHED-010`](/api-reference/error-codes#UZ-SCHED-010).
 
-By default, a fleet can have up to 64 schedules. It can create up to 16 of those itself.
+### Messages and notifications
 
-Exceeding the total returns [`UZ-SCHED-003`](/api-reference/error-codes#UZ-SCHED-003). Exceeding the fleet’s own limit returns [`UZ-SCHED-009`](/api-reference/error-codes#UZ-SCHED-009).
-
-If a fleet tries to change or delete a schedule you created, it receives [`UZ-SCHED-010`](/api-reference/error-codes#UZ-SCHED-010).
-
-A request to run a schedule now fails with [`UZ-SCHED-011`](/api-reference/error-codes#UZ-SCHED-011) if the schedule is paused or pending removal. The same error applies if a scheduled run makes the request. An inactive fleet returns [`UZ-AGT-012`](/api-reference/error-codes#UZ-AGT-012).
-
-If the run has no original Slack thread, `message` returns [`UZ-RUN-019`](/api-reference/error-codes#UZ-RUN-019). This includes runs started by a schedule.
+If the run has no Slack thread and the fleet names no channel, `message` returns [`UZ-RUN-019`](/api-reference/error-codes#UZ-RUN-019). If the app is not in the named channel, it returns [`UZ-AGT-031`](/api-reference/error-codes#UZ-AGT-031).
 
 If Slack refuses a line, or has not taken it within 12 seconds, `message` reports the line as not delivered.
 The run continues. Slack delivery of the final answer has its own retries.

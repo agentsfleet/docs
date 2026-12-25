@@ -3,7 +3,7 @@ title: Conversation context
 description: How long conversations keep working as older messages are summarized.
 type: explanation
 audience: user
-verified: 2026-12-20
+verified: 2026-12-26
 executable: false
 ---
 
@@ -27,12 +27,14 @@ It can start sooner to leave room for the reply.
 
 The model summarizes the goal, decisions, findings, and unfinished work.
 Tool requests stay with their results so the model can follow what happened.
+
+The newest messages stay word for word, up to about 20,000 tokens. A model with a small context window keeps fewer.
 Creating a summary uses the model and is billed like other model requests.
 
 ### What you see
 
-During compaction, the conversation shows **Compacting context · This can take a few minutes**.
-When the summary is ready, the status changes to **Context compacted · Continuing…**.
+During compaction, the conversation shows **Compacting conversation context** and **Summarizing earlier messages.**
+When the summary is ready, the status changes to **Continuing…**.
 If the process stops early, the chat can show **Context compaction interrupted.**
 
 After a reconnect, the conversation reloads its saved history and clears temporary status messages.
@@ -44,7 +46,7 @@ Compaction continues the current run. A later event starts a new run.
 Chat follow-ups can use earlier finished turns and their tool results. See [what a follow-up keeps](/fleets/overview#what-a-follow-up-message-keeps).
 
 For instructions you want a fleet to recall on later runs, ask it to save a note in [memory](/memory).
-Each fleet has its own memory. Sharing selected notes requires workspace permission.
+Each fleet has its own memory. Other fleets read its notes only after you [turn on sharing](/memory#share-with-another-fleet).
 
 ### Model limits
 

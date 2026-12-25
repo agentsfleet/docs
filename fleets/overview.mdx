@@ -3,7 +3,7 @@ title: Fleet overview
 description: Understand what a fleet owns and how its lifecycle works.
 type: explanation
 audience: user
-verified: 2026-12-24
+verified: 2026-12-26
 executable: false
 ---
 
@@ -11,7 +11,7 @@ executable: false
 
 A fleet is one agent in your workspace. Give it a job in chat. A message, schedule, or event from a connected app can start a run.
 
-The fleet keeps its conversation, model choice, triggers, access permissions, and saved notes between runs.
+The fleet keeps its conversation, model choice, triggers, schedules, access settings and saved notes between runs.
 
 ## Why it exists
 
@@ -29,19 +29,20 @@ Archiving stops live and future work permanently. Deleting removes the chat and 
 ### Find your fleet and its work
 
 Your first message creates the fleet. Select its name under **Your Fleets** in the sidebar to return to the conversation.
-Change the model beside the send button without losing your draft.
+Change the model in the menu below the message field without losing your draft.
 
 Find **Summary** beside the conversation on a wide screen or within the conversation on a phone.
 Under **Durable tasks**, select a task to see its saved goal, progress and completion checks.
 
-**Output** shows what the fleet produced. **Changes** lists the files it changed. **Can access** shows inherited apps, secrets, and remote servers, while **Repositories** lists configured code checkouts.
+**Output** shows previews and published pull requests. **Changes** lists the files the fleet changed.
+
+**Can access** shows the apps, secrets and remote servers it can use. **Repositories** appears once you [add one](/fleets/connectors#check-out-a-repository).
 
 **Sources** lists other repositories, attached files, and links from successful [web searches and page reads](/fleets/tools#search-and-read-web-pages).
 
 Messages about the work stay in the fleet's conversation. Your messages appear as **You**. Replies show the fleet's name.
 
-Sending a message moves Chat to the latest turn. A spinner shows that the
-fleet is working until its reply starts.
+Sending a message moves Chat to the latest turn. A spinner shows that the fleet is working until its reply starts.
 
 When the model shares reasoning, expand **Thought** to read it.
 
@@ -55,29 +56,16 @@ New activity leaves your place in older messages alone. Use **Jump to latest** a
 
 Open an event from a connected app to inspect its recorded request. If it has no reply yet, check its status for progress, an approval request, or a failure.
 
-If live updates stop, Chat reconnects and fetches recent saved activity.
-Some live reply fragments may be missing. See
-[connection recovery](/fleets/running#live-chat-connection) for retry timing and manual recovery.
-
-### Retry an interrupted message
-
-A refused message returns its text to the message field.
-
-**Message not sent** means the request failed. **Sending was interrupted** means the browser could not confirm delivery.
-
-Choose **Try again** on that message. A retry after a lost response does not add a second turn.
-
-Each unsent message has a **Dismiss** action. The list survives a reload and stays with your account.
-If the notice says an attachment is unavailable in this tab, return to the tab where you attached it.
-
-If the session expired, choose **Sign in** first. Editing the text or choosing **Send as new** creates a new message.
-A message can contain up to 1,048,576 characters and cannot contain a null character.
+If live updates stop, Chat reconnects and fetches recent saved activity. See [connection recovery](/fleets/running#live-chat-connection) for retry timing.
+For a message that did not arrive, see [unsent messages](/fleets/running#a-message-was-not-sent).
 
 ### Check when the fleet will run
 
-The **Wakes on** list in **Summary** shows triggers and schedules. Read webhook URLs and trigger details with `agentsfleet fleet triggers list <FLEET_ID>`.
+The **Wakes on** list in **Summary** shows triggers and schedules. The icons beside a schedule edit, pause or delete it. Read webhook URLs with `agentsfleet fleet triggers list <FLEET_ID>`.
 
-Each schedule's `description` states its timing and time zone, such as `At 9:00 AM (Asia/Kolkata)`. Its `run_state` and nullable `next_run_at` describe whether it will run:
+A repeating schedule can start up to 60 seconds after its set time, and never later than a quarter of its interval. Ask the fleet for exact timing if the minute matters.
+
+In the API, each schedule's `description` states its timing and time zone, such as `At 9:00 AM (Asia/Kolkata)`. Its `run_state` and nullable `next_run_at` say whether it will run:
 
 | `run_state` | Meaning |
 |---|---|
@@ -93,7 +81,7 @@ A turn consists of one incoming message or event and the fleet’s response. A f
 
 You can still read your saved chat when the full conversation no longer fits in the model’s input. The model may summarize the history. To fit the size limit, agentsfleet may omit older turns or tool output.
 
-Waiting, running, and refused turns stay out of the model's history. If the fleet cannot read the history, it handles the new message on its own.
+Queued, running and refused turns stay out of the model's history. If the fleet cannot read the history, it handles the new message on its own.
 
 A failed turn reads as `[the run failed: <LABEL>]`, where `<LABEL>` names the failure. A turn that ended without a reply reads as `[no reply]`.
 
@@ -117,8 +105,8 @@ Use [fleet memory](/memory) for decisions and standing instructions. A [durable 
 
 ## Limits
 
-The fleet receives only approved credentials.
-[Network restrictions](/fleets/tools#how-it-behaves) depend on the tool and the runner's network policy.
+A fleet can use only the sign-ins of its own workspace, except those you restricted on it.
+[Network restrictions](/fleets/tools#internet-access) depend on the fleet's switches and the runner's network policy.
 An exhausted account balance can block new work.
 
 ## Related pages

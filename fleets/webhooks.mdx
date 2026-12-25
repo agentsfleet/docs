@@ -3,7 +3,7 @@ title: Configure a webhook
 description: Send signed provider events to a fleet.
 type: how-to
 audience: user
-verified: 2026-12-24
+verified: 2026-12-26
 executable: false
 ---
 
@@ -17,7 +17,9 @@ For a connected GitHub App, use the workspace installation.
 
 For a fleet webhook URL, save the sender's signing value as a `webhook_secret` secret containing only `{"webhook_secret":"<VALUE>"}`. For Svix, store the full `whsec_` value there. Run `agentsfleet secrets create <NAME> --kind webhook_secret --data=@-` or see [Manage secrets](/fleets/secrets).
 
-A custom webhook source uses lowercase letters, digits, and hyphens. It must be unique within the fleet. The names `approval` and `github` are reserved.
+A custom webhook source uses lowercase letters, digits, and hyphens. The names `approval` and `github` are reserved.
+
+A fleet holds one trigger for each source, and adding a second returns `UZ-AGT-024`. To change a trigger, ask the fleet to remove it and add the new one.
 
 Match the verifier to the sender's signature. Built-in sources `linear` and `slack` choose their own recipe.
 
@@ -29,7 +31,7 @@ Match the verifier to the sender's signature. Built-in sources `linear` and `sla
 | `slack-v0` | The version, timestamp, and raw body | `X-Slack-Request-Timestamp` and `X-Slack-Signature` |
 | `svix-v1` | The message identifier, timestamp, and raw body | `svix-id`, `svix-timestamp`, and `svix-signature` |
 
-The body recipes use SHA-256 and a hash-based message authentication code (HMAC). A custom header is 1 to 128 characters and contains no spaces.
+The body recipes use SHA-256 and a hash-based message authentication code (HMAC). A signature header's name contains no spaces.
 
 ## Steps
 
@@ -37,9 +39,11 @@ The body recipes use SHA-256 and a hash-based message authentication code (HMAC)
 
 1. Open **Apps & tools** and connect GitHub to the workspace. Allow the App to see the repositories you need.
 2. Ask the fleet to add a GitHub event trigger for those repositories. Name the event types you want, such as `pull_request`.
-3. Check the trigger under **Wakes on**. Ensure **GitHub** is not restricted under **Can access**, and attach checkout repositories under **Repositories** when needed.
+3. Check the trigger under **Wakes on**. Ensure **GitHub** is not restricted under **Can access**. If the fleet needs the code, [add the repository](/fleets/connectors#check-out-a-repository) to it.
 
 The trigger limits which repositories the fleet watches. You can subscribe to `pull_request` events and new `issue_comment` events. The fleet can also investigate completed `workflow_run` events with a conclusion of `failure`, `timed_out` or `startup_failure`.
+
+agentsfleet posts the fleet's final reply on the pull request or issue. A `workflow_run` event has no such place, so read that reply in chat.
 
 Pushing to an open pull request (PR) sends a `pull_request` event with the action `synchronize`. The App ignores plain `push` and `deployment_status` events.
 
@@ -48,10 +52,10 @@ PR and workflow events on fleet repair branches don’t start fresh investigatio
 ### Connected Linear, Jira, and Zoho Desk events
 
 1. Open **Apps & tools** and connect **Linear**, **Jira**, or **Zoho Desk** to the workspace.
-2. Ask the fleet to add an `app_event` trigger for that provider. Linear accepts `Issue` or `Comment`, Jira accepts `issue_created` or `comment_created`, and Zoho Desk sends ticket events.
+2. Ask the fleet to add an `app_event` trigger for that provider. Linear accepts `Issue` or `Comment`, Jira accepts `issue_created` or `comment_created`, and Zoho Desk accepts `Ticket_Add` or `Ticket_Thread_Add`.
 3. Check the trigger under **Wakes on**.
 
-agentsfleet verifies signatures automatically using the workspace connection and delivers inbound events to matching fleets. When the fleet finishes, agentsfleet posts its reply back to the originating issue or ticket.
+The workspace connection verifies each event's signature, so you save no signing secret. When the fleet finishes, agentsfleet posts its reply on the issue or ticket.
 
 ### A fleet URL
 

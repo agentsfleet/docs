@@ -38,6 +38,10 @@
     {
       "source": "/cli/platform",
       "destination": "/cli/agentsfleet"
+    },
+    {
+      "source": "/cli/telemetry",
+      "destination": "/cli/configuration"
     }
   ],
   "navigation": {

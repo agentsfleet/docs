@@ -1,39 +1,35 @@
 ---
 title: Approve a waiting run
-description: Review requested access, approve or deny requests, and manage per-fleet access restrictions.
+description: Approve or deny a fleet's request for access, answer its question, and manage per-fleet access restrictions.
 type: how-to
 audience: user
-verified: 2026-12-24
+verified: 2026-12-26
 executable: false
 ---
 
 ## What this does
 
-A fleet pauses when a tool needs your approval. Open the request in its conversation to see the proposed action and affected resources.
+A fleet stops and waits for you in two cases. It asks for access you restricted on that fleet, or it asks you a question.
 
-Check which resources the request covers before you choose **Approve** or **Deny**. If you are unsure whether the decision went through, choose **Check status**.
+The request appears in the fleet's conversation. It stays open until someone answers it, or until the fleet is archived or deleted.
 
-For example, review the GitHub restoration request and check the fleet and destination. **Approve** restores access for this fleet. **Deny** keeps GitHub restricted.
+For an access request, check the app, secret or server it names. **Approve** lets future runs of this fleet use it again. **Deny** keeps it restricted, and the fleet continues without it.
 
-Use `agentsfleet fleet approvals` to inspect requests and decide them from your terminal.
+For a question, type your answer in the message field. Any new message you send also closes the open question.
+
+If the dashboard could not confirm your decision, choose **Check status** before you decide again.
 
 ## Before you begin
 
-Fleets inherit connected apps, host-bound secrets and enabled Model Context Protocol (MCP) servers by default. You do not approve each fleet separately.
+Every fleet can use the apps connected to its workspace, secrets that name a host, and enabled Model Context Protocol (MCP) servers. You approve nothing for these. A fleet asks only for something you restricted on it.
 
-A fleet pauses for approval in two cases. It needs permission to reach a new web host when **Public internet** is off, or it asks to restore access you restricted on that fleet.
+Internet access has no approval request. Change it yourself with the switches under [Summary → Network](/fleets/tools#internet-access).
 
-Checkout repositories for GitHub, GitLab, or private Git servers are plain configuration under **Repositories** or `agentsfleet fleet repos`. Read-only runs receive read-only tokens, and normal runs inherit the connected app's authorized permissions.
-
-New fleets start with **Public internet** on. If you turn **Public internet** off, an approved site might redirect from `docs.example.com` to `support.example.com`, and the fleet stops until you approve `support.example.com`. If it requests access, the card shows both hostnames.
-
-**Approve** lets the fleet continue and reach the host or restored resource on future runs. **Deny** resumes the conversation with that host or resource still blocked. A host approval alone gives the fleet no access to secrets.
-
-Sign in to the workspace that owns the fleet. Approving or denying a request, or lifting a restriction, needs a person's session with `approval:resolve`. A workspace-authorized API key with `approval:read` can list and read requests.
+Owners and members can both decide requests. API clients need `approval:read` to read requests and `approval:resolve` to decide them. An API key has the permissions of the person who created it.
 
 ## Steps
 
-1. List the requests in the active workspace. The list includes earlier decisions. Look for a request with status `pending` or `timed_out`.
+1. List the requests in the active workspace. The list includes earlier decisions. Look for the status `pending`.
 
    ```bash
    agentsfleet fleet approvals list
@@ -44,9 +40,9 @@ Sign in to the workspace that owns the fleet. Approving or denying a request, or
    <varies>  <varies>  <varies>  <varies>  <varies>  <varies>
    ```
 
-   Add `--fleet <FLEET_ID>` to narrow the list to one fleet.
+   `KIND` is `access_restore` for an access request and `question` for a question. Add `--fleet <FLEET_ID>` to see one fleet.
 
-2. Read the requested access.
+2. Read the request.
 
    Copy `<GATE_ID>` from the request's `ID` column.
 
@@ -59,9 +55,9 @@ Sign in to the workspace that owns the fleet. Approving or denying a request, or
    <varies>
    ```
 
-   Check the fleet, request kind, status, and affected resources (`blast_radius`).
+   Check the fleet, the kind, the status and what the decision changes (`blast_radius`).
 
-3. Choose one decision.
+3. For an access request, choose one decision.
 
    ```bash
    agentsfleet fleet approvals approve <GATE_ID>
@@ -81,39 +77,53 @@ Sign in to the workspace that owns the fleet. Approving or denying a request, or
    ✓ Gate <GATE_ID> denied.
    ```
 
+4. For a question, send your answer as a message. Copy `<FLEET_ID>` from `agentsfleet fleet list`.
+
+   ```bash
+   agentsfleet fleet steer <FLEET_ID> "Use the staging database"
+   ```
+
+   ```text
+   <varies>
+   ```
+
 ## Verify it works
 
-Run `agentsfleet fleet approvals show <GATE_ID>` again. The result names the person who made the decision. The same decision appears in the fleet conversation.
+Run `agentsfleet fleet approvals show <GATE_ID>` again. The result names the person who made the decision. The same decision appears in the fleet's conversation.
 
 ## Common problems
-
-You can still approve or deny a request with status `timed_out`.
 
 `UZ-APPROVAL-002` means agentsfleet could not find the request. Check the workspace and request identifier (ID).
 
 `UZ-APPROVAL-006` means a decision already stands. Read the outcome with `agentsfleet fleet approvals show <GATE_ID>`. Submitting the same decision again returns the recorded result.
 
-`UZ-ACCESS-001` means the workspace resource is restricted on this fleet. No credential is issued, and the run makes no provider call. Check the fleet's restrictions with `agentsfleet fleet access list --fleet <FLEET_ID>`.
+A request with status `archived` takes no answer, because its fleet is archived.
 
-For code changes, check **Repositories** on the fleet's page and ensure the Git connector is not restricted under **Can access**. Outside a durable task, a fleet can create its own branch and open a draft pull request (PR).
+`UZ-ACCESS-001` means the app, secret or server is restricted on this fleet, so the run could not use it. Check the fleet's restrictions with `agentsfleet fleet access list --fleet <FLEET_ID>`.
 
-A durable task uses the same configured repository and connected provider. Its runner reads the repository, and agentsfleet publishes the verified changes.
+### The fleet cannot change code
 
-The task can open a draft PR or update an open PR on a branch in the same repository. For an existing PR, its head branch must be unprotected and different from the default branch.
+Add the repository to the fleet with `agentsfleet fleet repos add <OWNER/REPOSITORY> --fleet <FLEET_ID>`. The dashboard then lists it under **Repositories**. Check that **GitHub** is not restricted under **Can access**.
+
+In a chat run, a fleet can create its own branch and open a draft pull request (PR). A [durable task](/fleets/running#give-a-fleet-a-durable-task) reads the repository, and agentsfleet publishes the changes it verified.
+
+A task can open a draft PR or update an open PR on a branch in the same repository. For an existing PR, its head branch must be unprotected and different from the default branch.
 
 ## Remove or undo
 
-You can decide each request only once. To block a fleet from inheriting a workspace app, secret, or MCP server, choose **Restrict** under **Can access**.
+You can decide each request only once. To block a fleet from using a workspace app, secret or MCP server, choose **Restrict** under **Can access** in the fleet's **Summary**.
 
-From the terminal, restrict a resource by name using `agentsfleet fleet access restrict <NAME> --fleet <FLEET_ID>`. Pass `--namespace mcp` when restricting a remote MCP server slug.
+From the terminal, run `agentsfleet fleet access restrict <NAME> --fleet <FLEET_ID>`. Add `--namespace mcp` to restrict an MCP server by its slug.
 
-To restore access later, copy `<RESTRICTION_ID>` from `agentsfleet fleet access list --fleet <FLEET_ID>`. Then run `agentsfleet fleet access allow <RESTRICTION_ID> --fleet <FLEET_ID>`, or toggle the resource back on under **Can access**.
+To restore access, choose **Allow** under **Can access**. The button reads **Review** when the fleet already asked for the access.
 
-The next run and the next token request use the updated access rules. A live run keeps any credentials it already received.
+From the terminal, copy `<RESTRICTION_ID>` from `agentsfleet fleet access list --fleet <FLEET_ID>`. Then run `agentsfleet fleet access allow <RESTRICTION_ID> --fleet <FLEET_ID>`.
+
+A change takes effect from the fleet's next run. A live run keeps any credentials it already received.
 
 ## Related pages
 
 - [Run and control a fleet](/fleets/running)
-- [Author a fleet](/fleets/authoring)
+- [Fleet tools](/fleets/tools)
 - [API scopes](/api-reference/scopes)
 - [Command reference](/cli/agentsfleet)

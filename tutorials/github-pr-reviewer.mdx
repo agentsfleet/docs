@@ -3,13 +3,13 @@ title: Review GitHub pull requests
 description: Start a fleet from the terminal and have it review GitHub pull request changes.
 type: tutorial
 audience: user
-verified: 2026-12-24
+verified: 2026-12-26
 executable: false
 ---
 
 ## What you will build
 
-Create a fleet that reviews each pull request (PR) in one GitHub repository. Attach that repository to the fleet and read its findings in chat.
+Create a fleet that reviews each pull request (PR) in one GitHub repository. Its findings appear on the PR and in the fleet's chat.
 
 ## Before you begin
 
@@ -22,7 +22,7 @@ Ask the account owner to connect GitHub under **Apps & tools**. The GitHub App n
 1. Start the fleet. Replace `OWNER/REPOSITORY` with the connected repository.
 
    ```bash
-   agentsfleet fleet create --name pr-reviewer "Add a GitHub pull_request trigger for OWNER/REPOSITORY. When it wakes you, review the changes and report correctness and test gaps in this chat."
+   agentsfleet fleet create --name pr-reviewer "Add a GitHub pull_request trigger for OWNER/REPOSITORY. When it wakes you, review the changes and report correctness and test gaps."
    ```
 
    ```text
@@ -37,12 +37,12 @@ Ask the account owner to connect GitHub under **Apps & tools**. The GitHub App n
    ```
 
    ```text
-   <varies>
+   ✓ Repository OWNER/REPOSITORY configured (<varies>).
    ```
 
-3. Open the fleet in the dashboard. Confirm **GitHub** is inherited under **Can access** and the repository appears under **Repositories**.
-4. In **Summary**, check that **Wakes on** lists the repository and `pull_request`.
-5. Open a PR in that repository. Read the findings in the fleet’s chat.
+3. Open the fleet in the dashboard. In **Summary**, check that **Can access** lists **GitHub** and **Repositories** lists the repository.
+4. Check that **Wakes on** lists the repository and `pull_request`.
+5. Open a PR in that repository. Read the findings on the PR or in the fleet’s chat.
 
 ## Verify it works
 

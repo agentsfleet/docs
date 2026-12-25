@@ -3,7 +3,7 @@ title: Answer mentions and direct messages in Slack
 description: Connect a workspace to Slack so fleets answer channel mentions and direct messages.
 type: how-to
 audience: user
-verified: 2026-12-24
+verified: 2026-12-26
 executable: false
 ---
 
@@ -15,12 +15,12 @@ A fleet can answer when someone mentions the agentsfleet app in a Slack channel 
 
 Open **Apps & tools** in the dashboard and connect Slack to the active workspace. Invite the agentsfleet Slack app to any public or private channel you want it to watch. See [Connect an app](/fleets/connectors).
 
-Channel mentions work out of the box for active fleets that are not restricted from Slack. To pin specific fleets to one channel, copy the channel's identifier (ID) from **Channel ID** in the **About** tab.
+Channel mentions work for every active fleet that is not restricted from Slack. To pin a fleet to one channel, copy the channel's identifier (ID) from **Channel ID** in the channel's **About** tab in Slack.
 
 ## Steps
 
 1. Start a fleet or open an existing one in the workspace that owns the Slack connection.
-2. Optional: send “Add a Slack mention trigger for channel `<CHANNEL_ID>`” in its chat to pin that fleet to one channel.
+2. Optional: send “Add a Slack mention trigger for channel `<CHANNEL_ID>`” in its chat to pin that fleet to one channel. A fleet holds one channel. Once a channel has a pinned fleet, only pinned fleets answer there.
 3. If you added a channel trigger, confirm the channel under **Wakes on**.
 4. Mention the agentsfleet app in the channel. Include the fleet’s name when more than one fleet can answer.
 
@@ -56,11 +56,10 @@ Get `<FLEET_ID>` from `agentsfleet fleet list`. The actor identifies the Slack t
 |---|---|
 | No fleet is available to answer. | Start an active fleet in the workspace, or remove any Slack restriction under **Can access**. |
 | Slack asks which fleet should answer. | Start your message with one of the fleet names listed in the notice. |
-| The named fleet is archived. | Name an active fleet subscribed to the channel. |
-| The fleet sees only your mention. | Invite the app to the private channel and paste key context if Slack could not return thread history in time. |
+| The named fleet is archived. | Name an active fleet. |
+| The fleet misses earlier messages of the thread. | Invite the app to the private channel, or repeat the key facts in your mention. |
 
-The fleet gets your question and the thread messages that Slack returns, in order. The default wait for the thread is 1.5 seconds.
-If Slack cannot return the thread in time, the fleet can still answer your mention.
+The fleet gets your question and the thread messages that Slack returns within 1.5 seconds, in order. If Slack takes longer, the fleet can miss earlier messages, and it still answers your mention.
 
 Editing a message or the app replying to itself does not start another turn.
 

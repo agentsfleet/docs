@@ -3,7 +3,7 @@ title: Troubleshoot a fleet
 description: Find and fix common fleet failures.
 type: troubleshooting
 audience: user
-verified: 2026-12-24
+verified: 2026-12-26
 executable: false
 ---
 
@@ -16,12 +16,14 @@ executable: false
 | A connected GitHub App sends nothing | Check the GitHub event subscription under **Wakes on**. |
 | A run starts and fails | Read the activity stream error. |
 | A fleet returns the wrong result | Compare tool calls with the fleet's instructions. |
+| A message shows **Sending was interrupted** | Read [A message was not sent](/fleets/running#a-message-was-not-sent). |
+| Tools cannot reach a site or an app | Check the [Network switches](/fleets/tools#internet-access) and **Can access**. |
 | New runs are blocked | Check the fleet state and account balance. |
 | Files from the last message are gone | Read [What a follow-up message keeps](/fleets/overview#what-a-follow-up-message-keeps). |
 
 ## Why it happened
 
-Most failures come from authentication, workspace selection, webhook signatures, missing secrets, tool access, or a low account balance.
+Most failures come from sign-in, workspace selection, webhook signatures, missing secrets, restricted access, closed internet access, or a low account balance.
 
 For an API problem response, look up its `error_code` in the [error reference](/api-reference/error-codes). Keep its `request_id` when asking for help.
 
@@ -50,7 +52,7 @@ For an API problem response, look up its `error_code` in the [error reference](/
    ```
 
    Find the failed item in the output. Give your workspace administrator its `turn_id`, `failure_label`, and `failure_detail` when present.
-   In the dashboard, open **View details** on the failed reply when available.
+   In the dashboard, open **View details** or **Technical details** on the failed reply.
 
 3. Look up the error code and follow the instructions for that failure.
 
@@ -67,7 +69,7 @@ For an API problem response, look up its `error_code` in the [error reference](/
    If you manage the GitHub App, open its **Advanced** settings and inspect the response under **Recent deliveries**.
    HTTP `200` with `{"ignored": "UZ-WH-022"}` means the event arrived but matched no fleet.
 
-   Ask the fleet to add a missing trigger. If the turn arrives but cannot reach the repository, check **Can access** for a restriction on the Git connector.
+   Ask the fleet to add a missing trigger. If the turn arrives but cannot reach the repository, check that **GitHub** is not restricted under **Can access**.
 
    You can inspect the fleet's effective access and restrictions in the terminal.
 
@@ -81,7 +83,7 @@ For an API problem response, look up its `error_code` in the [error reference](/
 
 5. Check whether the requested action already happened before retrying.
 
-   A command can time out after the server accepted a write. Check the fleet's state or turns first.
+   A connection can drop after the server accepted a write. Check the fleet's state or turns first.
 
    After fixing a failed GitHub delivery, an App manager can redeliver it from GitHub. A duplicate delivery does not start the same fleet turn twice.
 
