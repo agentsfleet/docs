@@ -140,7 +140,7 @@ agentsfleet connections list
 
 Look for `connected` beside the provider you authorized. For one provider, run `agentsfleet connections show <PROVIDER_ID>` using its identifier from the list.
 
-A client with `connector:read` can check `GET /v1/workspaces/{workspace_id}/connectors/{provider}`. The status reports whether the workspace has saved authorization.
+A client with `app:read` can check `GET /v1/tenants/me/apps/{provider}`. The status reports whether the organization has saved authorization.
 
 ## Common problems
 

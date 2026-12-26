@@ -312,21 +312,23 @@
             ]
           },
           {
-            "group": "Connectors",
+            "group": "Apps",
             "pages": [
-              "GET /v1/workspaces/{workspace_id}/connectors",
-              "POST /v1/workspaces/{workspace_id}/connectors/{provider}/connect",
-              "GET /v1/workspaces/{workspace_id}/connectors/{provider}",
-              "DELETE /v1/workspaces/{workspace_id}/connectors/{provider}",
-              "POST /v1/connectors/{provider}/callback",
-              "GET /v1/connectors/{provider}/events",
-              "POST /v1/connectors/{provider}/events",
-              "GET /v1/workspaces/{workspace_id}/mcp-servers",
-              "POST /v1/workspaces/{workspace_id}/mcp-servers",
-              "GET /v1/workspaces/{workspace_id}/mcp-servers/{server_id}",
-              "PATCH /v1/workspaces/{workspace_id}/mcp-servers/{server_id}",
-              "DELETE /v1/workspaces/{workspace_id}/mcp-servers/{server_id}",
-              "POST /v1/workspaces/{workspace_id}/mcp-servers/{server_id}/probe"
+              "GET /v1/tenants/me/apps",
+              "POST /v1/tenants/me/apps/{provider}/connect",
+              "GET /v1/tenants/me/apps/{provider}",
+              "DELETE /v1/tenants/me/apps/{provider}",
+              "GET /v1/tenants/me/apps/github/repositories",
+              "GET /v1/tenants/me/apps/github/repositories/{owner}/{name}/branches",
+              "POST /v1/apps/{provider}/callback",
+              "GET /v1/apps/{provider}/events",
+              "POST /v1/apps/{provider}/events",
+              "GET /v1/tenants/me/mcp-servers",
+              "POST /v1/tenants/me/mcp-servers",
+              "GET /v1/tenants/me/mcp-servers/{server_id}",
+              "PATCH /v1/tenants/me/mcp-servers/{server_id}",
+              "DELETE /v1/tenants/me/mcp-servers/{server_id}",
+              "POST /v1/tenants/me/mcp-servers/{server_id}/probe"
             ]
           },
           {
@@ -409,6 +411,7 @@
             "pages": [
               "GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/repositories",
               "POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/repositories",
+              "PATCH /v1/workspaces/{workspace_id}/fleets/{fleet_id}/repositories/{repository_id}",
               "DELETE /v1/workspaces/{workspace_id}/fleets/{fleet_id}/repositories/{repository_id}"
             ]
           },
@@ -423,7 +426,6 @@
           {
             "group": "Webhooks",
             "pages": [
-              "POST /v1/ingress/{provider}",
               "POST /v1/webhooks/{fleet_id}/{source}",
               "POST /v1/webhooks/{fleet_id}/approval",
               "POST /v1/webhooks/{fleet_id}/github"
