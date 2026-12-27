@@ -10,21 +10,33 @@
 
 Give a fleet a task in chat. Return to the same conversation to check the result or change the task.
 
-[Create your first fleet](https://docs.agentsfleet.net/quickstart) or [send work through the API](https://docs.agentsfleet.net/api-reference/introduction).
+[Sign up](https://app.agentsfleet.net) · [Create your first fleet](https://docs.agentsfleet.net/quickstart) · [Connect your AI app](https://docs.agentsfleet.net/ai-apps)
 
-[Connect an app](https://docs.agentsfleet.net/fleets/connectors) · [Review access requests](https://docs.agentsfleet.net/fleets/approvals) · [Check costs](https://docs.agentsfleet.net/billing/budgets)
+[Give a fleet access to apps](https://docs.agentsfleet.net/fleets/connectors) · [Review access requests](https://docs.agentsfleet.net/fleets/approvals) · [Check costs](https://docs.agentsfleet.net/billing/budgets)
 
 <img src="images/guffy.webp" alt="Guffy, the ivory bird with mint wings and a headset." width="148" height="148" />
 
 Meet Guffy, your fleet coordinator. In the [release demo](https://agentsfleet.net/#how-it-works), Guffy asks one agent to fix a failed export and another to test it.
 
 [![Docs](https://img.shields.io/badge/agentsfleet-Docs-B8F0CE?style=for-the-badge)](https://docs.agentsfleet.net)
-[![Try agentsfleet](https://img.shields.io/badge/agentsfleet-Try_agentsfleet-B8F0CE?style=for-the-badge&labelColor=151716)](https://accounts.agentsfleet.net/waitlist)
+[![Sign up](https://img.shields.io/badge/agentsfleet-Sign_up-B8F0CE?style=for-the-badge&labelColor=151716)](https://app.agentsfleet.net)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 </div>
 
 ---
+
+## Connect your AI app
+
+<img src="images/ai-apps.svg" width="76" height="34" alt="Claude, ChatGPT and Grok Build" />
+
+Copy this prompt into your app to ask a fleet a question.
+
+```text
+Connect me to agentsfleet in this app using https://agentsfleet.net/agents. Let me approve access and choose a fleet. Then ask it “What can you help me with?” and show me its reply.
+```
+
+[Manual setup](https://docs.agentsfleet.net/ai-apps#set-up-an-app-by-hand) · [Use the terminal](https://agentsfleet.net/agents#terminal) · [Send work through the API](https://docs.agentsfleet.net/api-reference/introduction)
 
 ## Read the docs with an agent
 

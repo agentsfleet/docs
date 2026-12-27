@@ -494,8 +494,8 @@
     ],
     "primary": {
       "type": "button",
-      "label": "Try agentsfleet",
-      "href": "https://accounts.agentsfleet.net/waitlist"
+      "label": "Sign up",
+      "href": "https://app.agentsfleet.net"
     }
   },
   "contextual": {
