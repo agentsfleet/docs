@@ -3,7 +3,7 @@ title: Command reference
 description: Commands available in the agentsfleet command-line client.
 type: reference
 audience: user
-verified: 2026-12-26
+verified: 2026-12-27
 executable: false
 ---
 
@@ -242,7 +242,7 @@ Piped output returns the same JSON object.
 
 ### Use your fleets from another app
 
-Your artificial intelligence (AI) app can ask a fleet a question.
+Your artificial intelligence (AI) app can [ask a fleet a question](/ai-apps).
 
 Run `agentsfleet ai-apps` to see the remote Model Context Protocol (MCP) server address.
 The command reads the server you selected and leaves your app settings alone.
@@ -251,11 +251,15 @@ The command reads the server you selected and leaves your app settings alone.
 agentsfleet ai-apps --json
 ```
 
+This example shows development output. Use the address your command prints for your server.
+
 ```text
-{"resource":"https://mcp.example.com/mcp"}
+{
+  "resource": "https://mcp-dev.agentsfleet.net/mcp"
+}
 ```
 
-The address varies by server. Use the printed address in your app and review access in your browser.
+Review access in your browser.
 For specific steps, add an app name such as `claude`, `claude-code`, `cursor`, `chatgpt`, `vscode` or `other`.
 
 Ask your app to list your fleets. Pick one and ask it “What can you help me with?”
