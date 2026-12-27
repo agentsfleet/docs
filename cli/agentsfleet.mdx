@@ -283,14 +283,24 @@ To ask a fleet a question from an AI app, use `agentsfleet ai-apps` instead.
 
 | Command | Effect |
 |---|---|
-| `agentsfleet mcp list` | Lists remote Hypertext Transfer Protocol Secure (HTTPS) MCP servers in the workspace. |
-| `agentsfleet mcp add <SLUG> --url <URL>` | Connects a remote HTTPS MCP server. Accepts `--name`, `--auth-kind <none\|bearer_secret\|header_secret>`, `--secret`, `--header`, and `--disabled`. `--secret` names a secret you already saved. |
-| `agentsfleet mcp enable <SERVER>` | Enables a workspace MCP server for fleets. |
-| `agentsfleet mcp disable <SERVER>` | Disables a workspace MCP server without deleting it. |
+| `agentsfleet mcp list` | Lists the account’s remote MCP servers. |
+| `agentsfleet mcp add <SLUG> --url <URL>` | Registers a public `https://` endpoint. Use `--name` for a display name and `--disabled` to test before sharing. |
+| `agentsfleet mcp enable <SERVER>` | Makes a server available to unrestricted fleets across the account. |
+| `agentsfleet mcp disable <SERVER>` | Disables an account server without deleting it. |
 | `agentsfleet mcp probe <SERVER>` | Tests connectivity and lists tools advertised by the server. |
-| `agentsfleet mcp remove <SERVER>` | Removes a remote MCP server from the workspace. |
+| `agentsfleet mcp remove <SERVER>` | Removes a remote server from the account. |
 
-Pass `--workspace <WORKSPACE_ID>` to target another workspace. `<SERVER>` accepts a server slug or identifier.
+`--workspace <WORKSPACE_ID>` selects the account that owns the workspace. `<SERVER>` accepts a slug or identifier.
+Use 1 to 32 lowercase letters, digits or hyphens for `<SLUG>`.
+
+| Authentication | Flags for `mcp add` |
+|---|---|
+| Public server | No credential. The default is `--auth-kind none`. |
+| Bearer token | `--auth-kind bearer_secret --credential=@-` |
+| Custom header | `--auth-kind header_secret --header <HEADER> --credential=@-` |
+
+Pipe the token or header value from your secret manager to standard input.
+Use the header name from the provider. See [remote server setup](/fleets/connectors#remote-mcp-servers).
 
 ### Members and invites
 
@@ -334,7 +344,7 @@ Talk to it with: agentsfleet fleet steer <FLEET_ID>
 | Option | Effect | Default |
 |---|---|---|
 | `--name <NAME>` | Names the fleet. | A name based on the fleet identifier |
-| `--model <REF>` | Selects an eligible `items[].ref` from `GET /v1/workspaces/{workspace_id}/models?purpose=runtime`. | The workspace default model |
+| `--model <REF>` | Selects an eligible `items[].ref` from `GET /v1/workspaces/{workspace_id}/models?purpose=runtime`. | The account default model |
 | `--attach <PATH>` | Attaches a file up to 20 MiB, and the message becomes optional. Repeat `--attach` for more files. `fleet steer` accepts it too. | No attachments |
 
 With `--json`, creation prints `fleet_id` and `turn_id`.
@@ -370,7 +380,7 @@ Archive a fleet to keep its history readable. Deleting the fleet also removes it
 | `agentsfleet fleet network use <FLEET_ID> private` | Blocks the public internet. Add `--packages` to allow package registries or `--no-packages` to block them. |
 | `agentsfleet fleet network use <FLEET_ID> allow-all` | Lets the fleet reach public sites, including package registries. New fleets start this way. |
 | `agentsfleet fleet access list --fleet <FLEET_ID>` | Lists connected apps, host-bound secrets, and remote servers a fleet inherits, along with active restrictions. |
-| `agentsfleet fleet access restrict <NAME> --fleet <FLEET_ID> [--namespace <vault\|mcp>]` | Blocks a fleet from inheriting a workspace app, secret, or remote server. Defaults to `vault`; pass `mcp` for a remote server slug. |
+| `agentsfleet fleet access restrict <NAME> --fleet <FLEET_ID> [--namespace <vault\|mcp>]` | Blocks a fleet from inheriting an account app, workspace secret or remote server. Defaults to `vault`; pass `mcp` for a remote server slug. |
 | `agentsfleet fleet access allow <RESTRICTION_ID> --fleet <FLEET_ID>` | Lifts an access restriction so the fleet inherits workspace access again. |
 | `agentsfleet fleet repos list --fleet <FLEET_ID>` | Lists checkout repositories configured for one fleet. |
 | `agentsfleet fleet repos add <REPOSITORY> --fleet <FLEET_ID> [--provider <github\|gitlab>] [--base <BRANCH>]` | Attaches a checkout repository to a fleet. `--provider` defaults to `github`. |
@@ -447,7 +457,7 @@ If the response lacks a required field, the client reports `SCHEDULE_RESPONSE_IN
 
 ### Secrets and memory
 
-To keep credentials out of shell history, pipe a JSON object from your secret manager into `agentsfleet secrets create <NAME> --data=@-`.
+To keep credentials out of shell history, pipe a JSON object from your secret manager into `agentsfleet secrets create <NAME> --host <HOST> --data=@-`.
 
 <Warning>
 `agentsfleet secrets update` replaces the entire value. Deletion has no dry run and permanently removes the value. Fleets that need the secret fail the next time they use it.
@@ -455,7 +465,7 @@ To keep credentials out of shell history, pipe a JSON object from your secret ma
 
 | Command | Effect |
 |---|---|
-| `agentsfleet secrets create <NAME> [--kind <KIND>] [--host <HOST>] --data=@-` | Reads a JSON object from standard input. `--kind` defaults to `custom_secret` (`custom_secret`, `provider_key`, `custom_endpoint`, `webhook_secret`, or `platform_key`). `--host` sets the destination host. |
+| `agentsfleet secrets create <NAME> [--kind <KIND>] [--host <HOST>] --data=@-` | Reads a JSON object from standard input. `--kind` defaults to `custom_secret` (`custom_secret`, `provider_key`, `custom_endpoint`, `webhook_secret`, or `platform_key`). For `custom_secret`, you must specify the destination with `--host`. |
 | `agentsfleet secrets create <NAME> --provider <ID> --api-key <KEY> --model <MODEL>` | Stores a model provider credential. Choose a provider and model from `agentsfleet models list`. The client checks both against the catalog when available. |
 | `agentsfleet secrets create <NAME> --provider openai-compatible --base-url <URL> --model <MODEL> --api-key <KEY>` | Stores a custom provider endpoint. Use a public `https://` URL and a model from the catalog. Leave out `--api-key` if the endpoint needs none. |
 | `agentsfleet secrets update <NAME> [--host <HOST>]` | Replaces the full value under the same name while keeping its stored kind. Accepts `--data` (plus `--host` for `custom_secret`) or the provider options. |

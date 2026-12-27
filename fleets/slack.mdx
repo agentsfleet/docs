@@ -1,9 +1,9 @@
 ---
 title: Answer mentions and direct messages in Slack
-description: Connect a workspace to Slack so fleets answer channel mentions and direct messages.
+description: Connect your account to Slack so fleets answer channel mentions and direct messages.
 type: how-to
 audience: user
-verified: 2026-12-26
+verified: 2026-12-27
 executable: false
 ---
 
@@ -13,13 +13,13 @@ A fleet can answer when someone mentions the agentsfleet app in a Slack channel 
 
 ## Before you begin
 
-Open **Apps & tools** in the dashboard and connect Slack to the active workspace. Invite the agentsfleet Slack app to any public or private channel you want it to watch. See [Connect an app](/fleets/connectors).
+Open **Apps & tools** in the dashboard and connect Slack to your account. Invite the agentsfleet Slack app to any public or private channel you want it to watch. See [Connect an app](/fleets/connectors).
 
 Channel mentions work for every active fleet that is not restricted from Slack. To pin a fleet to one channel, copy the channel's identifier (ID) from **Channel ID** in the channel's **About** tab in Slack.
 
 ## Steps
 
-1. Start a fleet or open an existing one in the workspace that owns the Slack connection.
+1. Open a fleet in any workspace on the connected account.
 2. Optional: send “Add a Slack mention trigger for channel `<CHANNEL_ID>`” in its chat to pin that fleet to one channel. A fleet holds one channel. Once a channel has a pinned fleet, only pinned fleets answer there.
 3. If you added a channel trigger, confirm the channel under **Wakes on**.
 4. Mention the agentsfleet app in the channel. Include the fleet’s name when more than one fleet can answer.
@@ -32,7 +32,8 @@ Put the fleet’s name immediately after the mention. Capitalization does not ma
 
 ### Direct messages
 
-To message a fleet privately, open a direct message with the agentsfleet Slack app. Direct messages can reach any active fleet in the connected workspace that is not restricted from Slack.
+Send a direct message to the agentsfleet Slack app.
+Any active fleet on the connected account can answer unless you restricted Slack on that fleet.
 
 Start with the fleet's name when more than one active fleet can answer.
 
@@ -54,7 +55,7 @@ Get `<FLEET_ID>` from `agentsfleet fleet list`. The actor identifies the Slack t
 
 | Symptom | What to do |
 |---|---|
-| No fleet is available to answer. | Start an active fleet in the workspace, or remove any Slack restriction under **Can access**. |
+| No fleet is available to answer. | Start a fleet on the connected account, or remove any Slack restriction under **Can access**. |
 | Slack asks which fleet should answer. | Start your message with one of the fleet names listed in the notice. |
 | The named fleet is archived. | Name an active fleet. |
 | The fleet misses earlier messages of the thread. | Invite the app to the private channel, or repeat the key facts in your mention. |

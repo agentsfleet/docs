@@ -3,13 +3,13 @@ title: Run and control a fleet
 description: Inspect a fleet, send a message, stop a reply, or retire the fleet.
 type: how-to
 audience: user
-verified: 2026-12-26
+verified: 2026-12-27
 executable: false
 ---
 
 ## What this does
 
-Use the dashboard or command line to check a fleet's work and decide what happens next. The commands below use your active workspace.
+Use the dashboard or command line to check progress, send a follow-up or stop work in the active workspace.
 
 Choose a name under **Your Fleets**, or open **Search** with **Ctrl+K** or **Command+K** and type the fleet's name. Search covers every fleet in the workspace.
 
@@ -65,7 +65,7 @@ Choose a name under **Your Fleets**, or open **Search** with **Ctrl+K** or **Com
 
 ### Read a formatted reply
 
-Use **Show more** to expand a long reply from history. Scroll a wide table sideways without moving the rest of the conversation. Follow a footnote number to its note, then use the return link to resume reading.
+Use **Show more** to expand a saved reply. Scroll wide tables sideways. Footnotes include a return link.
 
 Choose **Load image** to request an external image from its host.
 
@@ -254,7 +254,7 @@ agentsfleet fleet archive <FLEET_ID>
 ✓ <varies> archived.
 ```
 
-Deleting removes the fleet and all its records, in any status. It cancels live work first.
+**Deleting a fleet permanently removes its chat, files and memory.** Deletion cancels live work first. Past charges remain in [Usage](/billing/budgets).
 
 ```bash
 agentsfleet fleet delete <FLEET_ID>

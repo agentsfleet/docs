@@ -3,13 +3,13 @@ title: Fleet tools
 description: Understand the tools that a fleet can call.
 type: explanation
 audience: user
-verified: 2026-12-26
+verified: 2026-12-27
 executable: false
 ---
 
 ## What it is
 
-A tool gives a fleet one action it can take. The tools available on a run depend on its permissions, model, and runner.
+The fleet’s permissions, model and runner determine which tools it can use.
 
 | Group | Tools |
 |---|---|
@@ -23,17 +23,22 @@ A tool gives a fleet one action it can take. The tools available on a run depend
 | Remote tools | `tool_search`, plus the tools of enabled Model Context Protocol (MCP) servers (`mcp__<slug>__*`) |
 | Files and local work | `file_read`, `file_write`, `file_edit`, `apply_patch`, `run_command`, `manage_process`, `git`, `image` |
 
-Your fleet can ask another fleet in the workspace for help with `fleet_steer`. That fleet works under its own permissions and can use `fleet_steer` to reply. Your fleet can also check progress with `fleet_activity`.
+To ask another fleet in the same workspace, use `fleet_steer`. The recipient uses its own permissions and can reply later with `fleet_steer`.
+Use `fleet_activity` to check progress.
+
+For example, a release fleet can ask a research fleet for the latest status.
+To delegate work inside the same fleet, use a [child agent](#child-agents).
 
 ## Why it exists
 
-Tools let you give a fleet work with defined permissions. A message telling the fleet to use a service still requires the tools and access for that service.
+A prompt can ask a fleet to use an app. The fleet still needs access to the app and a tool that supports the action.
 
 ## How it behaves
 
 A call outside the fleet's access or network settings returns a tool error, and the fleet reads the reason.
 
-Fleets can use the workspace's connected apps, secrets that name a host, and enabled MCP servers without asking. If you restricted one of them on a fleet, the fleet can ask for it back with `request_access`. [Review the request](/fleets/approvals) in its conversation.
+Fleets inherit account apps and enabled MCP servers, plus secrets bound to a host in their workspace.
+`request_access` asks you to [restore a restricted resource](/fleets/approvals).
 
 The `git` tool works on the [checked-out repository](/fleets/connectors#check-out-a-repository), without reaching the remote service. It refuses `push`, `fetch`, `pull`, `remote` and `clone`.
 
@@ -101,7 +106,7 @@ For schedules you manage in the dashboard, see [schedule activity in chat](/flee
 
 ### Remote MCP tools
 
-When your workspace enables a remote MCP server and **Public internet** is on, the fleet can discover and call that server's tools.
+Remote tools require an enabled server, access on this fleet and **Public internet**.
 
 `tool_search` looks up matching remote MCP tool schemas on demand before calling them (`mcp__<slug>__*`). See [Connect an app](/fleets/connectors#remote-mcp-servers) to add or test an MCP server.
 
@@ -113,13 +118,13 @@ By default, the line goes to the Slack thread that started the run. The fleet ca
 
 Only Slack takes lines during a run. The final reply also posts back to the Slack thread, pull request, issue or ticket that started the run.
 
-`agentsfleet` posts with the workspace's Slack connection, and the fleet never holds the Slack token. It replaces any value from the fleet's secrets with `«secret:NAME»` before it posts. A `<!channel>`, `<!here>`, or user mention shows as text and notifies nobody.
+`agentsfleet` posts with the account's Slack connection, and the fleet never holds the Slack token. It replaces any value from the fleet's secrets with `«secret:NAME»` before it posts. A `<!channel>`, `<!here>`, or user mention shows as text and notifies nobody.
 
 ### Notify tool
 
-`notify` sends a push notification through the workspace's connected Pushover integration. Pass a `message`, an optional `title`, and an optional `priority` (`low`, `normal`, or `high`, defaulting to `normal`).
+`notify` sends a push notification through the account's Pushover connection. Pass a `message`, an optional `title`, and an optional `priority` (`low`, `normal`, or `high`, defaulting to `normal`).
 
-agentsfleet delivers the notification using the workspace's Pushover connection. The fleet never sees the Pushover credentials. Before sending, agentsfleet replaces values from the fleet's secrets with `«secret:NAME»`.
+The fleet never sees the Pushover credentials. Before sending, agentsfleet replaces values from the fleet's secrets with `«secret:NAME»`.
 
 Delivery times out after 12 seconds. Retries of the same call replay the saved result without sending a duplicate notification.
 
@@ -129,7 +134,7 @@ A fleet can ask a child agent to handle part of a task. For example, one agent c
 
 | Tool | What it does |
 |---|---|
-| `define_subagent` | Saves a reusable role: a name and the instructions its child agents receive. |
+| `define_subagent` | Saves a reusable role with a name and instructions for child agents. |
 | `invoke_subagent` | Starts a child and returns its `conversation_id` immediately. The child reports back when it finishes or gets stuck. |
 | `send_message` | Sends a message to another agent in the same conversation tree using its `conversation_id`. |
 | `manage_subagents` | Lists child agents or stops selected agents and their descendants. |
@@ -170,9 +175,9 @@ If the run has no Slack thread and the fleet names no channel, `message` returns
 If Slack refuses a line, or has not taken it within 12 seconds, `message` reports the line as not delivered.
 The run continues. Slack delivery of the final answer has its own retries.
 
-If Pushover is not connected, `notify` returns [`UZ-CONN-010`](/api-reference/error-codes#UZ-CONN-010). If the deployment has not configured Pushover, `notify` returns [`UZ-CONN-011`](/api-reference/error-codes#UZ-CONN-011).
+If Pushover is not connected, `notify` returns [`UZ-APP-010`](/api-reference/error-codes#UZ-APP-010). If the deployment has not configured Pushover, `notify` returns [`UZ-APP-011`](/api-reference/error-codes#UZ-APP-011).
 
-Pushover rejections return [`UZ-CONN-012`](/api-reference/error-codes#UZ-CONN-012) and delivery timeouts return [`UZ-CONN-014`](/api-reference/error-codes#UZ-CONN-014). Reaching the deployment's shared monthly Pushover allowance returns [`UZ-CONN-013`](/api-reference/error-codes#UZ-CONN-013).
+Pushover rejections return [`UZ-APP-012`](/api-reference/error-codes#UZ-APP-012) and delivery timeouts return [`UZ-APP-014`](/api-reference/error-codes#UZ-APP-014). Reaching the deployment's shared monthly Pushover allowance returns [`UZ-APP-013`](/api-reference/error-codes#UZ-APP-013).
 
 ## Related pages
 

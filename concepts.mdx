@@ -3,7 +3,7 @@ title: How agentsfleet works
 description: Learn how a fleet turns a message or event into a result.
 type: explanation
 audience: user
-verified: 2026-12-26
+verified: 2026-12-27
 executable: false
 ---
 
@@ -14,15 +14,17 @@ A fleet is one agent with an ongoing job. For example, it can review changes eve
 | Term | Meaning |
 |---|---|
 | Fleet | An agent in one workspace with its own conversation, triggers, schedules, access settings and memory. |
+| Child agent | A helper the fleet starts for part of a task. It reports back to the parent fleet. |
 | Trigger | What wakes the fleet from outside, such as a webhook, an app event or a Slack mention. |
 | Schedule | A time at which the fleet wakes by itself. |
 | Event | One incoming delivery to the fleet. |
-| Run | The fleet's work on one event. |
+| Turn | One message, scheduled wake or incoming event and its result. |
+| Run | One attempt to complete a turn. A retry can start another run. |
 | Durable task | A job that can span several runs, with a goal and a way to check when it is complete. |
 | Tool | An action the fleet may use, such as a request to another service. |
-| Workspace | A group of fleets, secrets, and app connections in one account. |
+| Workspace | A group of fleets and secrets in one account. |
 
-Your account owns its workspaces, billing, and model settings. The API calls the account a `tenant`.
+Your account shares billing, model settings, connected apps and remote servers across workspaces. The API calls the account a `tenant`.
 
 ## Why it exists
 
@@ -42,7 +44,7 @@ You can archive a fleet to stop it permanently and keep its history. Deleting a 
 
 ## Limits
 
-The account owner connects apps and stores secrets. Every fleet in that workspace can use them until someone [restricts them](/fleets/approvals#remove-or-undo) on that fleet.
+Fleets inherit connected apps across the account and host-bound secrets within their workspace. [Restrict a resource](/fleets/approvals#remove-or-undo) to block it on one fleet.
 
 [Internet access](/fleets/tools#internet-access) is a setting on each fleet.
 A low account balance or an unavailable model can block new work.

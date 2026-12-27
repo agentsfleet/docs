@@ -3,7 +3,7 @@ title: Install a runner
 description: Put the runner binary and its signed toolbox on a Linux host, check the host, and start the runner as a service.
 type: how-to
 audience: operator
-verified: 2026-12-26
+verified: 2026-12-27
 executable: false
 ---
 
@@ -299,7 +299,7 @@ The running service also checks its storage filesystem. After its first heartbea
 - **The runner cannot connect.** Check its private network route, listener port and certificate issuer. A certificate mismatch requires a corrected certificate or origin.
 - **The self-test fails `workspace_direct_io`.** Runs still work, but the host keeps each workspace disk in memory twice. Move the storage home to a filesystem that supports direct input/output.
 - **The host passes `probe`, but no microVM starts.** Check that the storage home's mount allows device nodes. Each microVM opens its own `/dev/kvm` there.
-- **The service stops at start and names the toolbox.** The `toolbox/incoming` directory must hold one release's image, manifest, and signature, from the same release as the binary. A manifest for another runner version or another architecture is refused.
+- **Toolbox startup error.** Put the image, manifest and signature from the runner’s release in `toolbox/incoming`. Check that the manifest matches the runner version and host architecture.
 - **`probe` exits 1.** Read the first check with `"ok": false`. Its `detail` names what the host lacks, such as the KVM device, EROFS, `nftables`, or a cgroup controller.
 - **The service stops at start and names `kvm`.** `/dev/kvm` is missing or the runner cannot open it. Load `kvm` and `kvm_intel` or `kvm_amd`, and use a host that offers hardware virtualization.
 - **The service stops at start and names `cpu` or `memory`.** The runner's cgroup does not hold that controller. Start the runner from the shipped unit, which delegates both, on a host with cgroup version 2.

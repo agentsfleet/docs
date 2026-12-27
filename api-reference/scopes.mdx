@@ -3,7 +3,7 @@ title: API scopes
 description: Permissions that an agentsfleet access token can carry.
 type: reference
 audience: user
-verified: 2026-12-26
+verified: 2026-12-27
 executable: false
 ---
 
@@ -50,14 +50,14 @@ With workspace access and `fleet:read`, the request returns the fleet list in `i
 | `schedule:read` | Reads a fleet's hosted schedules. | `schedule:write` |
 | `schedule:write` | Creates, changes, or deletes a fleet schedule. | None |
 | `secret:read` | Lists secret names and metadata. Reads the account's model provider settings and model entries. | `secret:write` |
-| `secret:write` | Creates, rotates, and deletes secrets. Changes the account's model provider settings and model entries. Deleting a connector's named secret also needs `connector:write`. | None |
+| `secret:write` | Creates, rotates, and deletes secrets. Changes the account's model provider settings and model entries. | None |
 | `apikey:read` | Lists account API keys. | `apikey:write`, `apikey:admin` |
 | `apikey:write` | Creates an account API key or revokes an active one. | `apikey:admin` |
 | `apikey:admin` | Deletes an already revoked account API key. | None |
-| `access:read` | Lists a fleet's workspace access and active restrictions. | `access:write` |
-| `access:write` | Restricts a workspace app, secret, or Model Context Protocol (MCP) server on a fleet. | None |
-| `connector:read` | Reads connector state and workspace remote MCP servers. | `connector:write` |
-| `connector:write` | Starts a connector setup flow, disconnects a connector (including by deleting its secret), and adds, edits, probes, or removes workspace remote MCP servers. A server that signs in with a saved secret also needs `secret:write`. | None |
+| `access:read` | Lists a fleet's effective access and restrictions. | `access:write` |
+| `access:write` | Blocks an account app, workspace secret or Model Context Protocol (MCP) server on one fleet. | None |
+| `app:read` | Reads app connection status and lists the account’s remote MCP servers. | `app:write` |
+| `app:write` | Connects or disconnects apps. Creates, edits, tests and removes remote MCP servers. Authenticated servers also require `secret:write`. | None |
 | `billing:read` | Reads the account balance and charges. | None |
 | `workspace:admin` | Creates workspaces. Owners also use it to manage account invites and members. | None |
 | `approval:read` | Lists and reads approval requests in every state. | `approval:resolve` |

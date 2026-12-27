@@ -3,19 +3,21 @@ title: Workspace overview
 description: Understand what a workspace owns and separates.
 type: explanation
 audience: user
-verified: 2026-12-26
+verified: 2026-12-27
 executable: false
 ---
 
 ## What it is
 
-A workspace groups fleets, secrets, and app connections. Each workspace belongs to one account, called a `tenant` in the API.
-
-A workspace can have fleets for many repositories. Each fleet has its own triggers.
+A workspace groups fleets and secrets. It belongs to one account, called a `tenant` in the API.
 
 ## Why it exists
 
-Use separate workspaces to organize fleets and secrets by team or environment. The account shares its balance and model settings across those workspaces.
+Use workspaces to separate fleet conversations and secrets by team or environment.
+The account shares its balance, model settings, connected apps and enabled remote servers across workspaces.
+
+For example, two workspaces can each have a fleet named `scout`.
+Both can use the account's GitHub connection. [Restrict GitHub](/fleets/approvals#remove-or-undo) on either fleet to block access there.
 
 ## How it behaves
 

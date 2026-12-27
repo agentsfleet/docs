@@ -3,7 +3,7 @@ title: Configure a webhook
 description: Send signed provider events to a fleet.
 type: how-to
 audience: user
-verified: 2026-12-26
+verified: 2026-12-27
 executable: false
 ---
 
@@ -13,7 +13,7 @@ A webhook or app event can start a run once agentsfleet verifies the sender’s 
 
 ## Before you begin
 
-For a connected GitHub App, use the workspace installation.
+For GitHub, use the [installation connected to your account](/fleets/connectors).
 
 For a fleet webhook URL, save the sender's signing value as a `webhook_secret` secret containing only `{"webhook_secret":"<VALUE>"}`. For Svix, store the full `whsec_` value there. Run `agentsfleet secrets create <NAME> --kind webhook_secret --data=@-` or see [Manage secrets](/fleets/secrets).
 
@@ -37,7 +37,7 @@ The body recipes use SHA-256 and a hash-based message authentication code (HMAC)
 
 ### A connected GitHub App
 
-1. Open **Apps & tools** and connect GitHub to the workspace. Allow the App to see the repositories you need.
+1. Open **Apps & tools** and connect GitHub to the account. Allow the App to see the repositories you need.
 2. Ask the fleet to add a GitHub event trigger for those repositories. Name the event types you want, such as `pull_request`.
 3. Check the trigger under **Wakes on**. Ensure **GitHub** is not restricted under **Can access**. If the fleet needs the code, [add the repository](/fleets/connectors#check-out-a-repository) to it.
 
@@ -51,11 +51,11 @@ PR and workflow events on fleet repair branches don’t start fresh investigatio
 
 ### Connected Linear, Jira, and Zoho Desk events
 
-1. Open **Apps & tools** and connect **Linear**, **Jira**, or **Zoho Desk** to the workspace.
+1. Open **Apps & tools** and connect **Linear**, **Jira**, or **Zoho Desk** to the account.
 2. Ask the fleet to add an `app_event` trigger for that provider. Linear accepts `Issue` or `Comment`, Jira accepts `issue_created` or `comment_created`, and Zoho Desk accepts `Ticket_Add` or `Ticket_Thread_Add`.
 3. Check the trigger under **Wakes on**.
 
-The workspace connection verifies each event's signature, so you save no signing secret. When the fleet finishes, agentsfleet posts its reply on the issue or ticket.
+agentsfleet checks signatures for connected apps. You only supply a signing secret for a custom webhook. When the fleet finishes, agentsfleet posts its reply on the issue or ticket.
 
 ### A fleet URL
 

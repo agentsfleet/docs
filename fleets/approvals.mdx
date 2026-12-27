@@ -3,15 +3,14 @@ title: Approve a waiting run
 description: Approve or deny a fleet's request for access, answer its question, and manage per-fleet access restrictions.
 type: how-to
 audience: user
-verified: 2026-12-26
+verified: 2026-12-27
 executable: false
 ---
 
 ## What this does
 
-A fleet stops and waits for you in two cases. It asks for access you restricted on that fleet, or it asks you a question.
-
-The request appears in the fleet's conversation. It stays open until someone answers it, or until the fleet is archived or deleted.
+A fleet can pause a turn to ask a question or to restore access you restricted.
+You’ll see the request in the fleet’s conversation.
 
 For an access request, check the app, secret or server it names. **Approve** lets future runs of this fleet use it again. **Deny** keeps it restricted, and the fleet continues without it.
 
@@ -21,7 +20,8 @@ If the dashboard could not confirm your decision, choose **Check status** before
 
 ## Before you begin
 
-Every fleet can use the apps connected to its workspace, secrets that name a host, and enabled Model Context Protocol (MCP) servers. You approve nothing for these. A fleet asks only for something you restricted on it.
+Connected apps and enabled Model Context Protocol (MCP) servers are available across your account.
+Secrets bound to a host are available within their workspace. Only a restriction on this fleet requires a decision.
 
 Internet access has no approval request. Change it yourself with the switches under [Summary → Network](/fleets/tools#internet-access).
 
@@ -111,7 +111,7 @@ A task can open a draft PR or update an open PR on a branch in the same reposito
 
 ## Remove or undo
 
-You can decide each request only once. To block a fleet from using a workspace app, secret or MCP server, choose **Restrict** under **Can access** in the fleet's **Summary**.
+You can decide each request only once. To block a fleet from using an account app, workspace secret or MCP server, choose **Restrict** under **Can access** in the fleet's **Summary**.
 
 From the terminal, run `agentsfleet fleet access restrict <NAME> --fleet <FLEET_ID>`. Add `--namespace mcp` to restrict an MCP server by its slug.
 

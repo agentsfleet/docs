@@ -3,7 +3,7 @@ title: Fleet overview
 description: Understand what a fleet owns and how its lifecycle works.
 type: explanation
 audience: user
-verified: 2026-12-26
+verified: 2026-12-27
 executable: false
 ---
 
@@ -105,7 +105,8 @@ Use [fleet memory](/memory) for decisions and standing instructions. A [durable 
 
 ## Limits
 
-A fleet can use only the sign-ins of its own workspace, except those you restricted on it.
+Fleets inherit account apps and enabled remote servers. Host-bound secrets stay in their workspace. [Restrict a resource](/fleets/approvals#remove-or-undo) to block it on one fleet.
+
 [Network restrictions](/fleets/tools#internet-access) depend on the fleet's switches and the runner's network policy.
 An exhausted account balance can block new work.
 
