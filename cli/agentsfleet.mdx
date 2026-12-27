@@ -240,7 +240,33 @@ Piped output returns the same JSON object.
 | `agentsfleet connections list` | Lists connector setup and connection state. |
 | `agentsfleet connections show <PROVIDER>` | Shows one connector. |
 
+### Use your fleets from another app
+
+Your artificial intelligence (AI) app can ask a fleet a question.
+
+Run `agentsfleet ai-apps` to see the remote Model Context Protocol (MCP) server address.
+The command reads the server you selected and leaves your app settings alone.
+
+```bash
+agentsfleet ai-apps --json
+```
+
+```text
+{"resource":"https://mcp.example.com/mcp"}
+```
+
+The address varies by server. Use the printed address in your app and review access in your browser.
+For specific steps, add an app name such as `claude`, `claude-code`, `cursor`, `chatgpt`, `vscode` or `other`.
+
+Ask your app to list your fleets. Pick one and ask it “What can you help me with?”
+
+If the address is missing or invalid, the command exits with an error. Check your server with `--api`.
+[Manual setup and installation](https://agentsfleet.net/agents) also cover apps that cannot run a setup prompt.
+
 ### Remote Model Context Protocol (MCP) servers
+
+Use these commands to give your fleets tools from other servers.
+To ask a fleet a question from an AI app, use `agentsfleet ai-apps` instead.
 
 | Command | Effect |
 |---|---|
