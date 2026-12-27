@@ -129,15 +129,17 @@ A fleet calls remote MCP servers only while its [**Public internet**](/fleets/to
 
 ## Verify it works
 
+For a remote server, run `agentsfleet mcp list` and look for `enabled` or `disabled`. To check app connections, list the apps on your account.
+
 ```bash
-agentsfleet connections list
+agentsfleet apps list
 ```
 
 ```text
 <varies>
 ```
 
-Look for `connected` beside the provider you authorized. For one provider, run `agentsfleet connections show <PROVIDER_ID>` using its identifier from the list.
+Look for `connected` beside the provider you authorized. For one provider, run `agentsfleet apps show <PROVIDER_ID>` using its identifier from the list.
 
 A client with `app:read` can check `GET /v1/tenants/me/apps/{provider}`. A connected status confirms saved authorization. The provider can still reject an expired token.
 
