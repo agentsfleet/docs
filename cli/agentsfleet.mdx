@@ -261,6 +261,15 @@ For specific steps, add an app name such as `claude`, `claude-code`, `cursor`, `
 Ask your app to list your fleets. Pick one and ask it “What can you help me with?”
 
 If the address is missing or invalid, the command exits with an error. Check your server with `--api`.
+
+With `--json`, read `error.code` from standard error.
+
+| Exit | Code | What to check |
+| --- | --- | --- |
+| 2 | `NetworkError` | Check connectivity to your selected API. |
+| 3 | `ServerError` | The server declined discovery or has no published address. Check `--api`. |
+| 4 | `INVALID_ARGUMENT` | Check the app name. If the address is invalid, ask the server administrator to check discovery. |
+
 [Manual setup and installation](https://agentsfleet.net/agents) also cover apps that cannot run a setup prompt.
 
 ### Remote Model Context Protocol (MCP) servers
