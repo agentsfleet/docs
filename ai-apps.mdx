@@ -7,6 +7,10 @@ verified: 2026-12-27
 executable: false
 ---
 
+import { ConnectFleet } from "/snippets/connect-fleet.jsx";
+
+<ConnectFleet />
+
 ## What this does
 
 Ask a fleet a question from your artificial intelligence (AI) app. The reply appears in your app and in the fleet’s chat.
@@ -21,11 +25,11 @@ Your app needs a remote Model Context Protocol (MCP) connection and browser sign
 
 ### Start with the prompt
 
-1. In the dashboard, choose **Copy prompt** above your account picture. On a small screen, tap the group of app icons.
+1. Choose **Copy setup prompt** at the top of this page. You can also copy it above your account picture in the dashboard.
 2. Paste the prompt into your app and send it.
 3. Review the proposed connection. If the app opens your browser, [check the request](#check-the-request).
 
-You can also copy this prompt from [the setup page](https://agentsfleet.net/agents) or here.
+The same prompt works from the [setup page](https://agentsfleet.net/agents).
 
 ```text
 Connect me to agentsfleet in this app using https://agentsfleet.net/agents. Let me approve access and choose a fleet. Then ask it “What can you help me with?” and show me its reply.
@@ -33,8 +37,9 @@ Connect me to agentsfleet in this app using https://agentsfleet.net/agents. Let 
 
 ### Set up an app by hand
 
-If your app asks for an address or a command, open **Apps & tools → Manual setup** in the dashboard.
-Choose your app there. Follow just its section below, then [check the request](#check-the-request).
+If your app asks for a server address, copy it at the top of this page.
+For a command or configuration, open **Apps & tools → Manual setup** in the dashboard.
+Choose your app below, then [check the request](#check-the-request).
 
 <Tip>
   The production server address is `https://mcp.agentsfleet.net/mcp`. If your organization hosts agentsfleet, use the address from its dashboard.
