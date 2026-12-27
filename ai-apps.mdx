@@ -54,12 +54,14 @@ Choose your app there. Follow just its section below, then [check the request](#
 3. In Claude Code, run `/mcp`.
 4. Select **agentsfleet** to sign in.
 
-#### Cursor
+#### Grok Build (formerly Cursor)
 
 1. Choose **Copy configuration**.
-2. In Cursor’s MCP settings, open `mcp.json`.
+2. Open `.cursor/mcp.json` in your project. Use `~/.cursor/mcp.json` to share the server across your local projects.
 3. Add the entry inside `mcpServers`. Keep the other entries and separate them with commas.
-4. Save the file and enable **agentsfleet** to sign in.
+4. Save the file and enable **agentsfleet** in **Customize** to sign in.
+
+[Hosted agents](https://docs.grok.com/build/agents-window/mcp) use servers from the web app or your team. They cannot read your local settings.
 
 #### ChatGPT
 
