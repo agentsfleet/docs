@@ -3,7 +3,7 @@ title: Fleet overview
 description: Understand what a fleet owns and how its lifecycle works.
 type: explanation
 audience: user
-verified: 2026-12-27
+verified: 2026-12-29
 executable: false
 ---
 
@@ -37,11 +37,10 @@ Choose **Latest update** to jump to its most recent update in the conversation.
 
 **Output** shows previews and published pull requests. **Changes** lists the files the fleet changed.
 
-**Can access** shows the apps, secrets and remote servers it can use. **Repositories** appears once you [add one](/fleets/connectors#check-out-a-repository).
+**Sources** lists [repositories](/fleets/connectors#check-out-a-repository), attached files and links from [web searches and page reads](/fleets/tools#search-and-read-web-pages).
+Open **Environment → Can access** to check which apps, secrets and remote servers the fleet can use.
 
-**Sources** lists other repositories, attached files, and links from successful [web searches and page reads](/fleets/tools#search-and-read-web-pages).
-
-Messages about the work stay in the fleet's conversation. Your messages appear as **You**. Replies show the fleet's name.
+To [ask another fleet](/fleets/running#ask-another-fleet), start a message with its `@name`. The answer wakes the fleet where you started the conversation.
 
 Sending a message moves Chat to the latest turn. A spinner shows that the fleet is working until its reply starts.
 
@@ -62,11 +61,11 @@ For a message that did not arrive, see [unsent messages](/fleets/running#a-messa
 
 ### Check when the fleet will run
 
-The **Wakes on** list in **Summary** shows triggers and schedules. The icons beside a schedule edit, pause or delete it. Read webhook URLs with `agentsfleet fleet triggers list <FLEET_ID>`.
+**Summary → Environment → Wakes on** shows triggers and schedules. The icons beside a schedule edit, pause or delete it. Read webhook URLs with `agentsfleet fleet triggers list <FLEET_ID>`.
 
 A repeating schedule can start up to 60 seconds after its set time, and never later than a quarter of its interval. Ask the fleet for exact timing if the minute matters.
 
-In the API, each schedule's `description` states its timing and time zone, such as `At 9:00 AM (Asia/Kolkata)`. Its `run_state` and nullable `next_run_at` say whether it will run:
+In the API, each schedule’s `description` gives its timing and time zone, such as `At 9:00 AM (Asia/Kolkata)`. Check `run_state` and `next_run_at` for the next run.
 
 | `run_state` | Meaning |
 |---|---|
@@ -106,9 +105,10 @@ Use [fleet memory](/memory) for decisions and standing instructions. A [durable 
 
 ## Limits
 
-A fleet can use only the sign-ins of its own workspace, except those you restricted on it.
+Fleets inherit account apps and enabled remote servers. Host-bound secrets stay in their workspace. [Restrict a resource](/fleets/approvals#remove-or-undo) to block it on one fleet.
+
 [Network restrictions](/fleets/tools#internet-access) depend on the fleet's switches and the runner's network policy.
-An exhausted account balance can block new work.
+A low [account balance](/billing/budgets) can block runs that use the platform model.
 
 ## Related pages
 

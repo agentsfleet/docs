@@ -1,51 +1,53 @@
 ---
 title: How agentsfleet works
-description: Learn how a fleet turns a message or event into a result.
+description: See how messages, schedules and events start work, and how to tell a turn from a run.
 type: explanation
 audience: user
-verified: 2026-12-26
+verified: 2026-12-29
 executable: false
 ---
 
 ## What it is
 
-A fleet is one agent with an ongoing job. For example, it can review changes every time your team opens a pull request.
+A fleet is one agent in a workspace. It keeps its conversation and instructions between jobs.
 
 | Term | Meaning |
 |---|---|
 | Fleet | An agent in one workspace with its own conversation, triggers, schedules, access settings and memory. |
+| Child agent | A helper the fleet starts for part of a task. It reports back to the parent fleet. |
 | Trigger | What wakes the fleet from outside, such as a webhook, an app event or a Slack mention. |
-| Schedule | A time at which the fleet wakes by itself. |
+| Schedule | A rule that starts work once or at regular intervals. |
 | Event | One incoming delivery to the fleet. |
-| Run | The fleet's work on one event. |
+| Turn | One input, such as a message or event, and its result. |
+| Run | One attempt to complete a turn. A retry can start another run. |
 | Durable task | A job that can span several runs, with a goal and a way to check when it is complete. |
 | Tool | An action the fleet may use, such as a request to another service. |
-| Workspace | A group of fleets, secrets, and app connections in one account. |
+| Workspace | A group of fleets and secrets in one account. |
 
-Your account owns its workspaces, billing, and model settings. The API calls the account a `tenant`.
+Workspaces in one account share billing, model settings, connected apps and remote servers. In API paths, `tenant` means account.
 
 ## Why it exists
 
-You set up repeated work once, then review results in the fleet's conversation and activity stream.
-Members of the same account can read the fleet's conversation and send it messages.
+A team can ask a fleet to review pull requests and give it a checklist once.
+When someone opens a pull request, a [GitHub trigger](/tutorials/github-pr-reviewer) starts the review.
+You can follow the work in the fleet’s chat.
 
 ## How it behaves
 
-In **New fleet**, describe the job and send your message. This creates the fleet and starts its first run.
+Each review is a turn. If the runner stops during a review, a second run can pick up the same turn.
+Two attempts at one review count as two runs.
 
-A message, trigger or schedule starts a run. The fleet uses the tools it can access and reports the result.
-Memory can keep useful information for later runs.
-
-The runner uses [`guffbolt`](/runners#what-it-is), our open-source Rust harness, to manage the fleet's model and tool calls.
+The [runner](/runners#what-it-is) uses `guffbolt` to call the model and run tools.
+A fleet can ask [another fleet](/fleets/running#ask-another-fleet) for help. Each fleet uses its own permissions.
 
 You can archive a fleet to stop it permanently and keep its history. Deleting a fleet removes its conversation and memory. Past charges remain in account usage.
 
 ## Limits
 
-The account owner connects apps and stores secrets. Every fleet in that workspace can use them until someone [restricts them](/fleets/approvals#remove-or-undo) on that fleet.
+Fleets inherit connected apps across the account and host-bound secrets within their workspace. [Restrict a resource](/fleets/approvals#remove-or-undo) to block it on one fleet.
 
 [Internet access](/fleets/tools#internet-access) is a setting on each fleet.
-A low account balance or an unavailable model can block new work.
+A low [account balance](/billing/budgets) can block work on platform models. An unavailable model can block any fleet that uses it.
 
 ## Related pages
 

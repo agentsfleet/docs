@@ -3,23 +3,25 @@ title: Run and control a fleet
 description: Inspect a fleet, send a message, stop a reply, or retire the fleet.
 type: how-to
 audience: user
-verified: 2026-12-27
+verified: 2026-12-29
 executable: false
 ---
 
 ## What this does
 
-Use the dashboard or command line to check a fleet's work and decide what happens next. The commands below use your active workspace.
+Use the dashboard or command line to check progress, send a follow-up or stop work in the active workspace.
 
 Choose a name under **Your Fleets**, or open **Search** with **Ctrl+K** or **Command+K** and type the fleet's name. Search covers every fleet in the workspace.
 
 ## Before you begin
 
-[Set up the command-line interface (CLI)](/cli/install), sign in, and [create a fleet](/fleets/install) in your chosen workspace.
+Sign in and [create a fleet](/fleets/authoring) in your workspace. For terminal commands, [install the command-line interface (CLI)](/cli/install) and run `agentsfleet login`.
 
 ## Steps
 
-1. List fleet identifiers.
+### Send a message from the terminal
+
+1. List the fleets in your workspace.
 
    ```bash
    agentsfleet fleet list
@@ -41,7 +43,7 @@ Choose a name under **Your Fleets**, or open **Search** with **Ctrl+K** or **Com
    <varies>
    ```
 
-3. Send a manual message.
+3. Send a message.
 
    ```bash
    agentsfleet fleet steer <FLEET_ID> "check current health"
@@ -53,19 +55,52 @@ Choose a name under **Your Fleets**, or open **Search** with **Ctrl+K** or **Com
 
    If a request needs your decision, review it in chat or use [`agentsfleet fleet approvals`](/fleets/approvals).
 
-   Replies appear as they arrive. A follow-up can wait, or join the active run between two of its steps. The chat shows reasoning and tool activity separately from the final reply.
+   The CLI prints the reply as it arrives. Your next message can join the active run between steps or wait for its own run.
 
-   Your new message moves to the top of the panel, and the reply grows below it. If you scroll back, new activity does not move you. Choose **Jump to latest** to follow it.
+### Follow or stop a reply in the dashboard
 
-   To change the fleet's model, use the menu below the message field. The saved choice applies to future chat, webhook and scheduled runs. Your unsent message stays.
+The reply appears below your message. Chat shows reasoning and tool activity separately. When you scroll back, **Jump to latest** takes you to the newest message.
 
-4. Choose **Stop** in the empty message field to end a running reply. The turn reads **Stopped** if the request succeeds.
+Choose **Stop** in the empty message field to end a running reply. The turn reads **Stopped** if the request succeeds.
 
-   Typing a follow-up or attaching a file replaces **Stop** with **Send**. Clear the draft and remove attachments to bring **Stop** back.
+Typing a follow-up or attaching a file replaces **Stop** with **Send**. Clear the draft and remove attachments to bring **Stop** back.
+
+### Ask another fleet
+
+Suppose you’re in the `release` chat and want `build` to check a failed test. Both fleets must be active in the same workspace.
+
+1. Start your message with `@` and choose `build` from the list.
+2. Complete the message and send it. For example, send `@build Which test failed in the nightly run?`
+3. Look for **Sent to @build**. Choose **Open chat** to follow the work in `build`, or stay in `release` for the answer.
+
+The first successful answer appears in `release` and wakes it once to act on the result. Both fleets can use model tokens.
+Stopping the request or archiving `release` before the answer arrives prevents that wake-up.
+
+Choosing a fleet from the list moves its `@name` to the start of your message.
+A name you leave later in the text does not redirect the message.
+
+### Choose reasoning effort
+
+The model menu below the message field applies to future chat, webhook and scheduled runs. Changing models keeps your draft and clears your previous effort choice.
+
+When **Reasoning effort** appears next to the model, choose a level. It applies from the next run until you change the setting or model.
+The available levels depend on the model and its provider endpoint.
+
+The following DeepSeek models offer **Low**, **High** and **Max** at their providers’ standard endpoints.
+Both default to **High**. **Max** can take longer and use more tokens.
+
+| Provider | Model |
+| --- | --- |
+| Fireworks | `accounts/fireworks/models/deepseek-v4p1-flash` |
+| BlazeInfer | `deepseek-ai/deepseek-v4.1-flash-1214` |
+
+Choose **Use model default** to clear your preference. If an administrator set a supported level for the platform model, that level takes precedence over the provider default.
+
+If a saved level becomes unavailable, the run uses the model default. A note beside the completed reply explains the change. The fleet keeps your saved preference.
 
 ### Read a formatted reply
 
-Use **Show more** to expand a long reply from history. Scroll a wide table sideways without moving the rest of the conversation. Follow a footnote number to its note, then use the return link to resume reading.
+Use **Show more** to expand a saved reply. Scroll wide tables sideways. Footnotes include a return link.
 
 Choose **Load image** to request an external image from its host.
 
@@ -164,7 +199,7 @@ Chat shows each schedule change with its timing, time zone, saved message and st
 
 Each time a schedule fires, chat shows the message and the outcome. Expand a group of runs and choose **Run details** to inspect one. **Technical details** shows the request, and **Escape** closes the details.
 
-To edit, pause or delete a schedule, use the icons beside it under **Wakes on**. Deleting takes effect immediately. From the terminal, use `agentsfleet fleet schedule`.
+To edit, pause or delete a schedule, use the icons beside it under **Summary → Environment → Wakes on**. Deleting takes effect immediately. From the terminal, use `agentsfleet fleet schedule`.
 
 History keeps the message each run received.
 
@@ -183,8 +218,7 @@ Budget: <varies>
 Waiting: <varies>
 ```
 
-`Waiting` counts approvals that need your decision. When any fleet is waiting,
-the client adds this line:
+`Waiting` counts approvals that need your decision. The CLI adds a reminder when any fleet needs approval.
 
 ```text
 Some fleets are waiting on approval. Review with: agentsfleet fleet approvals list
@@ -197,8 +231,6 @@ Some fleets are waiting on approval. Review with: agentsfleet fleet approvals li
 An archived fleet returns `UZ-AGT-020` when you try to rename it or change its status. It still appears in `agentsfleet fleet show`. Create another fleet to continue the work.
 
 For API updates, send the fleet's current version tag in `If-Match`. A missing tag returns HTTP `428`, and an outdated tag returns HTTP `412`.
-
-If a fleet refuses new work, check its state with `agentsfleet fleet show <FLEET_ID>`. An archived fleet cannot accept more messages.
 
 If a model change fails, read the message beneath the picker. Reload the fleet to check its saved model before choosing again.
 
@@ -225,7 +257,9 @@ A message can contain up to 1,048,576 characters and cannot contain a null chara
 
 First check whether the fleet already changed anything in an outside service. A new run can repeat the action and incur another charge.
 
-Any partial reply stays in chat. Choose **Try again** or **Retry request** on the failed reply to start a new run with the original request. If the message had files, attach them again and send a new message.
+Choose **Try again** or **Retry request** on the failed reply.
+The new run reuses the request, its saved attachments and the original reply destination.
+Any partial reply stays in chat.
 
 Open **View details** or **Technical details** on the reply for the reason. For the turn identifier and recorded cause, see [Troubleshoot a fleet](/fleets/troubleshooting#how-to-fix-it).
 
@@ -237,7 +271,8 @@ Check the fleet's state first, then run the command again.
 
 ### Live chat connection
 
-When live updates stop, Chat reconnects by itself. A connection counts as lost after 45 seconds without activity.
+If live updates stop, the browser reconnects after 45 seconds of silence by default.
+Once the server reports its heartbeat interval, the browser waits for three missed heartbeats.
 
 Chat makes five fast retries, up to 15 seconds apart. Then it shows **Live updates paused** and **Reconnect** above the message field, and keeps trying every 30 seconds.
 
@@ -261,7 +296,7 @@ agentsfleet fleet archive <FLEET_ID>
 ✓ <varies> archived.
 ```
 
-Deleting removes the fleet and all its records, in any status. It cancels live work first.
+**Deleting a fleet permanently removes its chat, files and memory.** Deletion cancels live work first. Past charges remain in [Usage](/billing/budgets).
 
 ```bash
 agentsfleet fleet delete <FLEET_ID>

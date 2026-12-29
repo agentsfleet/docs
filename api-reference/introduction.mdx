@@ -3,13 +3,13 @@ title: API introduction
 description: Send a message to a fleet and read its reply.
 type: explanation
 audience: user
-verified: 2026-12-26
+verified: 2026-12-29
 executable: false
 ---
 
 ## What it is
 
-Use the API to send work to a fleet and read its reply. Send requests to `https://api.agentsfleet.net`.
+The hosted API is at `https://api.agentsfleet.net`. A message returns a turn identifier (ID). Use that ID to read the reply when the fleet finishes.
 
 ## Why it exists
 
@@ -40,7 +40,7 @@ Incoming webhooks use the sender's signature. To set up a connected app, use the
 
 ### List fleets
 
-To find the workspace identifier (ID), call `GET /v1/tenants/me/workspaces` with `fleet:read` and read `id` in `items`. You can also ask the account owner.
+To find your workspace ID, call `GET /v1/tenants/me/workspaces` with `fleet:read` and read `id` in `items`. You can also ask the account owner.
 
 Replace `<WORKSPACE_ID>` with that ID and `<API_KEY>` with the key you saved. The key needs `fleet:read` and access to the workspace.
 
@@ -57,9 +57,10 @@ Find your fleet's `id` in `items`. If `next_cursor` has a value, pass it unchang
 ### Send a job and read the reply
 
 1. Send `POST /v1/workspaces/{workspace_id}/fleets/{fleet_id}/messages` with your bearer key and `Content-Type: application/json`. Your credential needs `fleet:write`.
-2. Put your instructions in the JSON string `message`. Include a unique `operation_id` if you might retry.
-3. Save the `turn_id` from HTTP `202`. This status means the API accepted your message. The reply comes later.
-4. Call `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}` with `fleet:read`. Use the same workspace and fleet IDs. Read `response_text` for the answer.
+2. Put your instructions in the JSON string `message`. Include a unique `operation_id` so you can retry safely.
+3. Save the `turn_id` from HTTP `202`. If the message joined a running turn, the response also names that turn in `folded_into_turn_id`.
+4. To read the answer, use `folded_into_turn_id` when present. Otherwise use `turn_id`.
+5. Call `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/turns/{turn_id}` with `fleet:read` and the ID from step 4. Read `response_text`.
 
 If `response_text` is `null`, check `status` for progress. A failed turn names its cause in `failure_label` and `failure_detail`.
 
@@ -67,8 +68,19 @@ To see the conversation history, call `GET /v1/workspaces/{workspace_id}/fleets/
 
 A message can hold up to 1,048,576 characters. A longer one returns [`UZ-REQ-004`](/api-reference/error-codes#UZ-REQ-004).
 
-For message requests, `operation_id` is a string of 1 to 2,647 bytes and cannot contain a null character. Each send without it creates a new message.
+For a JSON message, `operation_id` takes 1 to 2,631 bytes and cannot contain a null character. Each send without it creates a new message.
 To retry a message, use the same sender and send the same body with the same `operation_id`.
+
+### Return an answer to another fleet
+
+Send the message to the fleet that should do the work.
+Set `reply_to_fleet_id` to the ID of the fleet that should receive the answer.
+Choose a different active fleet in the same workspace.
+
+For example, send a question to `scout` with the ID of `dispatcher` in `reply_to_fleet_id`.
+If `dispatcher` is still active, the first successful answer from `scout` starts a turn there. That run can use credit.
+
+Further replies stay there unless a fleet sends a new message.
 
 ### Attach files
 
@@ -87,6 +99,23 @@ Save `fleet.id` and `accepted.turn_id` to read the reply. To retry within 24 hou
 
 If you change the request body and reuse the same `operation_id`, the API returns [HTTP `409`](/api-reference/error-codes#UZ-FLEET-004).
 If someone deleted that fleet, the API returns [HTTP `410`](/api-reference/error-codes#UZ-FLEET-006). Use a new `operation_id` only to create a new fleet.
+
+### Set a fleet's reasoning effort
+
+Call `GET /v1/workspaces/{workspace_id}/models?purpose=runtime`.
+Find the model by `items[].ref`. If the entry includes `reasoning`, check `levels` for the available choices and `effective_default` for the inherited level.
+
+On creation, set `model_ref` and `reasoning_effort`, for example `"high"`. Omit `reasoning_effort` to inherit the default.
+For a retry, keep the same `operation_id` and all original fields, including the effort.
+
+To update a fleet, read its current `etag` with `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}`.
+Send `PATCH` to the same URL with that value in `If-Match`.
+Set `reasoning_effort` to a level or use `"default"` to clear the preference.
+
+Changing models also clears the preference unless you specify a new level.
+
+If the model cannot use a recognized level, the run uses its default and keeps the saved preference.
+Check `effort_fallback.requested` on the turn. The API includes `effort_fallback.default_level` when it knows the default.
 
 ### Read an error
 

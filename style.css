@@ -64,7 +64,7 @@ body {
   border-radius: inherit;
 }
 
-#content a[href="https://accounts.agentsfleet.net/waitlist"] {
+#content a[href="https://app.agentsfleet.net"] {
   color: var(--docs-link);
   font-weight: 650;
   border-bottom: 0;
@@ -72,7 +72,7 @@ body {
   text-underline-offset: 0.15em;
 }
 
-#content a[href="https://accounts.agentsfleet.net/waitlist"]:focus-visible {
+#content a[href="https://app.agentsfleet.net"]:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
@@ -184,4 +184,70 @@ code, pre, kbd, samp {
     background: var(--docs-landscape) center 58% / cover no-repeat;
     mask-image: linear-gradient(transparent, black 18%);
   }
+}
+
+/* The first action on the welcome page and the AI app guide. */
+#content-area .connect-fleet {
+  container-type: inline-size;
+  margin-block: 1.25rem 1.75rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--docs-divider);
+  border-radius: 1rem;
+  background: var(--docs-panel);
+  color: var(--docs-text);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.connect-main, .connect-options, .connect-fleet button {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+}
+.connect-main { gap: 1rem; padding-block: 1.1rem; }
+#content-area .connect-main img { margin: 0; width: 4.75rem; height: auto; flex: none; }
+.connect-message { flex: 1; }
+.connect-message strong { display: block; color: var(--docs-text-primary); font-size: 1rem; font-weight: 700; }
+.connect-options { justify-content: space-between; border-top: 1px solid var(--docs-divider); padding-block: .25rem; }
+#content-area .connect-options a, .connect-fleet button {
+  min-height: 2.75rem;
+  color: var(--docs-link);
+  cursor: pointer;
+  font-weight: 650;
+  border: none;
+  text-decoration: none;
+}
+#content-area .connect-options a { display: inline-flex; align-items: center; gap: .375rem; }
+.connect-fleet svg { flex: none; }
+#content-area .connect-prompt {
+  justify-content: center;
+  color: var(--docs-cta-text);
+  background: var(--docs-link);
+  padding: .5rem 1rem;
+  border-radius: .75rem;
+}
+#content-area .connect-prompt:hover { filter: brightness(1.08); }
+.connect-server { min-width: 0; text-align: left; }
+#content-area .connect-server code {
+  background: none;
+  padding: 0;
+  border: none;
+  font-size: .8125rem;
+  color: var(--docs-text-primary);
+  font-weight: 500;
+  user-select: all;
+}
+#content-area .connect-options a:hover, #content-area .connect-server:hover code { text-decoration: underline; text-underline-offset: .2em; }
+.connect-fleet :is(button, a):focus-visible { outline: 2px solid var(--docs-link); outline-offset: 3px; }
+.connect-fleet output:not(:empty), .connect-fallback { display: block; padding-bottom: .875rem; color: var(--docs-link); }
+.connect-fallback { overflow-wrap: anywhere; user-select: all; }
+@container (width < 35rem) {
+  .connect-main { flex-wrap: wrap; gap: .8rem; }
+  .connect-prompt { width: 100%; }
+  .connect-options { flex-wrap: wrap; gap: 0; }
+  .connect-options .connect-server { display: grid; grid-template-columns: 1fr auto; gap: .15rem .5rem; padding-block: .5rem; }
+  .connect-server span { grid-column: 1 / -1; }
+}
+@container (width < 18rem) {
+  .connect-main { flex-direction: column; text-align: center; }
+  .connect-options .connect-server { width: 100%; }
 }

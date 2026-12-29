@@ -3,17 +3,17 @@ title: Install the client
 description: Build the agentsfleet command-line client and run it from your terminal.
 type: how-to
 audience: user
-verified: 2026-12-26
+verified: 2026-12-29
 executable: true
 ---
 
 ## What this does
 
-Build the command-line interface (CLI) from source and make `agentsfleet` available in your terminal. The public `@agentsfleet/cli` package is awaiting release.
+Build the command-line interface (CLI) from source and link `agentsfleet` to your terminal.
 
 ## Before you begin
 
-Install Git and [Bun](https://bun.sh) 1.5.0 or later. Choose a directory where you can keep the source checkout. The installed command runs the files in that checkout.
+Install Git and [Bun](https://bun.sh) 1.5.0 or later. Keep the checkout after installation. The linked command uses files from that directory.
 
 ## Steps
 
@@ -103,7 +103,7 @@ If your shell cannot find `agentsfleet`, add the directory printed by `bun pm bi
 
 If you move the checkout, run `bun link` again from its new `cli/` directory.
 
-To update the client, run `git pull` in the checkout, then repeat steps 4 and 5.
+To update the client, run `git pull` in the checkout. Repeat steps 4 and 5 from the `cli/` directory.
 
 ## Remove or undo
 

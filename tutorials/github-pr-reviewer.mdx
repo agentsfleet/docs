@@ -3,7 +3,7 @@ title: Review GitHub pull requests
 description: Start a fleet from the terminal and have it review GitHub pull request changes.
 type: tutorial
 audience: user
-verified: 2026-12-26
+verified: 2026-12-29
 executable: false
 ---
 
@@ -13,7 +13,7 @@ Create a fleet that reviews each pull request (PR) in one GitHub repository. Its
 
 ## Before you begin
 
-[Install the command-line interface (CLI)](/cli/install) and sign in. Select a workspace with an available model and balance.
+[Install the command-line interface (CLI)](/cli/install) and sign in. Select a workspace with an available model. If you use the platform model, check your [account balance](/billing/budgets).
 
 Ask the account owner to connect GitHub under **Apps & tools**. The GitHub App needs access to the repository you want to review. [Connect a provider](/fleets/connectors) covers the installation.
 
@@ -40,8 +40,8 @@ Ask the account owner to connect GitHub under **Apps & tools**. The GitHub App n
    ✓ Repository OWNER/REPOSITORY configured (<varies>).
    ```
 
-3. Open the fleet in the dashboard. In **Summary**, check that **Can access** lists **GitHub** and **Repositories** lists the repository.
-4. Check that **Wakes on** lists the repository and `pull_request`.
+3. Open the fleet in the dashboard. Check **Summary → Sources** for the repository.
+4. Expand **Summary → Environment**. Confirm **Can access** allows GitHub and **Wakes on** lists the repository and `pull_request`.
 5. Open a PR in that repository. Read the findings on the PR or in the fleet’s chat.
 
 ## Verify it works
@@ -58,13 +58,17 @@ agentsfleet fleet turns <FLEET_ID> --actor github-app
 
 Open the chat and check that the review names the right PR and describes your changes.
 
-If no turn appears, check the repository and event in **Wakes on**. If a turn starts but cannot read the changes, check **Can access** for a GitHub restriction and check **Repositories**.
+If no turn appears, check the repository and event in **Wakes on**. If a turn starts but cannot read the changes, check **Can access** for a GitHub restriction and **Sources** for the checkout.
 
 ## What you learned
 
-You connected a fleet to GitHub and checked its first review.
+The trigger starts each review. The checkout gives the fleet local files to inspect.
 
-To stop future reviews, remove the trigger under **Wakes on**. Remove the repository under **Repositories**, or restrict **GitHub** under **Can access**, when the fleet no longer needs it.
+To stop future reviews, [delete the trigger](/fleets/webhooks#remove-or-undo) under **Wakes on**.
+
+If you [remove the checkout](/fleets/connectors#check-out-a-repository), future runs skip it. A run in progress keeps its files. The trigger can still start another run and use credit.
+
+To block this fleet from using GitHub, [restrict its access](/fleets/approvals#remove-or-undo).
 
 ## Related pages
 

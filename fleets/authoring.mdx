@@ -3,7 +3,7 @@ title: Start and guide a fleet
 description: Start a fleet with its first message and guide it in chat.
 type: how-to
 audience: user
-verified: 2026-12-26
+verified: 2026-12-29
 executable: false
 ---
 
@@ -13,12 +13,12 @@ The first message creates your fleet, opens its chat, and starts the work you de
 
 ## Before you begin
 
-Sign in and select a workspace with a usable model and enough balance for a reply. The workspace owner's [model settings](/fleets/model-providers) determine which models you can choose.
+Sign in and select a workspace with an [available model](/fleets/model-providers). If you use the platform model, check your [account balance](/billing/budgets).
 
 ## Steps
 
 1. Open **New fleet** in the workspace sidebar.
-2. Keep the workspace default, or pick another model from the menu below the message field.
+2. Keep the account default or choose a model below the message field. You can also [choose reasoning effort](/fleets/running#choose-reasoning-effort) on supported models.
 3. Describe the task and what the result should include. You can edit a suggestion or write your own request.
 4. Send the message. The dashboard opens the new fleet’s conversation.
 
@@ -34,7 +34,10 @@ Send the first message with [`agentsfleet fleet create`](/cli/agentsfleet#chat),
 
 ## Verify it works
 
-Find the fleet under **Your Fleets** and read the reply to your first message. In **Summary**, check **Wakes on** for triggers and schedules, **Can access** for workspace access, and **Remembers** for pinned instructions. **Repositories** appears after you [add one](/fleets/connectors#check-out-a-repository).
+Open the conversation under **Your Fleets** and read the first reply.
+Check **Summary → Sources** for any [repositories you added](/fleets/connectors#check-out-a-repository).
+
+Expand **Summary → Environment**. **Wakes on** lists triggers and schedules, **Can access** lists permissions, and **Remembers** shows pinned instructions.
 
 ## Common problems
 
@@ -42,9 +45,9 @@ Find the fleet under **Your Fleets** and read the reply to your first message. I
 
 Creating a fleet has no time limit. After five seconds, **Cancel** appears, and canceling returns your message to the message field.
 
-If the first message shows **Sending was interrupted**, choose **Resend**. The browser reuses that request, so a lost response does not create a second fleet.
+If you see **Sending was interrupted**, choose **Resend** without changing the repositories. The browser retries the original request so you avoid creating a second fleet.
 
-If creation reports an unavailable model, choose another in the picker. Ask the workspace owner to check [model settings](/fleets/model-providers) if the list is empty.
+If creation reports an unavailable model, choose another in the picker. Ask the account owner to check [model settings](/fleets/model-providers) if the list is empty.
 
 For a failed turn, open its details in chat. Check what stopped the run before sending another message, which can incur another model charge.
 

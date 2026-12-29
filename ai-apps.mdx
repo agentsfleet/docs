@@ -1,0 +1,154 @@
+---
+title: Talk to a fleet from your AI app
+description: Ask a fleet a question from Claude, ChatGPT, Grok Build or another app. Check the reply in your fleet’s chat.
+type: how-to
+audience: user
+verified: 2026-12-29
+executable: false
+---
+
+import { ConnectFleet } from "/snippets/connect-fleet.jsx";
+
+<ConnectFleet />
+
+## What this does
+
+Ask a fleet a question without leaving your app. The fleet uses its own instructions and tools, and you can read the reply in either chat.
+
+## Before you begin
+
+Sign in to [agentsfleet](https://app.agentsfleet.net) or your organization’s dashboard. Find a fleet you can message or [create your first fleet](/quickstart).
+
+Your app needs browser sign-in and support for remote Model Context Protocol (MCP) servers.
+
+The copy buttons on this page connect to hosted agentsfleet. If your organization hosts agentsfleet, use the prompt and server address from its dashboard.
+
+## Steps
+
+### Start with the prompt
+
+1. Choose **Copy setup prompt** above or **Copy prompt** above your dashboard account picture.
+2. Paste it into your app and send it. To read the text first, choose **Show prompt** in the dashboard popup.
+3. Follow the sign-in link. If your app asks for a server address, use [manual setup](#set-up-an-app-by-hand).
+
+<Accordion title="What does the hosted prompt say?">
+  ```text
+  Connect me to agentsfleet in this app using https://agentsfleet.net/agents. Let me approve access and choose a fleet. Then ask it “What can you help me with?” and show me its reply.
+  ```
+</Accordion>
+
+### Check the request
+
+<Warning>
+  Choosing a fleet tells the app where to send your question. Your approval can cover other fleets you can access, too.
+  A fleet can use the apps and secrets it already has.
+</Warning>
+
+1. Check your account, the app name and where sign-in will take you. A desktop app can return you to a program on your computer.
+2. Check the domain next to **Identified by** if it appears. Choose **Deny** for an unchecked name or an unfamiliar request.
+3. Review **Requested access**. The app may ask to read your fleets and conversations or send messages as you.
+4. Choose **Show scopes** for the permission names. On hosted agentsfleet, `offline_access` lets the app stay signed in until you disconnect.
+5. Choose **Allow** only if you trust the app with those permissions. Return to your app and [check the reply](#verify-it-works).
+
+### Set up an app by hand
+
+For hosted agentsfleet, use the values below. On your own server, choose **Copy prompt → Manual setup** in the dashboard. Select your app for the right settings.
+
+<Tabs>
+  <Tab title="Claude">
+    1. Open **Customize → Connectors → + Add → Add custom connector**.
+    2. Name the connector `agentsfleet` and paste the server address.
+    3. Choose **Connect** to sign in.
+
+    ```text
+    https://mcp.agentsfleet.net/mcp
+    ```
+  </Tab>
+  <Tab title="Claude Code">
+    Run this command in your terminal to add agentsfleet to Claude Code across your projects.
+
+    ```bash
+    claude mcp add --scope user --transport http agentsfleet https://mcp.agentsfleet.net/mcp
+    ```
+
+    ```text
+    <varies>
+    ```
+
+    Run `/mcp` in Claude Code. You should see `agentsfleet` in the server list. Select it to sign in.
+  </Tab>
+  <Tab title="Grok Build">
+    Grok Build (formerly Cursor) uses `.cursor/mcp.json` for one project or `~/.cursor/mcp.json` for all local projects.
+
+    1. Add this entry inside `mcpServers`. Keep the other entries and separate them with commas.
+    2. Save the file.
+    3. Enable **agentsfleet** in **Customize** to sign in.
+
+    ```text
+    "agentsfleet": {"url": "https://mcp.agentsfleet.net/mcp"}
+    ```
+
+    [Hosted agents](https://docs.grok.com/build/agents-window/mcp) use servers from the web app or your team. They cannot read your local settings.
+  </Tab>
+  <Tab title="ChatGPT">
+    1. Open **Plugins → + → Add custom MCP server**.
+    2. Name the server `agentsfleet` and paste the address.
+    3. Start sign-in.
+
+    ```text
+    https://mcp.agentsfleet.net/mcp
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    1. In the Visual Studio Code command palette, run **MCP: Add Server**.
+    2. Select **HTTP** and paste the address.
+    3. Name the server `agentsfleet` and start it to sign in.
+
+    ```text
+    https://mcp.agentsfleet.net/mcp
+    ```
+  </Tab>
+  <Tab title="Other app">
+    1. Add a remote MCP server in your app.
+    2. Paste the address and choose browser sign-in.
+
+    ```text
+    https://mcp.agentsfleet.net/mcp
+    ```
+  </Tab>
+</Tabs>
+
+[Check the request](#check-the-request) in your browser. Keep passwords, keys and tokens out of chat.
+
+## Verify it works
+
+Choose a workspace and fleet when your app asks. If you connected by hand, send this message in your app.
+
+```text
+List my fleets and let me pick one. Ask that fleet “What can you help me with?” and show me its reply.
+```
+
+Open the same fleet in the dashboard. You should see your question and the same answer your app showed you.
+
+If the question is already there, wait for the reply. Sending it again can start another run.
+
+## Common problems
+
+- **No setup button.** Run [`agentsfleet ai-apps`](/cli/agentsfleet#use-your-fleets-from-another-app) to check whether your server publishes an address.
+- **No option to add a server.** Ask your app administrator whether your workspace allows custom servers.
+- **Sign-in stops before approval.** Hosted sign-in requires a client identifier (ID) that links to a Client ID Metadata Document (CIMD). Ask your app provider whether it supports this.
+- **No fleets appear.** Check the signed-in account and workspace in the dashboard.
+- **You can read but cannot send.** Check that you can send a message in the dashboard and that you granted the app write access.
+
+## Remove or undo
+
+Disconnect **agentsfleet** in your app’s connector settings. Remove its server entry if you added one by hand. The fleet and its chat remain in the dashboard.
+
+Disconnecting does not invalidate an existing access token. On the hosted service, the token expires one day after Clerk issues it.
+If you host your own server, check the expiry set by your identity provider.
+
+## Related pages
+
+- [Install the command-line tool or copy the setup prompt](https://agentsfleet.net/agents)
+- [Find a fleet and read its chat](/fleets/running)
+- [Give a fleet access to another app](/fleets/connectors)

@@ -1,21 +1,25 @@
 ---
-title: Welcome to agentsfleet
-description: Give a fleet a task. Follow its work in chat and decide what happens next.
+title: Start with agentsfleet
+description: Create a fleet, ask it a question and find its reply in the same conversation.
 type: explanation
 audience: user
-verified: 2026-12-26
+verified: 2026-12-29
 executable: false
 ---
 
+import { ConnectFleet } from "/snippets/connect-fleet.jsx";
+
+<ConnectFleet />
+
 ## What it is
 
-A **fleet** is an agent with its own conversation. Send a message to start a task. Return to the same chat to change direction or read the result.
+A **fleet** is an agent with its own chat, instructions and permissions. Your first message creates the fleet. Return to that chat to ask a follow-up or read the result.
 
 <div className="fleet-intro">
   <div>
-    <p><strong>Meet Guffy, your fleet coordinator.</strong></p>
+    <p><strong>Which change broke the export?</strong></p>
 
-    <p>An export fails before a release. Guffy can ask one agent to fix it and another to test the fix.</p>
+    <p>Give Guffy the failing example. Guffy can ask one agent to prepare a fix and another to test it with the same file.</p>
 
     <p><a href="/quickstart">Create your first fleet</a></p>
   </div>
@@ -26,18 +30,18 @@ A **fleet** is an agent with its own conversation. Send a message to start a tas
 
 ## Why it exists
 
-You can give a fleet a job that repeats. For example, [connect GitHub](/tutorials/github-pr-reviewer) and ask for a review whenever someone opens a pull request. The fleet posts its review on GitHub.
+For recurring work, set the instructions once. For example, [set up a GitHub reviewer](/tutorials/github-pr-reviewer) to post a review when someone opens a pull request.
 
 ## How it behaves
 
-Send a follow-up in chat, set a schedule or let an event start the next run.
+A fleet can respond to a schedule or an app event while your browser is closed.
 
 <CardGroup cols={2}>
   <Card title="Follow a task" icon="comments" href="/fleets/running">
-    Find your fleet, check progress and answer a question.
+    Check progress, answer a question or ask another fleet for help.
   </Card>
-  <Card title="Connect an app" icon="plug" href="/fleets/connectors">
-    Give a workspace access to an issue tracker, a repository or a support desk.
+  <Card title="Give a fleet access to apps" icon="plug" href="/fleets/connectors">
+    Connect an issue tracker or support desk and check which fleets can use it.
   </Card>
   <Card title="Respond to events" icon="bolt" href="/fleets/webhooks">
     Start a run when a service sends a webhook.
@@ -49,11 +53,12 @@ Send a follow-up in chat, set a schedule or let an event start the next run.
 
 ## Limits
 
-Every fleet can use the apps connected to its workspace. [Restrict an app](/fleets/approvals#remove-or-undo) on a fleet that should not use it. All fleets on an account share one [balance](/billing/budgets).
+Connected apps and the [balance](/billing/budgets) span all workspaces on your account.
+[Restrict an app](/fleets/approvals#remove-or-undo) to block it on one fleet.
 
 ## Related pages
 
-- [Request access to agentsfleet](https://accounts.agentsfleet.net/waitlist)
+- [Sign up for agentsfleet](https://app.agentsfleet.net)
 - [How agentsfleet works](/concepts)
 - [Manage workspaces](/workspaces/managing)
 - [Command reference](/cli/agentsfleet)

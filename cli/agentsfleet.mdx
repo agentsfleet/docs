@@ -3,7 +3,7 @@ title: Command reference
 description: Commands available in the agentsfleet command-line client.
 type: reference
 audience: user
-verified: 2026-12-26
+verified: 2026-12-29
 executable: false
 ---
 
@@ -50,7 +50,8 @@ agentsfleet platform models default use --provider <PROVIDER_ID> --workspace <WO
 }
 ```
 
-Use `agentsfleet platform models default list` to check the saved default. The client keeps the key hidden.
+Add `--effort max` to set Max on a supported platform model. Omit the flag or pass `--effort default` to use the provider’s default.
+Run `agentsfleet platform models default list` to check the setting without displaying the key.
 
 ## Example with output
 
@@ -122,7 +123,7 @@ Write these after `login`. Only `agentsfleet login` reads them.
    ✓ signed in as <varies> — <varies>
    ```
 
-2. Review the requested access in your browser.
+2. Check the account and **Requested access** in your browser. Choose **Show scopes** to see the names of the permissions.
 3. Choose **Allow** only if you started the sign-in. Otherwise, choose **Deny**.
 
 When the browser shows **Authorization granted**, close the tab and return to the terminal.
@@ -237,21 +238,71 @@ Piped output returns the same JSON object.
 | `agentsfleet api-keys list` | Lists every account API key, newest first. `--sort` accepts `created_at`, `-created_at`, `key_name`, or `-key_name`. |
 | `agentsfleet api-keys revoke <API_KEY_ID>` | Revokes an account API key. Calls using that key fail. |
 | `agentsfleet api-keys delete <API_KEY_ID>` | Deletes metadata for a revoked account API key. |
-| `agentsfleet connections list` | Lists connector setup and connection state. |
-| `agentsfleet connections show <PROVIDER>` | Shows one connector. |
+| `agentsfleet apps list` | Lists available apps and shows which ones are connected. |
+| `agentsfleet apps show <PROVIDER>` | Shows whether the account has connected this app. |
+
+### Use your fleets from another app
+
+Your artificial intelligence (AI) app can [ask a fleet a question](/ai-apps).
+
+Run `agentsfleet ai-apps` to see the remote Model Context Protocol (MCP) server address.
+The command reads the server you selected and leaves your app settings alone.
+
+```bash
+agentsfleet ai-apps --json
+```
+
+This example shows the production address. For any other server, use the address your command prints.
+
+```text
+{
+  "resource": "https://mcp.agentsfleet.net/mcp"
+}
+```
+
+Review access in your browser.
+For specific steps, add an app name such as `claude`, `claude-code`, `grok-build`, `chatgpt`, `vscode` or `other`.
+
+Ask your app to list your fleets. Pick one and ask it “What can you help me with?”
+
+If the address is missing or invalid, the command exits with an error. Check your server with `--api`.
+
+With `--json`, read `error.code` from standard error.
+
+| Exit | Code | What to check |
+| --- | --- | --- |
+| 2 | `NetworkError` | Check connectivity to your selected API. |
+| 3 | `ServerError` | The server declined discovery or has no published address. Check `--api`. |
+| 4 | `INVALID_ARGUMENT` | Check the app name. If the address is invalid, ask the server administrator to check discovery. |
+
+[Manual setup and installation](https://agentsfleet.net/agents) also cover apps that cannot run a setup prompt.
 
 ### Remote Model Context Protocol (MCP) servers
 
+Use these commands to give your fleets tools from other servers.
+To ask a fleet a question from an AI app, use `agentsfleet ai-apps` instead.
+
 | Command | Effect |
 |---|---|
-| `agentsfleet mcp list` | Lists remote Hypertext Transfer Protocol Secure (HTTPS) MCP servers in the workspace. |
-| `agentsfleet mcp add <SLUG> --url <URL>` | Connects a remote HTTPS MCP server. Accepts `--name`, `--auth-kind <none\|bearer_secret\|header_secret>`, `--secret`, `--header`, and `--disabled`. `--secret` names a secret you already saved. |
-| `agentsfleet mcp enable <SERVER>` | Enables a workspace MCP server for fleets. |
-| `agentsfleet mcp disable <SERVER>` | Disables a workspace MCP server without deleting it. |
-| `agentsfleet mcp probe <SERVER>` | Tests connectivity and lists tools advertised by the server. |
-| `agentsfleet mcp remove <SERVER>` | Removes a remote MCP server from the workspace. |
+| `agentsfleet mcp list` | Lists the account’s remote MCP servers. |
+| `agentsfleet mcp add <SLUG> --url <URL>` | Registers a public `https://` endpoint. Use `--name` for a display name and `--disabled` to test before sharing. |
+| `agentsfleet mcp enable <SERVER>` | Makes a server available to unrestricted fleets across the account. |
+| `agentsfleet mcp disable <SERVER>` | Disables an account server without deleting it. |
+| `agentsfleet mcp probe <SERVER>` | Shows the tool count and response time. Add `--json` for the list of tools. |
+| `agentsfleet mcp remove <SERVER>` | Removes a remote server from the account. |
 
-Pass `--workspace <WORKSPACE_ID>` to target another workspace. `<SERVER>` accepts a server slug or identifier.
+`--workspace <WORKSPACE_ID>` selects the account that owns the workspace. `<SERVER>` accepts a slug or identifier.
+
+Use 1 to 64 lowercase letters, digits or hyphens for `<SLUG>`. Start and end with a letter or digit.
+
+| Authentication | Flags for `mcp add` |
+|---|---|
+| Public server | No credential. The default is `--auth-kind none`. |
+| Bearer token | `--auth-kind bearer_secret --credential=@-` |
+| Custom header | `--auth-kind header_secret --header <HEADER> --credential=@-` |
+
+Pipe the token or header value from your secret manager to standard input.
+Use the header name from the provider. See [remote server setup](/fleets/connectors#remote-mcp-servers).
 
 ### Members and invites
 
@@ -295,13 +346,28 @@ Talk to it with: agentsfleet fleet steer <FLEET_ID>
 | Option | Effect | Default |
 |---|---|---|
 | `--name <NAME>` | Names the fleet. | A name based on the fleet identifier |
-| `--model <REF>` | Selects an eligible `items[].ref` from `GET /v1/workspaces/{workspace_id}/models?purpose=runtime`. | The workspace default model |
+| `--model <REF>` | Selects an eligible `items[].ref` from `GET /v1/workspaces/{workspace_id}/models?purpose=runtime`. | The account default model |
+| `--effort <LEVEL>` | Requests a reasoning level for this fleet. See [model choices](#reasoning-effort). | `default` |
 | `--attach <PATH>` | Attaches a file up to 20 MiB, and the message becomes optional. Repeat `--attach` for more files. `fleet steer` accepts it too. | No attachments |
 
 With `--json`, creation prints `fleet_id` and `turn_id`.
-Run `agentsfleet fleet steer @nightly-health` without a message to open an interactive chat with the fleet.
+Run `agentsfleet fleet steer @nightly-health` without a message to open that fleet's chat.
+To bring a reply back to a second fleet, [start in the second fleet’s dashboard chat](/fleets/running#ask-another-fleet).
 
-The private draft and Plugin commands are retired. [Retired Plugins](/fleets/library) describes the change.
+### Reasoning effort
+
+To request Max, add `--effort max` to `agentsfleet fleet create`.
+For an existing fleet, use `agentsfleet fleet model use <FLEET_ID> <MODEL_REF> --effort max`.
+
+To keep your current model, copy `items[0].model_ref` from `agentsfleet fleet show <FLEET_ID> --json`.
+For another model, use `items[].ref` from the [workspace model list](/api-reference/introduction#set-a-fleets-reasoning-effort).
+
+The client accepts `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` and `default`.
+[Available levels](/fleets/running#choose-reasoning-effort) depend on the model and provider.
+When a level is unavailable, the client reports the fallback and names the default if known.
+
+Use `--effort default` to clear a saved choice.
+If you omit the flag, keeping the same model preserves the choice and switching models clears it.
 
 ### Fleets
 
@@ -327,11 +393,11 @@ Archive a fleet to keep its history readable. Deleting the fleet also removes it
 | `agentsfleet fleet steer <FLEET_ID> [MESSAGE]` | Sends a message, attached files, or both and streams the reply. Omit both the message and `--attach` in a terminal to open chat. Use the fleet identifier or `@NAME`. |
 | `agentsfleet fleet triggers list <FLEET_ID>` | Lists the events that can wake a fleet. |
 | `agentsfleet fleet triggers delete <FLEET_ID> <TRIGGER_ID>` | Removes a trigger. Future events from it stop waking the fleet. |
-| `agentsfleet fleet model use <FLEET_ID> <MODEL_REF>` | Selects the model for future runs. Use a model reference from the workspace model list. |
+| `agentsfleet fleet model use <FLEET_ID> <MODEL_REF> [--effort <LEVEL>]` | Sets the model and optional [reasoning effort](#reasoning-effort) for future runs. |
 | `agentsfleet fleet network use <FLEET_ID> private` | Blocks the public internet. Add `--packages` to allow package registries or `--no-packages` to block them. |
 | `agentsfleet fleet network use <FLEET_ID> allow-all` | Lets the fleet reach public sites, including package registries. New fleets start this way. |
 | `agentsfleet fleet access list --fleet <FLEET_ID>` | Lists connected apps, host-bound secrets, and remote servers a fleet inherits, along with active restrictions. |
-| `agentsfleet fleet access restrict <NAME> --fleet <FLEET_ID> [--namespace <vault\|mcp>]` | Blocks a fleet from inheriting a workspace app, secret, or remote server. Defaults to `vault`; pass `mcp` for a remote server slug. |
+| `agentsfleet fleet access restrict <NAME> --fleet <FLEET_ID> [--namespace <vault\|mcp>]` | Blocks a fleet from inheriting an account app, workspace secret or remote server. Defaults to `vault`; pass `mcp` for a remote server slug. |
 | `agentsfleet fleet access allow <RESTRICTION_ID> --fleet <FLEET_ID>` | Lifts an access restriction so the fleet inherits workspace access again. |
 | `agentsfleet fleet repos list --fleet <FLEET_ID>` | Lists checkout repositories configured for one fleet. |
 | `agentsfleet fleet repos add <REPOSITORY> --fleet <FLEET_ID> [--provider <github\|gitlab>] [--base <BRANCH>]` | Attaches a checkout repository to a fleet. `--provider` defaults to `github`. |
@@ -408,7 +474,7 @@ If the response lacks a required field, the client reports `SCHEDULE_RESPONSE_IN
 
 ### Secrets and memory
 
-To keep credentials out of shell history, pipe a JSON object from your secret manager into `agentsfleet secrets create <NAME> --data=@-`.
+To keep credentials out of shell history, pipe a JSON object from your secret manager into `agentsfleet secrets create <NAME> --host <HOST> --data=@-`.
 
 <Warning>
 `agentsfleet secrets update` replaces the entire value. Deletion has no dry run and permanently removes the value. Fleets that need the secret fail the next time they use it.
@@ -416,7 +482,7 @@ To keep credentials out of shell history, pipe a JSON object from your secret ma
 
 | Command | Effect |
 |---|---|
-| `agentsfleet secrets create <NAME> [--kind <KIND>] [--host <HOST>] --data=@-` | Reads a JSON object from standard input. `--kind` defaults to `custom_secret` (`custom_secret`, `provider_key`, `custom_endpoint`, `webhook_secret`, or `platform_key`). `--host` sets the destination host. |
+| `agentsfleet secrets create <NAME> [--kind <KIND>] [--host <HOST>] --data=@-` | Reads a JSON object from standard input. `--kind` defaults to `custom_secret` (`custom_secret`, `provider_key`, `custom_endpoint`, `webhook_secret`, or `platform_key`). For `custom_secret`, you must specify the destination with `--host`. |
 | `agentsfleet secrets create <NAME> --provider <ID> --api-key <KEY> --model <MODEL>` | Stores a model provider credential. Choose a provider and model from `agentsfleet models list`. The client checks both against the catalog when available. |
 | `agentsfleet secrets create <NAME> --provider openai-compatible --base-url <URL> --model <MODEL> --api-key <KEY>` | Stores a custom provider endpoint. Use a public `https://` URL and a model from the catalog. Leave out `--api-key` if the endpoint needs none. |
 | `agentsfleet secrets update <NAME> [--host <HOST>]` | Replaces the full value under the same name while keeping its stored kind. Accepts `--data` (plus `--host` for `custom_secret`) or the provider options. |

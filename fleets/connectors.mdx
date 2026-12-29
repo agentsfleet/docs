@@ -1,49 +1,45 @@
 ---
 title: Connect an app
-description: Connect a workspace to GitHub, Slack, Linear, Jira, Zoho Desk, Pushover, Notion, Sentry and other apps, or to a remote MCP server.
+description: Give fleets across your account access to connected apps and remote MCP servers.
 type: how-to
 audience: user
-verified: 2026-12-26
+verified: 2026-12-29
 executable: false
 ---
 
 ## What this does
 
-Connect a service once for your workspace. Every fleet in that workspace can then use it. [Restrict an app](/fleets/approvals#remove-or-undo) on a fleet that should not use it.
+An account owner connects a service once. Fleets in **every workspace on that account** can use it.
+[Restrict access](/fleets/approvals#remove-or-undo) for any fleet that should not use the service.
 
-**Apps & tools** lists the first six apps under **App connections**. The others appear under **MCP servers**, because they connect through the Model Context Protocol (MCP).
+To ask a fleet a question from Claude or Grok Build, [connect your app to agentsfleet](/ai-apps).
 
-| App | Example task |
-| --- | --- |
-| GitHub | Review a pull request in a selected repository. |
-| Slack | Answer a mention in a channel or a direct message. |
-| Linear | Watch issues and comments, check status, and post replies. |
-| Jira | Watch tickets and comments, read issues, and post replies. |
-| Zoho Desk | Watch support tickets, read ticket details, and post replies. |
-| Pushover | Send a push notification to your phone with `notify`. |
-| Notion | Search and update workspace pages. |
-| Sentry | Inspect issues and events. |
-| HubSpot | Track deals. |
-| Apollo | Find prospects. |
-| Clay | Enrich leads. |
-| Attio | Update customer records. |
-| Buffer | Schedule social posts. |
-| X | Search public posts. |
+Open **Apps & tools** and choose the section for your service. Remote servers use the Model Context Protocol (MCP).
 
-You can also add your own remote MCP server on the same page.
-
-If the provider asks you to paste a static API key, [store it as a secret](/fleets/secrets).
+| Service | Dashboard section | Example task |
+| --- | --- | --- |
+| GitHub | App connections | Review a pull request in a selected repository. |
+| Slack | App connections | Answer a mention in a channel or a direct message. |
+| Linear | App connections | Watch issues and comments, check status, and post replies. |
+| Jira | App connections | Watch tickets and comments, read issues, and post replies. |
+| Zoho Desk | App connections | Watch support tickets, read ticket details, and post replies. |
+| Pushover | App connections | Send a push notification to your phone with `notify`. |
+| Notion | MCP servers | Search and update workspace pages. |
+| Sentry | MCP servers | Inspect issues and events. |
+| HubSpot | MCP servers | Track deals. |
+| Apollo | MCP servers | Find prospects. |
+| Clay | MCP servers | Enrich leads. |
+| Attio | MCP servers | Update customer records. |
+| Buffer | MCP servers | Schedule social posts. |
+| X | MCP servers | Search public posts. |
 
 ## Before you begin
 
-You must own the account that holds the workspace.
-You also need permission to connect the provider account.
+You need account owner access and permission to authorize the provider.
+Review the permissions it requests. For a private HTTP API, you can [bind a workspace secret to its host](/fleets/secrets).
 
-**Connected** means the workspace saved your authorization. The row shows the account label when available. The provider can still reject a request if access expires.
-
-Each connection covers only the permissions you approved. Linear, Jira, and Zoho Desk connections support both reading and replying to issues or tickets.
-
-If you see **Requires platform setup**, ask your administrator to configure sign-in. Under **App connections**, **Request access** registers your interest.
+**Requires platform setup** means an administrator must configure sign-in first.
+Under **App connections**, **Request access** registers your interest.
 
 ## Steps
 
@@ -53,29 +49,40 @@ If you see **Requires platform setup**, ask your administrator to configure sign
 
 3. Approve the requested access on the provider’s website. Stay signed in to agentsfleet with the same account until the browser returns.
 
-4. Ask a fleet to use the provider. **Can access** in the fleet's **Summary** lists the apps it can use and any restrictions.
+4. Ask a fleet to use the provider. **Summary → Environment → Can access** lists the apps it can use and any restrictions.
 
 If you restricted the app on this fleet, choose **Allow** under **Can access**. The button reads **Review** when the fleet already [asked for the access](/fleets/approvals).
 
-A connected Slack workspace lets every active fleet answer mentions and direct messages. See [Answer mentions in Slack](/fleets/slack).
+Slack routes mentions and direct messages to eligible fleets. See [Answer mentions in Slack](/fleets/slack).
 
-For Pushover, **Connect** opens Pushover's subscription page and saves your validated Pushover user key for the workspace. Once connected, fleets can send alerts with `notify`. See [Fleet tools](/fleets/tools#notify-tool).
+For Pushover, **Connect** opens a subscription page. After you subscribe, fleets with access can [send alerts](/fleets/tools#notify-tool).
 
 ### Check out a repository
 
-Connecting GitHub lets fleets call GitHub. To give a fleet a copy of the code at the start of each run, add the repository to that fleet. Copy `<FLEET_ID>` from `agentsfleet fleet list`.
+A checkout gives the fleet a local copy of the repository when a run starts.
+
+- In **New fleet**, select **Choose repositories**, select the repositories and choose **Done**. To change a default branch, use **Configure branches** above the message field.
+- For an existing fleet, open **Summary → Sources → Add repositories**. Select the repositories and use **Configure branches** to change any default branches. Choose **Done** to save.
+
+If you see **Connect a repository provider**, follow the link to **Apps & tools** to connect your account.
+**Manage repository access** opens the same page when a provider is connected but offers no repositories.
+
+For a GitHub checkout, keep GitHub connected and allow the fleet to use it under **Summary → Environment → Can access**.
+
+From the terminal, copy `<FLEET_ID>` from `agentsfleet fleet list`. Replace `<OWNER>/<REPOSITORY>` with the full repository name, such as `acme/api`.
 
 ```bash
-agentsfleet fleet repos add <OWNER/REPOSITORY> --fleet <FLEET_ID>
+agentsfleet fleet repos add <OWNER>/<REPOSITORY> --fleet <FLEET_ID>
 ```
 
 ```text
-✓ Repository <OWNER/REPOSITORY> configured (<varies>).
+✓ Repository <OWNER>/<REPOSITORY> configured (<varies>).
 ```
 
-Runs check out the default branch. Add `--base <BRANCH>` for another branch. Checkout works only while GitHub is connected and not restricted on the fleet.
+Add `--base <BRANCH>` to select a different branch by name.
 
-The dashboard lists the repository under **Repositories** in the fleet's **Summary**, where you can remove it.
+To remove a saved checkout, open **Summary → Sources → Manage repositories and branches**.
+Clear the repository, choose **Done**, then choose **Confirm removal**.
 
 ### Remote MCP servers
 
@@ -84,10 +91,10 @@ Open **Apps & tools → MCP servers** and search for your provider. Available pr
 #### Sign in with a provider
 
 1. Choose **Sign in** beside the provider. Review the account and permissions before approving.
-2. When you return, every fleet in the workspace can use the app. Choose **Test connection** if you want to check that it answers.
-3. Check **Summary → Can access** in your fleet. Try asking “Find the onboarding page in Notion and share its link.”
+2. When you return, choose **Test connection** to check that the server answers.
+3. Check **Summary → Environment → Can access** in your fleet. Try asking “Find the onboarding page in Notion and share its link.”
 
-To keep an app away from all fleets, choose **Manage**, clear **Enable for all fleets** and choose **Save changes**.
+To keep an app away from all fleets, choose **Manage**, clear **Enable for fleets in all workspaces** and choose **Save changes**.
 
 If access expires, choose **Manage → Sign in again**. Reconnecting keeps your fleet access setting.
 
@@ -96,71 +103,77 @@ If access expires, choose **Manage → Sign in again**. Reconnecting keeps your 
 An Apollo master key grants administrator access and can spend credits. A Buffer key can publish to multiple channels. An X app-only token allows reads that may incur charges.
 
 1. Select **Use API key** (**API key** on phones). Check the destination and permissions.
-2. Choose a **Workspace secret** or select **Add a workspace secret**. Paste the token without a `Bearer` prefix.
-3. Select **Add MCP server**. Every fleet in the workspace can use it right away.
+2. For Apollo, paste the key into **Header value**. For Buffer or X, use **Token or API key** without the `Bearer` prefix.
+3. To test privately, clear **Enable for fleets in all workspaces** before saving.
+4. Choose **Add MCP server**, then **Test connection**. Use **Edit** to enable it later.
 
-To test the key before fleets use it, clear **Enable for all fleets** before you add the server. Turn it back on later with **Edit**.
-
-If you cancel after saving a secret, it stays in [Secrets](/fleets/secrets).
+The server stores its own credential. Supply it again if you change the endpoint, authentication method or header name.
 
 #### Add your own server
 
 1. Choose **Add MCP server** (**Add** on phones). Under **Quick setup**, choose **Custom server** if shown.
 2. Enter a name and the server’s Streamable HTTP endpoint. Use a secure URL beginning with `https://` from a provider you trust.
-3. Choose the authentication method and a saved token if required. Clear **Enable for all fleets** to test privately.
+3. Choose an authentication method. Enter the token or header value if required. Clear **Enable for fleets in all workspaces** to test privately.
 4. Choose **Add MCP server**, then **Test connection**. Select **Edit** to enable fleet access later.
 
 #### Use the command-line interface (CLI)
 
-Store the token in **Secrets** first. Leave **Sends to** blank for an MCP-only token.
+Replace `<SERVER_URL>` with your provider’s public `https://` endpoint.
+For a bearer token, send the value from your secret manager through standard input with `--credential=@-`.
+Keep the token out of the command and your shell history.
 
 ```bash
-agentsfleet mcp add docs-tools --url https://mcp.example.com/mcp --auth-kind bearer_secret --secret my-mcp-token
+agentsfleet mcp add docs-tools --url "<SERVER_URL>" --auth-kind bearer_secret --credential=@- --disabled
 ```
 
 ```text
 ✓ Added MCP server docs-tools
 ```
 
-Use `--auth-kind none` for a public server, `bearer_secret` for a bearer token, or `header_secret` with `--header <HEADER>` for a custom header. Add `--disabled` to keep the server from fleets while you test it.
+For a custom header, use `--auth-kind header_secret --header <HEADER>` with the provider’s header name.
+For a public server, omit both the credential and authentication flags.
 
-Run `agentsfleet mcp probe docs-tools` to test the connection and list its tools. Use `agentsfleet mcp enable docs-tools` to give it to fleets later.
+`--disabled` keeps the server unavailable to fleets while you test it.
+Run `agentsfleet mcp probe docs-tools --json` to list its tools. Run `agentsfleet mcp enable docs-tools` when you want fleets to use it.
 
 A fleet calls remote MCP servers only while its [**Public internet**](/fleets/tools#internet-access) switch is on.
 
 ## Verify it works
 
+For a remote server, run `agentsfleet mcp list` and look for `enabled` or `disabled`. To check app connections, list the apps on your account.
+
 ```bash
-agentsfleet connections list
+agentsfleet apps list
 ```
 
 ```text
 <varies>
 ```
 
-Look for `connected` beside the provider you authorized. For one provider, run `agentsfleet connections show <PROVIDER_ID>` using its identifier from the list.
+Look for `connected` beside the provider you authorized. For one provider, run `agentsfleet apps show <PROVIDER_ID>` using its identifier from the list.
 
-A client with `app:read` can check `GET /v1/tenants/me/apps/{provider}`. The status reports whether the organization has saved authorization.
+A client with `app:read` can check `GET /v1/tenants/me/apps/{provider}`. A connected status confirms saved authorization. The provider can still reject an expired token.
 
 ## Common problems
 
-`not_connected` means the workspace has no saved connection. Choose **Connect**. For `unconfigured`, ask the platform administrator to configure the provider first.
+`not_connected` means the account has no saved connection. Choose **Connect**. For `unconfigured`, ask the platform administrator to configure the provider first.
 
 If the connection fails, open **Apps & tools** and start again with **Connect**. Each sign-in link works once.
 
-agentsfleet renews access that expires. If a provider rejects the saved access, reconnect the app and retry the fleet action. **Connected** can still show until then, because the page does not ask the provider.
+If a provider rejects the saved authorization, reconnect the app and retry the action.
 
-One GitHub App installation can belong to only one workspace. Another workspace receives `403` and keeps no new connection.
-
-A Slack, Linear, Jira or Zoho Desk account sends its events to the workspace that connected it last. Connecting it to a second workspace moves the events there.
+A GitHub App installation belongs to one account. A second account receives HTTP 403.
+Connecting the same Slack, Linear, Jira or Zoho Desk account elsewhere moves incoming events to the new account.
 
 ## Remove or undo
 
-Choose **Disconnect** in **Apps & tools**. This removes the saved connection and stops that provider's events. Deleting the app's secret, such as `github`, has the same effect.
+**Disconnect** removes the connection for the entire account and stops incoming events from that provider.
+To withdraw authorization at the provider too, revoke it in the provider's settings.
 
-To withdraw the provider's own authorization too, revoke the application in the provider's account settings. If disconnect returns `UZ-VAULT-004`, remove the model entries that still use the credential and try again.
+For a server you added manually, choose **Delete → Delete server**.
+Fleets in every workspace lose access to its tools on their next run.
 
-Disconnecting a connector does not delete fleet history. Any per-fleet access restrictions stay saved so reconnecting the app does not re-enable restricted fleets.
+Fleets keep their history and restrictions. Reconnecting an app leaves existing restrictions in place.
 
 ## Related pages
 

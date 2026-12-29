@@ -3,15 +3,20 @@ title: Invite teammates
 description: Invite people into your account so they can open and steer its fleets.
 type: how-to
 audience: user
-verified: 2026-12-26
+verified: 2026-12-29
 executable: false
 ---
 
 ## What this does
 
-Invite a teammate to open fleets, see their replies, and send messages in any workspace of your account.
+An invitation gives your teammate access to **every workspace in your account**. Members can create, change, archive and delete fleets.
 
 Everyone who joins is a **member**. You stay the account's one **owner**.
+
+<Warning>
+  Invite only people you trust to use your workspace secrets.
+  Members can approve access and ask a fleet to use a secret without seeing its value.
+</Warning>
 
 | Action in your account | Owner | Member |
 |---|---|---|
@@ -50,20 +55,21 @@ In the [API reference](/api-reference/introduction), **Users** covers accepting 
 
 ### Manage teammates from the terminal
 
-You can also list, invite, remove, and accept memberships from the command line.
+Use `agentsfleet members list` to find a member’s identifier. Run `agentsfleet members show <MEMBER_ID>` with that identifier to check their role.
+
+To send an invitation, replace the example email with your teammate’s address.
 
 ```bash
-agentsfleet members list
 agentsfleet members invite teammate@example.com
-agentsfleet members delete <MEMBER_ID>
-agentsfleet members accept <INVITE_ID>
 ```
 
 ```text
 <varies>
 ```
 
-Use `agentsfleet members show <MEMBER_ID>` to inspect one member. See [Members and invites](/cli/agentsfleet#members-and-invites) for all options.
+Your teammate can use the email link or run `agentsfleet members accept <INVITE_ID>`.
+Copy `<INVITE_ID>` from the `INVITE ID` field in the command output.
+See [Members and invites](/cli/agentsfleet#members-and-invites) for the full command list.
 
 ## Verify it works
 
@@ -107,9 +113,11 @@ To remove a member, open **Team**.
 1. Under **Members**, open the row menu for the person you want to remove.
 2. Choose **Remove**, followed by the person's name, then confirm with **Remove**.
 
+From a terminal, use `agentsfleet members delete <MEMBER_ID>` with the member identifier from `agentsfleet members list`.
+
 The owner's row has no menu. An account always keeps its owner ([`UZ-INV-004`](/api-reference/error-codes#UZ-INV-004)).
 
-A member cannot leave an account alone. They ask the owner to remove them.
+To leave an account as a member, ask its owner to remove you.
 
 ## Related pages
 
