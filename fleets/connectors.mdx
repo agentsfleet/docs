@@ -3,14 +3,14 @@ title: Connect an app
 description: Give fleets across your account access to connected apps and remote MCP servers.
 type: how-to
 audience: user
-verified: 2026-12-27
+verified: 2026-12-29
 executable: false
 ---
 
 ## What this does
 
 An account owner connects a service once. Fleets in **every workspace on that account** can use it.
-[Restrict access](/fleets/approvals#remove-or-undo) on any fleet that should stay out.
+[Restrict access](/fleets/approvals#remove-or-undo) for any fleet that should not use the service.
 
 To ask a fleet a question from Claude or Grok Build, [connect your app to agentsfleet](/ai-apps).
 
@@ -49,7 +49,7 @@ Under **App connections**, **Request access** registers your interest.
 
 3. Approve the requested access on the provider’s website. Stay signed in to agentsfleet with the same account until the browser returns.
 
-4. Ask a fleet to use the provider. **Can access** in the fleet's **Summary** lists the apps it can use and any restrictions.
+4. Ask a fleet to use the provider. **Summary → Environment → Can access** lists the apps it can use and any restrictions.
 
 If you restricted the app on this fleet, choose **Allow** under **Can access**. The button reads **Review** when the fleet already [asked for the access](/fleets/approvals).
 
@@ -59,19 +59,30 @@ For Pushover, **Connect** opens a subscription page. After you subscribe, fleets
 
 ### Check out a repository
 
-Add a checkout if a fleet needs local files at the start of a run. Copy `<FLEET_ID>` from `agentsfleet fleet list`.
+A checkout gives the fleet a local copy of the repository when a run starts.
+
+- In **New fleet**, select **Choose repositories**, select the repositories and choose **Done**. To change a default branch, use **Configure branches** above the message field.
+- For an existing fleet, open **Summary → Sources → Add repositories**. Select the repositories and use **Configure branches** to change any default branches. Choose **Done** to save.
+
+If you see **Connect a repository provider**, follow the link to **Apps & tools** to connect your account.
+**Manage repository access** opens the same page when a provider is connected but offers no repositories.
+
+For a GitHub checkout, keep GitHub connected and allow the fleet to use it under **Summary → Environment → Can access**.
+
+From the terminal, copy `<FLEET_ID>` from `agentsfleet fleet list`. Replace `<OWNER>/<REPOSITORY>` with the full repository name, such as `acme/api`.
 
 ```bash
-agentsfleet fleet repos add <OWNER/REPOSITORY> --fleet <FLEET_ID>
+agentsfleet fleet repos add <OWNER>/<REPOSITORY> --fleet <FLEET_ID>
 ```
 
 ```text
-✓ Repository <OWNER/REPOSITORY> configured (<varies>).
+✓ Repository <OWNER>/<REPOSITORY> configured (<varies>).
 ```
 
-Runs check out the default branch. Add `--base <BRANCH>` for another branch. Checkout works only while GitHub is connected and not restricted on the fleet.
+Add `--base <BRANCH>` to select a different branch by name.
 
-The dashboard lists the repository under **Repositories** in the fleet's **Summary**, where you can remove it.
+To remove a saved checkout, open **Summary → Sources → Manage repositories and branches**.
+Clear the repository, choose **Done**, then choose **Confirm removal**.
 
 ### Remote MCP servers
 
@@ -81,9 +92,9 @@ Open **Apps & tools → MCP servers** and search for your provider. Available pr
 
 1. Choose **Sign in** beside the provider. Review the account and permissions before approving.
 2. When you return, choose **Test connection** to check that the server answers.
-3. Check **Summary → Can access** in your fleet. Try asking “Find the onboarding page in Notion and share its link.”
+3. Check **Summary → Environment → Can access** in your fleet. Try asking “Find the onboarding page in Notion and share its link.”
 
-To keep an app away from all fleets, choose **Manage**, clear **Enable for all fleets** and choose **Save changes**.
+To keep an app away from all fleets, choose **Manage**, clear **Enable for fleets in all workspaces** and choose **Save changes**.
 
 If access expires, choose **Manage → Sign in again**. Reconnecting keeps your fleet access setting.
 
@@ -92,8 +103,8 @@ If access expires, choose **Manage → Sign in again**. Reconnecting keeps your 
 An Apollo master key grants administrator access and can spend credits. A Buffer key can publish to multiple channels. An X app-only token allows reads that may incur charges.
 
 1. Select **Use API key** (**API key** on phones). Check the destination and permissions.
-2. Paste the key into **Token or API key**. Omit the `Bearer` prefix.
-3. To test privately, clear **Enable for all fleets** before saving.
+2. For Apollo, paste the key into **Header value**. For Buffer or X, use **Token or API key** without the `Bearer` prefix.
+3. To test privately, clear **Enable for fleets in all workspaces** before saving.
 4. Choose **Add MCP server**, then **Test connection**. Use **Edit** to enable it later.
 
 The server stores its own credential. Supply it again if you change the endpoint, authentication method or header name.
@@ -102,7 +113,7 @@ The server stores its own credential. Supply it again if you change the endpoint
 
 1. Choose **Add MCP server** (**Add** on phones). Under **Quick setup**, choose **Custom server** if shown.
 2. Enter a name and the server’s Streamable HTTP endpoint. Use a secure URL beginning with `https://` from a provider you trust.
-3. Choose an authentication method. Enter the token or header value if required. Clear **Enable for all fleets** to test privately.
+3. Choose an authentication method. Enter the token or header value if required. Clear **Enable for fleets in all workspaces** to test privately.
 4. Choose **Add MCP server**, then **Test connection**. Select **Edit** to enable fleet access later.
 
 #### Use the command-line interface (CLI)
@@ -123,7 +134,7 @@ For a custom header, use `--auth-kind header_secret --header <HEADER>` with the 
 For a public server, omit both the credential and authentication flags.
 
 `--disabled` keeps the server unavailable to fleets while you test it.
-Run `agentsfleet mcp probe docs-tools` to list its tools. Run `agentsfleet mcp enable docs-tools` when you want fleets to use it.
+Run `agentsfleet mcp probe docs-tools --json` to list its tools. Run `agentsfleet mcp enable docs-tools` when you want fleets to use it.
 
 A fleet calls remote MCP servers only while its [**Public internet**](/fleets/tools#internet-access) switch is on.
 
@@ -158,6 +169,9 @@ Connecting the same Slack, Linear, Jira or Zoho Desk account elsewhere moves inc
 
 **Disconnect** removes the connection for the entire account and stops incoming events from that provider.
 To withdraw authorization at the provider too, revoke it in the provider's settings.
+
+For a server you added manually, choose **Delete → Delete server**.
+Fleets in every workspace lose access to its tools on their next run.
 
 Fleets keep their history and restrictions. Reconnecting an app leaves existing restrictions in place.
 

@@ -16,7 +16,7 @@ Create a fleet with your first message. Use its name or identifier to send a fol
 [Install the command-line interface (CLI)](/cli/install) and run `agentsfleet login`. List your workspaces with `agentsfleet workspace list`.
 Run `agentsfleet workspace use <WORKSPACE_ID>` with a workspace identifier (ID) from the list.
 
-Your account needs an available model and enough credit for a reply.
+Choose a workspace with an available model. For the platform model, check your [account balance](/billing/budgets) first.
 
 ## Steps
 
@@ -31,7 +31,7 @@ Your account needs an available model and enough credit for a reply.
    Talk to it with: agentsfleet fleet steer <FLEET_ID>
    ```
 
-   The response gives you the fleet ID and the first turn ID. If you see `started` or `queued`, agentsfleet accepted your message. The reply may arrive later.
+   Save the fleet ID and first turn ID. Both `started` and `queued` mean agentsfleet accepted your message. The reply may arrive later.
 
    If you received no confirmation, run `agentsfleet fleet list` and look for `nightly-health` before trying again.
 

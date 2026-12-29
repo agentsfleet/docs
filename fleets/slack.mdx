@@ -3,7 +3,7 @@ title: Answer mentions and direct messages in Slack
 description: Connect your account to Slack so fleets answer channel mentions and direct messages.
 type: how-to
 audience: user
-verified: 2026-12-27
+verified: 2026-12-29
 executable: false
 ---
 
@@ -15,13 +15,16 @@ A fleet can answer when someone mentions the agentsfleet app in a Slack channel 
 
 Open **Apps & tools** in the dashboard and connect Slack to your account. Invite the agentsfleet Slack app to any public or private channel you want it to watch. See [Connect an app](/fleets/connectors).
 
-Channel mentions work for every active fleet that is not restricted from Slack. To pin a fleet to one channel, copy the channel's identifier (ID) from **Channel ID** in the channel's **About** tab in Slack.
+If a channel has an active fleet pinned to it with Slack access, only eligible pinned fleets answer.
+Otherwise, agentsfleet looks for active fleets with Slack access across all workspaces on the connected account.
+
+To pin a fleet, copy the channel identifier (ID) from **About → Channel ID** in Slack.
 
 ## Steps
 
 1. Open a fleet in any workspace on the connected account.
-2. Optional: send “Add a Slack mention trigger for channel `<CHANNEL_ID>`” in its chat to pin that fleet to one channel. A fleet holds one channel. Once a channel has a pinned fleet, only pinned fleets answer there.
-3. If you added a channel trigger, confirm the channel under **Wakes on**.
+2. To pin the fleet, send “Add a Slack mention trigger for channel `<CHANNEL_ID>`” in its chat. A fleet can pin one channel.
+3. If you added a channel trigger, confirm the channel under **Summary → Environment → Wakes on**.
 4. Mention the agentsfleet app in the channel. Include the fleet’s name when more than one fleet can answer.
 
    ```text
@@ -35,7 +38,7 @@ Put the fleet’s name immediately after the mention. Capitalization does not ma
 Send a direct message to the agentsfleet Slack app.
 Any active fleet on the connected account can answer unless you restricted Slack on that fleet.
 
-Start with the fleet's name when more than one active fleet can answer.
+If several fleets can answer, start the message with the fleet’s name. Channel pins don’t affect direct messages.
 
 ## Verify it works
 
@@ -66,7 +69,9 @@ Editing a message or the app replying to itself does not start another turn.
 
 ## Remove or undo
 
-Remove the Slack trigger from **Summary** under **Wakes on**. From the terminal, run `agentsfleet fleet triggers list <FLEET_ID>` to find the trigger identifier. Then use `agentsfleet fleet triggers delete <FLEET_ID> <TRIGGER_ID>`.
+Remove the Slack trigger under **Summary → Environment → Wakes on**. To stop the fleet from answering anywhere in Slack, [restrict Slack access](/fleets/approvals#remove-or-undo).
+
+From the terminal, run `agentsfleet fleet triggers list <FLEET_ID>` to find the trigger identifier. Then use `agentsfleet fleet triggers delete <FLEET_ID> <TRIGGER_ID>`.
 
 ## Related pages
 

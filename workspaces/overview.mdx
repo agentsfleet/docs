@@ -1,9 +1,9 @@
 ---
 title: Workspace overview
-description: Understand what a workspace owns and separates.
+description: See which settings and resources fleets share across workspaces.
 type: explanation
 audience: user
-verified: 2026-12-27
+verified: 2026-12-29
 executable: false
 ---
 
@@ -13,8 +13,12 @@ A workspace groups fleets and secrets. It belongs to one account, called a `tena
 
 ## Why it exists
 
-Use workspaces to separate fleet conversations and secrets by team or environment.
-The account shares its balance, model settings, connected apps and enabled remote servers across workspaces.
+Use workspaces to organize fleet conversations and secrets by team or environment. [Account members](/workspaces/teammates) can access every workspace in the account.
+
+| Scope | What it includes |
+| --- | --- |
+| Workspace | Fleets, their conversations and workspace secrets |
+| Account | Members, credit balance, model settings, connected apps and enabled remote servers |
 
 For example, two workspaces can each have a fleet named `scout`.
 Both can use the account's GitHub connection. [Restrict GitHub](/fleets/approvals#remove-or-undo) on either fleet to block access there.
@@ -28,7 +32,7 @@ You can also [manage workspaces from the command line](/workspaces/managing) or 
 An account has one owner. Invited [members](/workspaces/teammates) can open every workspace in that account and work with its fleets, which includes archiving and deleting them.
 Only the owner can store secrets, connect apps and remote Model Context Protocol (MCP) servers, and manage people.
 
-A fleet belongs to exactly one workspace. Secrets and connectors do not cross workspace boundaries.
+A fleet can [send work to another fleet](/fleets/running#ask-another-fleet) only within its own workspace.
 
 Account setup creates a default workspace.
 After login, the client keeps your previous workspace if you can still reach it. Otherwise it selects the first available workspace.

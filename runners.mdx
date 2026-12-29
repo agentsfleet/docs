@@ -3,21 +3,16 @@ title: Manage runners
 description: Register Linux runner hosts, set their policies, and read their state.
 type: explanation
 audience: operator
-verified: 2026-12-26
+verified: 2026-12-29
 executable: false
 ---
 
 ## What it is
 
-A runner is a process on a Linux host. The daemon assigns the work and keeps the result. Local tools run in an isolated Firecracker microVM.
+A runner accepts work from `agentsfleetd` on a Linux host. It runs local tools in an isolated Firecracker microVM and reports the result to the daemon.
 
-The runner uses [`guffbolt`](https://github.com/agentsfleet/agentsfleet/tree/main/rustd/guffbolt), our open-source Rust agent harness. It runs tools and sends the results back to the model.
-
-[`guffbolt-ai`](https://github.com/agentsfleet/agentsfleet/tree/main/rustd/guffbolt-ai) connects the harness to model providers.
-
-<Frame caption="Guffy, your fleet coordinator, asks an agent to check a build. The runner gives the agent a place to work.">
-  <img src="/images/guffy.webp" alt="Guffy, the ivory bird with mint wings and a headset." width="156" height="156" />
-</Frame>
+The runner uses [`guffbolt`](https://github.com/agentsfleet/agentsfleet/tree/main/rustd/guffbolt) to call tools and return their results to the model.
+[`guffbolt-ai`](https://github.com/agentsfleet/agentsfleet/tree/main/rustd/guffbolt-ai) connects the runner to model providers.
 
 ## Why it exists
 
@@ -67,7 +62,8 @@ Check that the certificate matches the listener's hostname. For a private issuer
 
 ### Results during an outage
 
-The runner retries a result it still holds while it reconnects. Stopping the process can lose results the daemon has yet to accept. The daemon keeps results it already accepted.
+The daemon keeps every result it accepted before the outage. A disconnected runner retries pending reports when it reconnects.
+Stopping the runner before the daemon accepts a report can lose the result.
 
 ### What the runner sends to a collector
 
@@ -110,7 +106,8 @@ Change labels with `agentsfleet platform runners update <RUNNER_ID> --labels <LA
 
 Each run's sandbox is a Firecracker microVM with its own kernel. Local tools work inside the fleet's workspace. The host's network policy controls where sandbox processes can connect.
 
-Tools run as the guest user, user and group 1000, with no further hardening layer such as Landlock or seccomp inside the microVM. The microVM is the isolation boundary. Tools cannot write to `/run`.
+The microVM isolates the guest from the host. Tools run as guest user and group `1000` and cannot write to `/run`.
+The guest applies no additional Landlock or seccomp restrictions.
 
 The `git` tool can read and change its local checkout. Remote commands such as `git push`, `git fetch`, and `git clone` are refused.
 
@@ -137,7 +134,7 @@ Both `list` and `show` display `unknown` until the runner reports its engine, th
 | `active` | The operator allows work. Check **Connection**, **Health**, and **Auto cordon** to see whether the runner can take it. |
 | `cordoned` | Operator action stopped work and runner requests. |
 | `draining` | The operator requested a drain. The runner stays in this state until you lift the drain or revoke it. |
-| `revoked` | The runner token is blocked. |
+| `revoked` | The daemon rejects the runner’s token. |
 
 **Connection** shows `registered` until the first heartbeat. A connected host shows `online` when idle and `busy` while running work. Missing heartbeats can leave an `active` runner `offline` and [in quarantine](/runners/recovery#reading-quarantine-status).
 

@@ -3,7 +3,7 @@ title: Your first fleet
 description: Create a fleet in the dashboard and give it a task.
 type: tutorial
 audience: user
-verified: 2026-12-27
+verified: 2026-12-29
 executable: false
 ---
 
@@ -13,13 +13,14 @@ Turn a team update into three bullets. You can use the sample below without conn
 
 ## Before you begin
 
-Your account needs a workspace, an available model and credit. [Sign up](https://app.agentsfleet.net) if you need an account.
+[Sign in](https://app.agentsfleet.net) with an account that can create fleets. If sign-up is closed, [request access](https://accounts.agentsfleet.net/waitlist).
+For the platform model, check your [balance](/billing/budgets) before you start.
 
 ## Steps
 
-1. [Open the dashboard](https://app.agentsfleet.net), sign in, and select a workspace. If you see **No workspace yet**, choose **Create workspace**.
+1. In the dashboard, select a workspace. If you see **No workspace yet**, choose **Create workspace**.
 2. Choose **New fleet**. Keep the account's default model, or pick another from the model menu below the message field.
-3. Send your first message.
+3. Send the following message.
 
    ```text
    Summarize this update in three bullets: progress, blockers, and next actions.
@@ -30,7 +31,7 @@ Your account needs a workspace, an available model and credit. [Sign up](https:/
    Tomorrow, review signup and finish the email.
    ```
 
-   Sending creates the fleet and starts its first turn. Its chat opens as soon as the fleet exists.
+   The dashboard opens the new fleet’s chat while the fleet prepares its reply.
 
 ## Verify it works
 
@@ -42,10 +43,11 @@ Check the reply against the update.
 | Blocker | Maya still needs to write the welcome email. |
 | Next steps | Review the page and finish the email tomorrow. |
 
-Ask for a shorter version in the same chat.
+In the same chat, ask “Who needs to write the email?” Check that the fleet answers “Maya” without another copy of the update.
 
 If no model is available, ask the account owner to check [model settings](/fleets/model-providers).
-If the first send stops, choose **Resend** to retry the same message. For a failed follow-up, read the notice in [the fleet’s chat](/fleets/running).
+If sending fails on **New fleet**, choose **Resend**.
+If the chat has opened and [the reply failed](/fleets/running#a-reply-failed), check what the fleet already did before retrying.
 
 ## What you learned
 

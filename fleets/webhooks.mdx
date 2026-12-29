@@ -3,7 +3,7 @@ title: Configure a webhook
 description: Send signed provider events to a fleet.
 type: how-to
 audience: user
-verified: 2026-12-27
+verified: 2026-12-29
 executable: false
 ---
 
@@ -21,7 +21,7 @@ A custom webhook source uses lowercase letters, digits, and hyphens. The names `
 
 A fleet holds one trigger for each source, and adding a second returns `UZ-AGT-024`. To change a trigger, ask the fleet to remove it and add the new one.
 
-Match the verifier to the sender's signature. Built-in sources `linear` and `slack` choose their own recipe.
+Match the verifier to the sender's signature. The built-in `linear` and `slack` sources select their own signature schemes.
 
 | Verifier scheme | What the sender signs | Signature header |
 |---|---|---|
@@ -31,7 +31,7 @@ Match the verifier to the sender's signature. Built-in sources `linear` and `sla
 | `slack-v0` | The version, timestamp, and raw body | `X-Slack-Request-Timestamp` and `X-Slack-Signature` |
 | `svix-v1` | The message identifier, timestamp, and raw body | `svix-id`, `svix-timestamp`, and `svix-signature` |
 
-The body recipes use SHA-256 and a hash-based message authentication code (HMAC). A signature header's name contains no spaces.
+The body schemes use SHA-256 and a hash-based message authentication code (HMAC). A signature header's name contains no spaces.
 
 ## Steps
 
@@ -39,11 +39,13 @@ The body recipes use SHA-256 and a hash-based message authentication code (HMAC)
 
 1. Open **Apps & tools** and connect GitHub to the account. Allow the App to see the repositories you need.
 2. Ask the fleet to add a GitHub event trigger for those repositories. Name the event types you want, such as `pull_request`.
-3. Check the trigger under **Wakes on**. Ensure **GitHub** is not restricted under **Can access**. If the fleet needs the code, [add the repository](/fleets/connectors#check-out-a-repository) to it.
+3. Check **Summary → Environment → Wakes on** for the trigger and **Can access** for a GitHub restriction. If the fleet needs the code, [add the repository](/fleets/connectors#check-out-a-repository).
 
-The trigger limits which repositories the fleet watches. You can subscribe to `pull_request` events and new `issue_comment` events. The fleet can also investigate completed `workflow_run` events with a conclusion of `failure`, `timed_out` or `startup_failure`.
+The GitHub connection covers every workspace on the account. Each active fleet with access and a matching trigger can start a run.
 
-agentsfleet posts the fleet's final reply on the pull request or issue. A `workflow_run` event has no such place, so read that reply in chat.
+You can subscribe to `pull_request` events and new `issue_comment` events. The fleet can also investigate completed `workflow_run` events with a conclusion of `failure`, `timed_out` or `startup_failure`.
+
+agentsfleet posts the fleet's final reply on the pull request or issue. For a `workflow_run` event, read the reply in the fleet’s chat.
 
 Pushing to an open pull request (PR) sends a `pull_request` event with the action `synchronize`. The App ignores plain `push` and `deployment_status` events.
 
@@ -53,14 +55,14 @@ PR and workflow events on fleet repair branches don’t start fresh investigatio
 
 1. Open **Apps & tools** and connect **Linear**, **Jira**, or **Zoho Desk** to the account.
 2. Ask the fleet to add an `app_event` trigger for that provider. Linear accepts `Issue` or `Comment`, Jira accepts `issue_created` or `comment_created`, and Zoho Desk accepts `Ticket_Add` or `Ticket_Thread_Add`.
-3. Check the trigger under **Wakes on**.
+3. Check the trigger under **Summary → Environment → Wakes on**.
 
 agentsfleet checks signatures for connected apps. You only supply a signing secret for a custom webhook. When the fleet finishes, agentsfleet posts its reply on the issue or ticket.
 
 ### A fleet URL
 
 1. Ask the fleet to add a webhook with the source name, signing secret name, and verifier. A custom source accepts signed JSON deliveries. Select event types at the sender.
-2. Copy the URL listed under **Wakes on**, or list the triggers in your terminal.
+2. Copy the URL listed under **Summary → Environment → Wakes on**, or list the triggers in your terminal.
 
    ```bash
    agentsfleet fleet triggers list <FLEET_ID>
@@ -102,7 +104,7 @@ A response with HTTP `200` and an `ignored` reason explains why the trigger did 
 | Error | Why it happened | Fix |
 |---|---|---|
 | `UZ-WH-001` | The webhook URL is wrong, or the fleet or trigger was removed. | Copy the current URL from its trigger. |
-| `UZ-WH-010` | Signature verification failed. | Use the same signing secret and recipe on both sides. |
+| `UZ-WH-010` | Signature verification failed. | Use the same signing secret and signature scheme on both sides. |
 | `UZ-WH-011` | The signed timestamp differs by more than five minutes. | Correct the sender clock. |
 | `UZ-WH-020` | The workspace has no usable signing credential. | Save a `webhook_secret` secret containing only `{"webhook_secret":"<VALUE>"}` under the trigger's secret name. |
 | HTTP `413` | The request exceeds the server's body limit. | Reduce the body size. The default limit is 1 MiB. |

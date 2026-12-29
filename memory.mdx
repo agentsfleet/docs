@@ -3,7 +3,7 @@ title: Memory
 description: Save instructions for later runs, inspect a fleet's notes, and choose which notes other fleets can read.
 type: explanation
 audience: user
-verified: 2026-12-26
+verified: 2026-12-29
 executable: false
 ---
 
@@ -19,7 +19,9 @@ Your fleet can still read a saved note when it can no longer see the original me
 
 ### Save and find a note
 
-Ask the fleet to pin a standing instruction. **Remembers** in the fleet's **Summary** shows the notes it pinned.
+Ask the fleet to pin an instruction such as “Link every test report to its pull request.”
+
+Check **Summary → Environment → Remembers** for the note.
 
 Open **Fleet actions** and choose **Saved memories** to read notes and see when they changed.
 
@@ -51,17 +53,17 @@ An API client with `fleet:read` can call `GET /v1/workspaces/{workspace_id}/flee
 
 ### Share with another fleet
 
-Sharing starts off. Before you enable it, decide which fleets in this workspace should be able to read shared notes.
+Sharing starts off. Turning on **Share memories** in the dashboard lets a fleet both share and read notes in its workspace.
 
 If your deployment has automatic memory extraction on, a fleet also saves facts from successful conversations. If sharing was on when the run finished, other fleets with read access can recall those facts.
 
-On the fleet that owns the note, open **Fleet actions** and enable **Share memories**.
+1. Open **Fleet actions → Saved memories** on the fleet that owns the note.
+2. Turn on **Share memories**.
+3. Ask the fleet to share the note. Its `memory_store` tool uses `visibility: shared`.
+4. On the receiving fleet, open **Fleet actions → Saved memories** and turn on **Share memories**.
+5. Look under **Shared by other fleets**.
 
-Ask that fleet to share the note. Its `memory_store` tool uses `visibility: shared` for this.
-
-On the receiving fleet, enable **Read shared memories**. Open **Saved memories** and look under **Shared by other fleets**.
-
-Changing either setting requires `fleet:write`. API clients can set `publish` or `read` with `PATCH /v1/workspaces/{workspace_id}/fleets/{fleet_id}/memory-access`. Both settings start off.
+Changing access requires `fleet:write`. API clients can set `publish` and `read` separately with `PATCH /v1/workspaces/{workspace_id}/fleets/{fleet_id}/memory-access`.
 
 ### Remove a note
 
@@ -75,7 +77,9 @@ The `memory_forget` tool only hides a note for the current run. Later runs can s
 
 ## Limits
 
-A run starts with a 256 kibibyte (KiB) window for its own notes. Pinned notes take priority. Notes that fall outside the window remain available through search.
+At the start of a run, the fleet loads its own notes first, with a budget of 256 kibibytes (KiB). Pinned notes take priority.
+
+If the fleet reads shared notes, it has a separate 64 KiB budget for them. Search can still find older notes.
 
 ## Related pages
 

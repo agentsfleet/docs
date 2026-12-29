@@ -3,7 +3,7 @@ title: Fleet tools
 description: Understand the tools that a fleet can call.
 type: explanation
 audience: user
-verified: 2026-12-27
+verified: 2026-12-29
 executable: false
 ---
 
@@ -23,12 +23,6 @@ The fleet’s permissions, model and runner determine which tools it can use.
 | Remote tools | `tool_search`, plus the tools of enabled Model Context Protocol (MCP) servers (`mcp__<slug>__*`) |
 | Files and local work | `file_read`, `file_write`, `file_edit`, `apply_patch`, `run_command`, `manage_process`, `git`, `image` |
 
-To ask another fleet in the same workspace, use `fleet_steer`. The recipient uses its own permissions and can reply later with `fleet_steer`.
-Use `fleet_activity` to check progress.
-
-For example, a release fleet can ask a research fleet for the latest status.
-To delegate work inside the same fleet, use a [child agent](#child-agents).
-
 ## Why it exists
 
 A prompt can ask a fleet to use an app. The fleet still needs access to the app and a tool that supports the action.
@@ -44,9 +38,25 @@ The `git` tool works on the [checked-out repository](/fleets/connectors#check-ou
 
 The fleet's [internet switches](#internet-access) govern its web and HTTP tools. The runner operator's policy controls what commands in the sandbox can reach.
 
+### Work with another fleet
+
+You can [ask another fleet from chat](/fleets/running#ask-another-fleet) or ask your fleet to coordinate the work.
+
+- `fleet_activity` checks another fleet’s progress without waking it.
+- `fleet_steer` sends a request, question, result or blocker to another fleet in the same workspace. The recipient uses its own permissions.
+- A [child agent](#child-agents) handles part of the current fleet’s task.
+
+A dashboard request returns one answer to the original chat. The original fleet’s response stays there unless it sends a follow-up with `fleet_steer`.
+Fleets can continue exchanging new information without a fixed turn limit.
+
+When a fleet marks a message as an acknowledgment, the sender gets a receipt. The recipient gets no message and starts no run.
+
+If two fleets repeat the same question and answer in succession, agentsfleet skips the second identical answer.
+A changed question or answer can continue the exchange.
+
 ### Command endings
 
-By default, `run_command` waits five seconds for a command to finish. A longer command continues in the background, and the fleet hears when it ends. The fleet can use `manage_process` to check progress, send input or stop the process.
+By default, `run_command` waits five seconds for a command to finish. The runner lets longer commands run in the background and tells the fleet when they finish. The fleet can use `manage_process` to check progress, send input or stop the process.
 
 The `git` tool accepts a timeout in milliseconds through `timeout_ms`. The default is 10 seconds. The tool reports `timed_out` when the runner confirms the command timed out.
 
@@ -55,7 +65,7 @@ If the runner can’t confirm how the command ended, the tool reports `interrupt
 <span id="http-egress-settings"></span>
 ### Internet access
 
-Open **Summary → Network** in the fleet's chat to change its internet access.
+Open **Summary → Environment → Network** in the fleet's chat to change its internet access.
 
 | Control | Effect |
 |---|---|
@@ -100,7 +110,7 @@ To set a timer, the fleet calls `schedule` with a message in `prompt` and one ti
 | `duration_seconds` | Runs once after a delay of at least 1 second. The fleet pauses its work until then. | No default delay. The timer fires even if a message arrives first, unless you ask the fleet to wake early. |
 | `cron_expression` | Repeats on a five-field cron schedule. Use `max_iterations` to stop after a set number of checks. | No default expression. The time zone defaults to Coordinated Universal Time (UTC). |
 
-A repeating timer appears as a schedule under **Wakes on**. Ask the fleet to list its timers or cancel one. A fleet can set any number of them.
+A repeating timer appears as a schedule under **Summary → Environment → Wakes on**. Ask the fleet to list its timers or cancel one. A fleet can set any number of them.
 
 For schedules you manage in the dashboard, see [schedule activity in chat](/fleets/running#read-schedule-activity).
 
@@ -108,7 +118,7 @@ For schedules you manage in the dashboard, see [schedule activity in chat](/flee
 
 Remote tools require an enabled server, access on this fleet and **Public internet**.
 
-`tool_search` looks up matching remote MCP tool schemas on demand before calling them (`mcp__<slug>__*`). See [Connect an app](/fleets/connectors#remote-mcp-servers) to add or test an MCP server.
+The fleet uses `tool_search` to find a remote tool and its inputs before calling it by name (`mcp__<slug>__*`). See [Connect an app](/fleets/connectors#remote-mcp-servers) to add or test an MCP server.
 
 ### Message tool
 
@@ -150,7 +160,7 @@ For read-only work, set `workspace` to `inherit`. Choose `share` for edits the c
 By default, a `GET` without a body follows up to 20 redirects. Every destination must pass the fleet's network and request rules.
 Other methods and requests with a body return the first response.
 
-All supplied headers and host-matched sign-ins are removed permanently when the origin changes, including when a later redirect returns to the original origin.
+When a redirect changes the origin, the tools drop supplied headers and host credentials. They stay removed even if a later redirect returns to the original origin.
 
 The whole read shares one timeout, 30 seconds by default.
 

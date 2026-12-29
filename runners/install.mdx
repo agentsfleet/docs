@@ -3,7 +3,7 @@ title: Install a runner
 description: Put the runner binary and its signed toolbox on a Linux host, check the host, and start the runner as a service.
 type: how-to
 audience: operator
-verified: 2026-12-27
+verified: 2026-12-29
 executable: false
 ---
 
@@ -120,7 +120,7 @@ The certificate must match the listener's hostname or address.
    (no output)
    ```
 
-6. Make the directory the runner reads its toolbox from.
+6. Create the directory for incoming toolbox files.
 
    ```bash
    install -d -m 755 /var/lib/agentsfleet-runner/toolbox/incoming
@@ -142,7 +142,7 @@ The certificate must match the listener's hostname or address.
    (no output)
    ```
 
-   Leave the bill of materials and the scan out. Every `toolbox-` file ending in `.json` counts as a manifest, and the runner refuses more than one.
+   Keep the bill of materials and scan results elsewhere. The runner treats each `toolbox-*.json` file as a manifest and refuses to start with more than one.
 
 8. Install the monitor and its jailer where the runner starts them.
 
@@ -154,7 +154,7 @@ The certificate must match the listener's hostname or address.
    (no output)
    ```
 
-9. Make the directory the runner boots each microVM from.
+9. Create the directory for the guest kernel and initial filesystem.
 
    ```bash
    install -d -m 755 -o 0 -g 0 /usr/local/lib/agentsfleet
@@ -164,7 +164,7 @@ The certificate must match the listener's hostname or address.
    (no output)
    ```
 
-10. Install the guest kernel and initial file system there.
+10. Install the guest kernel and initial filesystem.
 
     ```bash
     install -m 644 -o 0 -g 0 "$BUNDLE_DIR/vmlinux" "$BUNDLE_DIR/guest.cpio" /usr/local/lib/agentsfleet/
@@ -301,13 +301,15 @@ The running service also checks its storage filesystem. After its first heartbea
 - **The host passes `probe`, but no microVM starts.** Check that the storage home's mount allows device nodes. Each microVM opens its own `/dev/kvm` there.
 - **Toolbox startup error.** Put the image, manifest and signature from the runner’s release in `toolbox/incoming`. Check that the manifest matches the runner version and host architecture.
 - **`probe` exits 1.** Read the first check with `"ok": false`. Its `detail` names what the host lacks, such as the KVM device, EROFS, `nftables`, or a cgroup controller.
-- **The service stops at start and names `kvm`.** `/dev/kvm` is missing or the runner cannot open it. Load `kvm` and `kvm_intel` or `kvm_amd`, and use a host that offers hardware virtualization.
-- **The service stops at start and names `cpu` or `memory`.** The runner's cgroup does not hold that controller. Start the runner from the shipped unit, which delegates both, on a host with cgroup version 2.
-- **The service stops at start and names `nftables`.** Turn on `net.ipv4.ip_forward`, check that the kernel has `nf_tables`, and restart the service. A forward chain of yours that drops traffic by default also fails this check.
+- **Startup fails at `kvm`.** `/dev/kvm` is missing or the runner cannot open it. Load `kvm` and `kvm_intel` or `kvm_amd`, and use a host that offers hardware virtualization.
+- **Startup fails at `cpu` or `memory`.** The runner's cgroup does not hold that controller. Start the runner from the shipped unit, which delegates both, on a host with cgroup version 2.
+- **Startup fails at `nftables`.** Turn on `net.ipv4.ip_forward`, check that the kernel has `nf_tables`, and restart the service. Also check whether a forwarding chain drops traffic by default.
 
 ## Remove or undo
 
 Let active runs finish and confirm that the daemon accepted their results. Stopping the service sooner can lose unreported results. See [runner recovery](/runners/recovery) for interrupted runs.
+
+During a normal shutdown, the runner allows up to 255 seconds for pending work to finish. The supplied systemd unit sets `TimeoutStopSec=300` seconds.
 
 Stop and disable the service before rolling back a release or retiring the runner.
 
@@ -430,10 +432,13 @@ initrd = "/usr/local/lib/agentsfleet/guest.cpio"
 | `firecracker` | `kernel` | A file path | Locates the guest kernel, `vmlinux`. |
 | `firecracker` | `initrd` | A file path | Locates the guest's initial file system, `guest.cpio`. |
 
-Attempt counts include the first send. With these defaults, the runner sends at most 30 requests for one model step, five in each of six openings.
-It stops trying again once the reply shows text or the provider reports a cost.
+Attempt counts include the first request. By default, the runner can try to open a reply stream six times, with up to five requests per opening.
+That allows at most 30 requests for one model step.
 
-Reconnecting to the daemon and delivering a finished result have no retry count. The runner keeps trying until the work's own deadline or until you stop it, and it waits at most 30 seconds between reconnects.
+The runner stops retrying once the reply contains text or the provider reports a cost.
+
+The runner keeps trying to reconnect and report results until the work’s deadline or shutdown.
+It waits at most 30 seconds between reconnects.
 
 Use the following settings to adjust how much of the host each run can use. The values are defaults.
 
@@ -444,7 +449,7 @@ Use the following settings to adjust how much of the host each run can use. The 
 | `sandbox.io_mib_per_second` | 200 mebibytes per second | Disk throughput per run |
 | `firecracker.warm_pool` | 4 microVMs | Guests to boot ahead of new runs, within host capacity |
 
-See the [complete runner configuration reference](https://github.com/agentsfleet/agentsfleet/blob/main/docs/architecture/config_reference.md#agentsfleet-runner-keys) for tool, network, and provider settings.
+See the [complete runner configuration reference](https://github.com/agentsfleet/agentsfleet/blob/main/docs/architecture/config_reference.md#sandboxes-and-runners) for tool, network, and provider settings.
 
 When every checkpoint slot is busy, a restore waits for one. A save skips its turn and keeps the previous checkpoint.
 

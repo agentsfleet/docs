@@ -3,7 +3,7 @@ title: Troubleshoot a fleet
 description: Find and fix common fleet failures.
 type: troubleshooting
 audience: user
-verified: 2026-12-27
+verified: 2026-12-29
 executable: false
 ---
 
@@ -13,17 +13,17 @@ executable: false
 |---|---|
 | Every command fails | Run `agentsfleet doctor`. |
 | A webhook does not create a run | Read recent webhook events. |
-| A connected GitHub App sends nothing | Check the GitHub event subscription under **Wakes on**. |
+| A connected GitHub App sends nothing | Check the trigger under **Summary → Environment → Wakes on**. |
 | A run starts and fails | Read the activity stream error. |
 | A fleet returns the wrong result | Compare tool calls with the fleet's instructions. |
 | A message shows **Sending was interrupted** | Read [A message was not sent](/fleets/running#a-message-was-not-sent). |
 | Tools cannot reach a site or an app | Check the [Network switches](/fleets/tools#internet-access) and **Can access**. |
-| New runs are blocked | Check the fleet state and account balance. |
+| New runs are blocked | Check the fleet’s status. For a platform model, check the [account balance](/billing/budgets). |
 | Files from the last message are gone | Read [What a follow-up message keeps](/fleets/overview#what-a-follow-up-message-keeps). |
 
 ## Why it happened
 
-Start with the first failed turn. Its error code tells you which setting to check.
+If the fleet received the message, start with the first failed turn. If no turn appears, check the sender’s delivery record and the fleet’s trigger.
 
 For an API problem response, look up its `error_code` in the [error reference](/api-reference/error-codes). Keep its `request_id` when asking for help.
 
@@ -51,7 +51,7 @@ For an API problem response, look up its `error_code` in the [error reference](/
    <varies>
    ```
 
-   Find the failed item in the output. Give the account owner its `turn_id`, `failure_label`, and `failure_detail` when present.
+   Give the account owner the failed turn’s `turn_id`, `failure_label` and `failure_detail` when present.
    In the dashboard, open **View details** or **Technical details** on the failed reply.
 
 3. Look up the error code and follow the instructions for that failure.

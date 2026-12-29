@@ -7,10 +7,38 @@ description: "Product changes and upgrade notes."
   [Sign up](https://app.agentsfleet.net)
 </Tip>
 
-<Update label="Dec 27, 2026" tags={["What's new", "CLI", "Security"]}>
-  ## Set up an AI app to reach your fleets
+<Update label="Dec 29, 2026" tags={["What's new", "API", "UI"]}>
+  ## Bring another fleet’s answer back to your chat
 
-  [Ask a fleet a question from your AI app](/ai-apps). Copy the prompt above your dashboard account menu or choose **Manual setup**.
+  Start a dashboard message with [another fleet’s `@name`](/fleets/running#ask-another-fleet). Its first successful answer wakes the original fleet and can use more credit.
+
+  ## Upgrading
+
+  If you host runners, upgrade the server and runners together. This change does not require a command-line client update.
+
+  ## API reference
+
+  Set [`reply_to_fleet_id`](/api-reference/introduction#return-an-answer-to-another-fleet) on a message to name the fleet that should receive the reply.
+</Update>
+
+<Update label="Dec 28, 2026" tags={["What's new", "API", "CLI"]}>
+  ## Choose reasoning effort for a fleet
+
+  Choose a [reasoning level](/fleets/running#choose-reasoning-effort) beside the model or keep the shared default. If the level is unavailable, the fleet uses its default and shows a note.
+
+  ## API reference
+
+  Set [`reasoning_effort`](/api-reference/introduction#set-a-fleets-reasoning-effort) when creating or updating a fleet.
+
+  ## CLI
+
+  Use [`--effort`](/cli/agentsfleet#reasoning-effort) with `fleet create` or `fleet model use`.
+</Update>
+
+<Update label="Dec 27, 2026" tags={["What's new", "CLI", "Security"]}>
+  ## Follow-up on connecting AI apps
+
+  To [ask a fleet from your AI app](/ai-apps), copy the prompt above your account menu or choose **Manual setup**.
   The approval screen shows who supplied the app name and where access goes.
 
   ## CLI

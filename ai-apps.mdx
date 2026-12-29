@@ -3,7 +3,7 @@ title: Talk to a fleet from your AI app
 description: Connect an AI app, check who is asking for access, and read your fleet’s first reply.
 type: how-to
 audience: user
-verified: 2026-12-27
+verified: 2026-12-29
 executable: false
 ---
 
@@ -13,7 +13,7 @@ import { ConnectFleet } from "/snippets/connect-fleet.jsx";
 
 ## What this does
 
-Ask a fleet a question from your artificial intelligence (AI) app. The reply appears in your app and in the fleet’s chat.
+Connect your app to an existing fleet. You can ask a question in the app and read the reply there or in the dashboard.
 
 ## Before you begin
 
@@ -27,11 +27,12 @@ Your app needs a remote Model Context Protocol (MCP) connection and browser sign
 
 ### Start with the prompt
 
-1. Choose **Copy setup prompt** on this page or copy the prompt above your account picture in your dashboard.
+1. For the hosted service, choose **Copy setup prompt**. For your own server, copy the prompt above your account picture in the dashboard.
 2. Paste the prompt into your app and send it.
 3. Review the proposed connection. If the app opens your browser, [check the request](#check-the-request).
 
-The same prompt works from the [setup page](https://agentsfleet.net/agents).
+For the hosted service, you can also copy the prompt below or use the [setup page](https://agentsfleet.net/agents).
+For your own server, use [manual setup](#set-up-an-app-by-hand) with your server’s address.
 
 ```text
 Connect me to agentsfleet in this app using https://agentsfleet.net/agents. Let me approve access and choose a fleet. Then ask it “What can you help me with?” and show me its reply.
@@ -46,7 +47,7 @@ Choose your app below, then [check the request](#check-the-request).
 #### Claude
 
 1. Copy the server address.
-2. In [Claude’s connectors](https://claude.ai/customize/connectors), choose **Add → Add custom connector**.
+2. In Claude, open **Customize → Connectors** and choose **+ Add → Add custom connector**.
 3. Name it `agentsfleet` and paste the address.
 4. Connect to start sign-in.
 
@@ -92,7 +93,7 @@ Choose your app below, then [check the request](#check-the-request).
   A fleet can act with the apps and secrets it already has. Choosing a fleet in chat does not limit the app’s access to that fleet.
 </Warning>
 
-1. Check the app name and where access goes. For a desktop app, the destination can be a program on your computer.
+1. Check the app name and where the browser will send you after sign-in. A desktop app can return you to a local program.
 2. Read **Identified by**. The domain tells you who supplied the app name. Anyone can choose a familiar name.
 3. Review what the app can do. Read access covers your fleets and conversations. Write access lets the app send messages as you.
 4. Choose **Allow** only if you recognize the app, domain, destination and permissions. Otherwise choose **Deny**.
@@ -120,7 +121,8 @@ Open the same fleet in the dashboard. Look for your question and the matching re
 
 Disconnect **agentsfleet** in your app’s connector settings. Remove its server entry if you added one by hand. The fleet and its chat remain in the dashboard.
 
-An access token the app already received can still work for up to one day after issue.
+Disconnecting does not invalidate an existing access token. On the hosted service, the token expires one day after Clerk issues it.
+If you host your own server, check the expiry set by your identity provider.
 
 ## Related pages
 

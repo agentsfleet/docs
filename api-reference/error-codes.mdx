@@ -3,7 +3,7 @@ title: Error codes
 description: API error response fields and stable error codes.
 type: reference
 audience: user
-verified: 2026-12-27
+verified: 2026-12-29
 executable: false
 ---
 
@@ -370,7 +370,7 @@ Start again from the first page after changing a filter.
 | <span id="UZ-RUN-021"></span>`UZ-RUN-021` | 409 | Runner stream superseded | A newer connection owns this runner. Stop the duplicate process and keep one intended process per runner token. |
 | <span id="UZ-RUN-022"></span>`UZ-RUN-022` | 409 | Run cancelled | The fleet was archived. Stop the run and report its final result. |
 | <span id="UZ-RUN-023"></span>`UZ-RUN-023` | 400 | Runner protocol unsupported | Upgrade `agentsfleet-runner` and `agentsfleetd` together so they use the same runner protocol. |
-| <span id="UZ-RUN-024"></span>`UZ-RUN-024` | 503 | Runner stream disconnected | The runner reconnects automatically. Check the private listener and its network route if this repeats. |
+| <span id="UZ-RUN-024"></span>`UZ-RUN-024` | 503 | Runner stream disconnected | The runner tries to reconnect after the stream drops. Check the private listener and its network route if this repeats. |
 | <span id="UZ-RUN-026"></span>`UZ-RUN-026` | 409 | Tenant-managed runner | The owning account must rotate this runner's token through its runner endpoint. |
 | <span id="UZ-RUN-027"></span>`UZ-RUN-027` | 500 | Runner placement refused | Report the placement failure with the request identifier. |
 | <span id="UZ-RUN-033"></span>`UZ-RUN-033` | 409 | Host already registered | Read the existing runner from the `Location` header. Rotate its token if you lost it. If that runner is revoked, delete it before you register the host again. |
@@ -446,7 +446,7 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
 | <span id="UZ-REPAIR-010"></span>`UZ-REPAIR-010` | 403 | Write mint requires an approved gate | **Retired.** Fleets inherit account apps unless restricted. A restricted resource returns [`UZ-ACCESS-001`](#UZ-ACCESS-001). |
-| <span id="UZ-REPAIR-011"></span>`UZ-REPAIR-011` | 403 | Fleet binding changed since approval | **Retired.** Configure checkout repositories on the fleet under **Repositories** instead of requesting a write grant. |
+| <span id="UZ-REPAIR-011"></span>`UZ-REPAIR-011` | 403 | Fleet binding changed since approval | **Retired.** Open **Summary → Sources** to choose the repositories for this fleet. |
 | <span id="UZ-REPAIR-012"></span>`UZ-REPAIR-012` | 200 | Duplicate repair link refused | **Retired.** The webhook path no longer records repair links through this check. Configure checkout repositories on the fleet instead. |
 | <span id="UZ-REPAIR-013"></span>`UZ-REPAIR-013` | 403 | Write request allowance exhausted | **Retired.** The former per-approval write limit was reached. |
 | <span id="UZ-REPAIR-014"></span>`UZ-REPAIR-014` | 200 | Repair provenance refused | **Retired.** The webhook path no longer checks repair provenance against a per-run write approval. Review the fleet's access restrictions instead. |
@@ -455,7 +455,7 @@ See [Troubleshoot a fleet](/fleets/troubleshooting) for recovery.
 
 | Code | HTTP | Title | Meaning and action |
 |---|---|---|---|
-| <span id="UZ-ACCESS-001"></span>`UZ-ACCESS-001` | 403 | Fleet access restricted | Check **Summary → Can access** for a restriction on this fleet. Review its request before restoring access. |
+| <span id="UZ-ACCESS-001"></span>`UZ-ACCESS-001` | 403 | Fleet access restricted | Check **Summary → Environment → Can access** for a restriction on this fleet. Review its request before restoring access. |
 | <span id="UZ-GRANT-001"></span>`UZ-GRANT-001` | 403 | No integration grant for service | **Retired.** Fleets inherit account apps and host-bound workspace secrets unless restricted. A restricted resource returns [`UZ-ACCESS-001`](#UZ-ACCESS-001). |
 | <span id="UZ-GRANT-002"></span>`UZ-GRANT-002` | 404 | Integration grant not found | **Retired.** Fleet restrictions live under `/access-restrictions`. Refresh `GET /v1/workspaces/{workspace_id}/fleets/{fleet_id}/access` before trying again. |
 | <span id="UZ-GRANT-003"></span>`UZ-GRANT-003` | 409 | Grant already resolved | **Retired.** An already-resolved approval uses [`UZ-APPROVAL-006`](#UZ-APPROVAL-006). Refresh to see the decision. |

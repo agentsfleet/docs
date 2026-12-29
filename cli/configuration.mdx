@@ -3,7 +3,7 @@ title: Client configuration
 description: Check which server and credential the agentsfleet client uses.
 type: reference
 audience: user
-verified: 2026-12-26
+verified: 2026-12-29
 executable: false
 ---
 
@@ -11,7 +11,12 @@ executable: false
 
 Run `agentsfleet whoami` to check your identity, credential source, and API address. The client uses these settings and your selected workspace to send requests.
 
-The client checks `--api` first, then `AGENTSFLEET_API_URL`, then the server saved at login. Without any of these, the client uses the public API.
+The client uses the first available address in this order.
+
+1. The `--api` option for this command.
+2. The `AGENTSFLEET_API_URL` environment variable.
+3. The server you used at login.
+4. The public API at `https://api.agentsfleet.net`.
 
 `AGENTSFLEET_API_KEY` overrides the saved login credential. For unattended commands, supply the key through your secret manager to keep it out of command history.
 

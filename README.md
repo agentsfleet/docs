@@ -8,7 +8,7 @@
 
 # Documentation for agentsfleet
 
-Give a fleet a task in chat. Return to the same conversation to check the result or change the task.
+A fleet is an agent with its own conversation. Send the first message to create one.
 
 [Sign up](https://app.agentsfleet.net) · [Create your first fleet](https://docs.agentsfleet.net/quickstart) · [Connect your AI app](https://docs.agentsfleet.net/ai-apps)
 
@@ -16,7 +16,7 @@ Give a fleet a task in chat. Return to the same conversation to check the result
 
 <img src="images/guffy.webp" alt="Guffy, the ivory bird with mint wings and a headset." width="148" height="148" />
 
-Meet Guffy, your fleet coordinator. In the [release demo](https://agentsfleet.net/#how-it-works), Guffy asks one agent to fix a failed export and another to test it.
+In the [release demo](https://agentsfleet.net/#how-it-works), Guffy asks one agent to fix a failed export and another to test the fix.
 
 [![Docs](https://img.shields.io/badge/agentsfleet-Docs-B8F0CE?style=for-the-badge)](https://docs.agentsfleet.net)
 [![Sign up](https://img.shields.io/badge/agentsfleet-Sign_up-B8F0CE?style=for-the-badge&labelColor=151716)](https://app.agentsfleet.net)
@@ -30,26 +30,29 @@ Meet Guffy, your fleet coordinator. In the [release demo](https://agentsfleet.ne
 
 <img src="images/ai-apps.svg" width="76" height="34" alt="Claude, ChatGPT and Grok Build" />
 
-Copy this prompt into your app to ask a fleet a question.
+For the hosted service, paste this prompt into your app. If you host `agentsfleet` yourself, copy the prompt from your dashboard.
 
 ```text
 Connect me to agentsfleet in this app using https://agentsfleet.net/agents. Let me approve access and choose a fleet. Then ask it “What can you help me with?” and show me its reply.
 ```
 
+Before you approve access, [check the app and its permissions](https://docs.agentsfleet.net/ai-apps#check-the-request).
+Choosing a fleet in chat doesn't limit the app to that fleet.
+
 [Manual setup](https://docs.agentsfleet.net/ai-apps#set-up-an-app-by-hand) · [Use the terminal](https://agentsfleet.net/agents#terminal) · [Send work through the API](https://docs.agentsfleet.net/api-reference/introduction)
 
 ## Read the docs with an agent
 
-Open the [Markdown index](https://docs.agentsfleet.net/llms.txt) to find a guide by title and read that page on its own.
-The [full Markdown guide](https://docs.agentsfleet.net/llms-full.txt) includes the guides and API reference in one file.
+Use the [Markdown index](https://docs.agentsfleet.net/llms.txt) to find a single page.
+For all guides and the API reference, use the [full Markdown file](https://docs.agentsfleet.net/llms-full.txt).
 
-If those links fail, open the [navigation file](https://raw.githubusercontent.com/agentsfleet/docs/main/docs.json). Each guide path matches an `.mdx` file in [this repository](https://github.com/agentsfleet/docs). The API tab links to the OpenAPI file.
+You can also look up a page in [`docs.json`](docs.json). For example, `fleets/running` maps to [`fleets/running.mdx`](fleets/running.mdx).
 
 ## Development
 
 Before editing, read `AGENTS.md`, `.orly/standards/docs.md` and `.orly/standards/docs-pages.md`. For changelog edits, also read `.orly/standards/changelog.md`.
 
-1. Use Bun 1.5.0, then install the pinned documentation tools. Repository scripts run Mintlify with Bun.
+1. Install the documentation tools with Bun 1.5.0.
 
 ```bash
 bun install --frozen-lockfile
@@ -60,7 +63,7 @@ bun install v1.5.0 (<varies>)
 <varies>
 ```
 
-2. Enable the repository's pre-commit checks.
+2. Enable the checks that run before you commit and push.
 
 ```bash
 make install-hooks
@@ -70,7 +73,7 @@ make install-hooks
 Git hooks enabled from .githooks
 ```
 
-3. Start the local preview.
+3. Start the preview and open `http://localhost:3000`.
 
 ```bash
 make dev
@@ -80,9 +83,7 @@ make dev
 Local: http://localhost:3000
 ```
 
-View your local preview at `http://localhost:3000`.
-
-4. Check changed prose, page metadata, site configuration, and links before pushing.
+4. Check your prose, page metadata, API routes, site configuration and links.
 
 ```bash
 bun run orly gate verify
@@ -94,8 +95,6 @@ bun run orly gate verify
    🟢 docs.language [passed]: <varies>
    🟢 cmd.verify.docs [passed]: <varies>
 ```
-
-After cloning, install the dependencies and enable the hooks. The hooks check your changes before you commit and push.
 
 ## Publishing
 
