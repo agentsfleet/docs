@@ -369,7 +369,7 @@ Start again from the first page after changing a filter.
 | <span id="UZ-RUN-020"></span>`UZ-RUN-020` | 409 | Run message limit reached | **Retired.** Use the current run response for message errors. |
 | <span id="UZ-RUN-021"></span>`UZ-RUN-021` | 409 | Runner stream superseded | A newer connection owns this runner. Stop the duplicate process and keep one intended process per runner token. |
 | <span id="UZ-RUN-022"></span>`UZ-RUN-022` | 409 | Run cancelled | The fleet was archived. Stop the run and report its final result. |
-| <span id="UZ-RUN-023"></span>`UZ-RUN-023` | 400 | Runner protocol unsupported | Upgrade `agentsfleet-runner` and `agentsfleetd` together so they use the same runner protocol. |
+| <span id="UZ-RUN-023"></span>`UZ-RUN-023` | 400 | Runner protocol unsupported | Check the runner logs for an invalid message or a failed secure connection. Deploy `agentsfleetd` and all runners from the same release. |
 | <span id="UZ-RUN-024"></span>`UZ-RUN-024` | 503 | Runner stream disconnected | The runner tries to reconnect after the stream drops. Check the private listener and its network route if this repeats. |
 | <span id="UZ-RUN-026"></span>`UZ-RUN-026` | 409 | Tenant-managed runner | The owning account must rotate this runner's token through its runner endpoint. |
 | <span id="UZ-RUN-027"></span>`UZ-RUN-027` | 500 | Runner placement refused | Report the placement failure with the request identifier. |

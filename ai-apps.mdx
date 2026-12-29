@@ -1,6 +1,6 @@
 ---
 title: Talk to a fleet from your AI app
-description: Connect an AI app, check who is asking for access, and read your fleet’s first reply.
+description: Ask a fleet a question from Claude, ChatGPT, Grok Build or another app. Check the reply in your fleet’s chat.
 type: how-to
 audience: user
 verified: 2026-12-29
@@ -13,109 +13,129 @@ import { ConnectFleet } from "/snippets/connect-fleet.jsx";
 
 ## What this does
 
-Connect your app to an existing fleet. You can ask a question in the app and read the reply there or in the dashboard.
+Ask a fleet a question without leaving your app. The fleet uses its own instructions and tools, and you can read the reply in either chat.
 
 ## Before you begin
 
-The copy buttons on this page are for the hosted service. If your organization hosts agentsfleet, copy the prompt or server address from its dashboard.
+[Sign in to agentsfleet](https://app.agentsfleet.net) and find a fleet you can message. If you need one, [create your first fleet](/quickstart).
 
-Sign in to [agentsfleet](https://app.agentsfleet.net) or your organization’s dashboard and find the fleet you want to ask. If you need one, [create your first fleet](/quickstart).
-
-Your app needs a remote Model Context Protocol (MCP) connection and browser sign-in. Your organization may limit which servers you can add.
+Your app needs browser sign-in and support for remote Model Context Protocol (MCP) servers.
 
 ## Steps
 
 ### Start with the prompt
 
-1. For the hosted service, choose **Copy setup prompt**. For your own server, copy the prompt above your account picture in the dashboard.
-2. Paste the prompt into your app and send it.
-3. Review the proposed connection. If the app opens your browser, [check the request](#check-the-request).
+1. Choose **Copy setup prompt** above. If your organization hosts agentsfleet, choose **Copy prompt** above your account picture in its dashboard.
+2. Paste it into your app and send it. To read the text first, choose **Show prompt** in the dashboard popup.
+3. Follow the sign-in link. If your app asks for a server address, use [manual setup](#set-up-an-app-by-hand).
 
-For the hosted service, you can also copy the prompt below or use the [setup page](https://agentsfleet.net/agents).
-For your own server, use [manual setup](#set-up-an-app-by-hand) with your server’s address.
-
-```text
-Connect me to agentsfleet in this app using https://agentsfleet.net/agents. Let me approve access and choose a fleet. Then ask it “What can you help me with?” and show me its reply.
-```
-
-### Set up an app by hand
-
-If your app asks for a server address, copy it from your dashboard or use `https://mcp.agentsfleet.net/mcp` for the hosted service.
-For a command or configuration, open **Apps & tools → Manual setup** in the dashboard.
-Choose your app below, then [check the request](#check-the-request).
-
-#### Claude
-
-1. Copy the server address.
-2. In Claude, open **Customize → Connectors** and choose **+ Add → Add custom connector**.
-3. Name it `agentsfleet` and paste the address.
-4. Connect to start sign-in.
-
-#### Claude Code
-
-1. Choose **Copy command**.
-2. Run the command in your terminal. The command adds `agentsfleet` for your user across projects.
-3. In Claude Code, run `/mcp`.
-4. Select **agentsfleet** to sign in.
-
-#### Grok Build (formerly Cursor)
-
-1. Choose **Copy configuration**.
-2. Open `.cursor/mcp.json` in your project. Use `~/.cursor/mcp.json` to share the server across your local projects.
-3. Add the entry inside `mcpServers`. Keep the other entries and separate them with commas.
-4. Save the file and enable **agentsfleet** in **Customize** to sign in.
-
-[Hosted agents](https://docs.grok.com/build/agents-window/mcp) use servers from the web app or your team. They cannot read your local settings.
-
-#### ChatGPT
-
-1. Copy the server address.
-2. In **Plugins**, choose **+ → Add custom MCP server**.
-3. Enter `agentsfleet` and paste the address.
-4. Start sign-in.
-
-#### Visual Studio Code
-
-1. Copy the server address.
-2. In the command palette, run **MCP: Add Server**.
-3. Select **HTTP** and paste the address.
-4. Name the server `agentsfleet` and start it to sign in.
-
-#### Other app
-
-1. Select **Other app** and copy the server address.
-2. Add a remote MCP server in your app.
-3. Paste the address and choose browser sign-in. Keep passwords, keys and tokens out of chat.
+<Accordion title="What does the hosted prompt say?">
+  ```text
+  Connect me to agentsfleet in this app using https://agentsfleet.net/agents. Let me approve access and choose a fleet. Then ask it “What can you help me with?” and show me its reply.
+  ```
+</Accordion>
 
 ### Check the request
 
 <Warning>
-  A fleet can act with the apps and secrets it already has. Choosing a fleet in chat does not limit the app’s access to that fleet.
+  Choosing a fleet tells the app where to send your question. Your approval can cover other fleets you can access, too.
+  A fleet can use the apps and secrets it already has.
 </Warning>
 
-1. Check the app name and where the browser will send you after sign-in. A desktop app can return you to a local program.
-2. Read **Identified by**. The domain tells you who supplied the app name. Anyone can choose a familiar name.
-3. Review what the app can do. Read access covers your fleets and conversations. Write access lets the app send messages as you.
-4. Choose **Allow** only if you recognize the app, domain, destination and permissions. Otherwise choose **Deny**.
+1. Check your account, the app name and where sign-in will take you. A desktop app can return you to a program on your computer.
+2. Check the domain next to **Identified by** if it appears. Choose **Deny** for an unchecked name or an unfamiliar request.
+3. Review **Requested access**. The app may ask to read your fleets and conversations or send messages as you. **Show scopes** reveals the permission names.
+4. Choose **Allow** only if you trust the app with those permissions. Return to your app and [check the reply](#verify-it-works).
+
+### Set up an app by hand
+
+For hosted agentsfleet, use the values below. If you host agentsfleet, choose **Copy prompt** above your dashboard account picture, then **Manual setup**. Select your app to see your server’s settings.
+
+<Tabs>
+  <Tab title="Claude">
+    1. Open **Customize → Connectors → + Add → Add custom connector**.
+    2. Name the connector `agentsfleet` and paste the server address.
+    3. Choose **Connect** to sign in.
+
+    ```text
+    https://mcp.agentsfleet.net/mcp
+    ```
+  </Tab>
+  <Tab title="Claude Code">
+    Run this command in your terminal to add agentsfleet to Claude Code across your projects.
+
+    ```bash
+    claude mcp add --scope user --transport http agentsfleet https://mcp.agentsfleet.net/mcp
+    ```
+
+    ```text
+    <varies>
+    ```
+
+    Run `/mcp` in Claude Code. You should see `agentsfleet` in the server list. Select it to sign in.
+  </Tab>
+  <Tab title="Grok Build">
+    Grok Build (formerly Cursor) uses `.cursor/mcp.json` for one project or `~/.cursor/mcp.json` for all local projects.
+
+    1. Add this entry inside `mcpServers`. Keep the other entries and separate them with commas.
+    2. Save the file.
+    3. Enable **agentsfleet** in **Customize** to sign in.
+
+    ```text
+    "agentsfleet": {"url": "https://mcp.agentsfleet.net/mcp"}
+    ```
+
+    [Hosted agents](https://docs.grok.com/build/agents-window/mcp) use servers from the web app or your team. They cannot read your local settings.
+  </Tab>
+  <Tab title="ChatGPT">
+    1. Open **Plugins → + → Add custom MCP server**.
+    2. Name the server `agentsfleet` and paste the address.
+    3. Start sign-in.
+
+    ```text
+    https://mcp.agentsfleet.net/mcp
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    1. In the Visual Studio Code command palette, run **MCP: Add Server**.
+    2. Select **HTTP** and paste the address.
+    3. Name the server `agentsfleet` and start it to sign in.
+
+    ```text
+    https://mcp.agentsfleet.net/mcp
+    ```
+  </Tab>
+  <Tab title="Other app">
+    1. Add a remote MCP server in your app.
+    2. Paste the address and choose browser sign-in.
+
+    ```text
+    https://mcp.agentsfleet.net/mcp
+    ```
+  </Tab>
+</Tabs>
+
+[Check the request](#check-the-request) in your browser. Keep passwords, keys and tokens out of chat.
 
 ## Verify it works
 
-If you used the setup prompt, choose a fleet when asked. For manual setup, send this message in your app.
+Choose a workspace and fleet when your app asks. If you connected by hand, send this message in your app.
 
 ```text
 List my fleets and let me pick one. Ask that fleet “What can you help me with?” and show me its reply.
 ```
 
-Open the same fleet in the dashboard. Look for your question and the matching reply. If you already see the question, wait for its answer before sending it again.
+Open the same fleet in the dashboard. You should see your question and the same answer your app showed you.
+
+If the question is already there, wait for the reply. Sending it again can start another run.
 
 ## Common problems
 
 - **No setup button.** Run [`agentsfleet ai-apps`](/cli/agentsfleet#use-your-fleets-from-another-app) to check whether your server publishes an address.
-- **The app cannot add a server.** Check whether your workspace allows custom servers. Ask the app’s administrator if the option is missing.
-- **Sign-in stops before approval.** For hosted sign-in, the app’s client identifier (ID) must point to a Client ID Metadata Document (CIMD). Check whether your app publishes one.
-- **Unknown app or unchecked name.** Deny the request. Start again from the app you intended to connect.
-- **No fleets appear.** Check your account and workspace in the dashboard.
-- **You can read but cannot send.** Ask the account owner to check your permission to send messages.
+- **No option to add a server.** Ask your app administrator whether your workspace allows custom servers.
+- **Sign-in stops before approval.** Hosted sign-in requires a client identifier (ID) that links to a Client ID Metadata Document (CIMD). Ask your app provider whether it supports this.
+- **No fleets appear.** Check the signed-in account and workspace in the dashboard.
+- **You can read but cannot send.** Check that you can send a message in the dashboard and that you granted the app write access.
 
 ## Remove or undo
 
