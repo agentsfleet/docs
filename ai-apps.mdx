@@ -17,15 +17,17 @@ Ask a fleet a question without leaving your app. The fleet uses its own instruct
 
 ## Before you begin
 
-[Sign in to agentsfleet](https://app.agentsfleet.net) and find a fleet you can message. If you need one, [create your first fleet](/quickstart).
+Sign in to [agentsfleet](https://app.agentsfleet.net) or your organization’s dashboard. Find a fleet you can message or [create your first fleet](/quickstart).
 
 Your app needs browser sign-in and support for remote Model Context Protocol (MCP) servers.
+
+The copy buttons on this page connect to hosted agentsfleet. If your organization hosts agentsfleet, use the prompt and server address from its dashboard.
 
 ## Steps
 
 ### Start with the prompt
 
-1. Choose **Copy setup prompt** above. If your organization hosts agentsfleet, choose **Copy prompt** above your account picture in its dashboard.
+1. Choose **Copy setup prompt** above or **Copy prompt** above your dashboard account picture.
 2. Paste it into your app and send it. To read the text first, choose **Show prompt** in the dashboard popup.
 3. Follow the sign-in link. If your app asks for a server address, use [manual setup](#set-up-an-app-by-hand).
 
@@ -44,12 +46,13 @@ Your app needs browser sign-in and support for remote Model Context Protocol (MC
 
 1. Check your account, the app name and where sign-in will take you. A desktop app can return you to a program on your computer.
 2. Check the domain next to **Identified by** if it appears. Choose **Deny** for an unchecked name or an unfamiliar request.
-3. Review **Requested access**. The app may ask to read your fleets and conversations or send messages as you. **Show scopes** reveals the permission names.
-4. Choose **Allow** only if you trust the app with those permissions. Return to your app and [check the reply](#verify-it-works).
+3. Review **Requested access**. The app may ask to read your fleets and conversations or send messages as you.
+4. Choose **Show scopes** for the permission names. On hosted agentsfleet, `offline_access` lets the app stay signed in until you disconnect.
+5. Choose **Allow** only if you trust the app with those permissions. Return to your app and [check the reply](#verify-it-works).
 
 ### Set up an app by hand
 
-For hosted agentsfleet, use the values below. If you host agentsfleet, choose **Copy prompt** above your dashboard account picture, then **Manual setup**. Select your app to see your server’s settings.
+For hosted agentsfleet, use the values below. On your own server, choose **Copy prompt → Manual setup** in the dashboard. Select your app for the right settings.
 
 <Tabs>
   <Tab title="Claude">

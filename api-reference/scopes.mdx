@@ -66,7 +66,8 @@ With workspace access and `fleet:read`, the request returns the fleet list in `i
 
 An API key can do everything its creator can, including approve requests. If a script must not approve requests, create its key as a person who lacks `approval:resolve`.
 
-An artificial intelligence (AI) app you connect through `/mcp` can hold only `fleet:read` and `fleet:write`, and never more than you hold.
+An artificial intelligence (AI) app you [connect through `/mcp`](/ai-apps#check-the-request) can request two API permissions, `fleet:read` and `fleet:write`.
+The app can only use permissions you hold.
 
 Only account owners can write workspace secrets, connect apps, manage remote MCP servers, or manage teammates, even when a member holds the corresponding scope.
 
