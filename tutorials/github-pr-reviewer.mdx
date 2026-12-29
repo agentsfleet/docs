@@ -64,7 +64,11 @@ If no turn appears, check the repository and event in **Wakes on**. If a turn st
 
 The trigger starts each review. The checkout gives the fleet local files to inspect.
 
-To stop future reviews, remove the trigger under **Wakes on**. You can also [remove the checkout](/fleets/connectors#check-out-a-repository) or [restrict GitHub access](/fleets/approvals#remove-or-undo).
+To stop future reviews, [delete the trigger](/fleets/webhooks#remove-or-undo) under **Wakes on**.
+
+If you [remove the checkout](/fleets/connectors#check-out-a-repository), future runs skip it. A run in progress keeps its files. The trigger can still start another run and use credit.
+
+To block this fleet from using GitHub, [restrict its access](/fleets/approvals#remove-or-undo).
 
 ## Related pages
 

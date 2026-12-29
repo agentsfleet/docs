@@ -282,9 +282,9 @@ These codes describe responses from the retired draft, setup, and Plugin APIs.
 | <span id="UZ-VAULT-001"></span>`UZ-VAULT-001` | 400 | Secret data must be a non-empty JSON object | That secret needs at least one field. Enter it as a JSON object with one or more keys, not a bare string or list. |
 | <span id="UZ-VAULT-002"></span>`UZ-VAULT-002` | 400 | Secret data too large | That secret is too large. Remove or shorten fields, then save it again. |
 | <span id="UZ-VAULT-003"></span>`UZ-VAULT-003` | 404 | Secret not found | We couldn't find that secret. It may have already been deleted; refresh the list. |
-| <span id="UZ-VAULT-004"></span>`UZ-VAULT-004` | 409 | Secret still referenced by model entries | Models in your registry still use this credential. Remove those entries first, then delete the secret or disconnect the app again. |
+| <span id="UZ-VAULT-004"></span>`UZ-VAULT-004` | 409 | Secret still referenced by model entries | [Remove the model entries](/fleets/model-providers#remove-or-undo) that use this credential, then retry the operation. |
 | <span id="UZ-VAULT-005"></span>`UZ-VAULT-005` | 409 | Secret name already taken | A secret with that name already exists. Rename this one, or open the existing secret and replace its value. |
-| <span id="UZ-VAULT-006"></span>`UZ-VAULT-006` | 403 | Secret name reserved | The platform keeps its own secret, or an app's connection, under this name. Choose another name. |
+| <span id="UZ-VAULT-006"></span>`UZ-VAULT-006` | 403 | Secret name reserved | Choose a [secret name](/fleets/secrets) other than `encryption-checkpoint` or an app ID. App IDs are reserved even before you connect the app. |
 | <span id="UZ-VAULT-007"></span>`UZ-VAULT-007` | 409 | Host sign-in already held | **Retired.** Several secrets may sign in to one host. Store a new secret directly or update an existing one. |
 
 ### Model providers
